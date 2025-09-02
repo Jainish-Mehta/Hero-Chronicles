@@ -80,3 +80,4 @@ crashlytics-build.properties
 "*.csproj" 
 "*.unityproj" 
 "*.sln" 
+"RPG/Library/" 
