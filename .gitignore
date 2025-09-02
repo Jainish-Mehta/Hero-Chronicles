@@ -81,3 +81,4 @@ crashlytics-build.properties
 "*.unityproj" 
 "*.sln" 
 "RPG/Library/" 
+"RPG/Library/PackageCache/com.unity.burst@6aff1dd08a0c/.Runtime/libburst-llvm-19.dylib" 
