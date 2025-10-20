@@ -35,7 +35,6 @@ public class Player_Combat : MonoBehaviour
 
     public void DealDamage()
     {
-        StatsManager.instance.damage += 1;
         statsUI.UpdateDamage();
         if (Player == null || Enemy == null)
         {

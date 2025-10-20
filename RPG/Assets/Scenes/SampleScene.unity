@@ -239,6 +239,8 @@ GameObject:
   - component: {fileID: 27622332}
   - component: {fileID: 27622335}
   - component: {fileID: 27622336}
+  - component: {fileID: 27622337}
+  - component: {fileID: 27622338}
   m_Layer: 0
   m_Name: SkillCanvas
   m_TagString: Untagged
@@ -337,9 +339,9 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 27622330}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!114 &27622336
 MonoBehaviour:
@@ -372,8 +374,35 @@ MonoBehaviour:
   - {fileID: 694110914}
   - {fileID: 1457100977}
   - {fileID: 1839107799}
+  - {fileID: 850597375}
   pointsText: {fileID: 2108241831}
-  availablePoints: 5
+  availablePoints: 100
+--- !u!114 &27622337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 27622330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9b0888a966c33d469d0eb434210c0e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkillManager
+  combat: {fileID: 572435999}
+--- !u!114 &27622338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 27622330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c2535a734fc1eb40ac8022bf2caf740, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToggleSkillStats
+  statsCanvas: {fileID: 27622335}
 --- !u!1 &56935376
 GameObject:
   m_ObjectHideFlags: 0
@@ -876,15 +905,16 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1989209057}
+  - {fileID: 850597373}
   - {fileID: 743224098}
   - {fileID: 1949550495}
   - {fileID: 535307862}
   m_Father: {fileID: 27622331}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -31, y: -71}
-  m_SizeDelta: {x: 960, y: 754.0818}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -35.6, y: -67.5}
+  m_SizeDelta: {x: -955, y: -325}
   m_Pivot: {x: 0.50000006, y: 0.5}
 --- !u!114 &151581545
 MonoBehaviour:
@@ -954,13 +984,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4174725143670453688}
-  - {fileID: 1328623948}
-  - {fileID: 1728225821}
   - {fileID: 1921061616}
-  - {fileID: 1753742266}
-  - {fileID: 2029657140}
   - {fileID: 639000604}
+  - {fileID: 1328623948}
+  - {fileID: 1753742266}
   - {fileID: 1457100975}
+  - {fileID: 1728225821}
+  - {fileID: 2029657140}
   - {fileID: 1019581697}
   m_Father: {fileID: 1949550495}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1051,7 +1081,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Hp: 100/100'
+  m_text: 'Hp: 10/10'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: f629c6e43dba4bf38cb74d8860150664, type: 2}
@@ -1207,6 +1237,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -1228,6 +1260,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 7
@@ -1485,6 +1518,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -1506,6 +1541,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 7
@@ -1770,6 +1806,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -1791,6 +1829,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 13
@@ -2262,6 +2301,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -2283,6 +2324,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -1
@@ -2993,6 +3035,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -3014,6 +3058,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 7
@@ -3400,6 +3445,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -3421,6 +3468,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -3510,6 +3558,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -3531,6 +3581,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -3898,6 +3949,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -3919,6 +3972,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -4028,6 +4082,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -4049,6 +4105,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -1
@@ -4131,6 +4188,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -4152,6 +4211,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
@@ -5024,9 +5084,9 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 518540042}
   m_Enabled: 1
-  m_Alpha: 1
+  m_Alpha: 0
   m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!1 &535307861
 GameObject:
@@ -5202,6 +5262,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -5223,6 +5285,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 11
@@ -5890,6 +5953,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -5911,6 +5976,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 9
@@ -5984,7 +6050,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 572435991}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9f7214cc6f4e5ee40813fb25d15b8f3e, type: 3}
   m_Name: 
@@ -6197,6 +6263,10 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 953c3cc79ede7ec45af2931e51e17c80, type: 2}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -7516428369956724350, guid: 9845df676c6cb0741b748bc6b3c479f9, type: 3}
     - target: {fileID: 3450934568591494944, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -6281,6 +6351,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed (6)
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 7c8e7d8fea3454e47b12e17ff69ede64, type: 2}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -6389,6 +6463,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -6410,6 +6486,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -1
@@ -6669,6 +6746,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -6690,6 +6769,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -2
@@ -7019,10 +7099,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: e9df0590625acfe4e9836cdfac67f7f9, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 899778344}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue (7)
       objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 5439035362923688692, guid: 4dc22a05ec609724e8f2ac1504f5a0cd, type: 3}
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -7229,8 +7325,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -28, y: -69}
-  m_SizeDelta: {x: -960, y: -335.3672}
+  m_AnchoredPosition: {x: -32.5, y: -67.5}
+  m_SizeDelta: {x: -955, y: -325}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &787655536
 MonoBehaviour:
@@ -7376,6 +7472,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -7397,6 +7495,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -21478,6 +21577,175 @@ Transform:
   - {fileID: 509082130}
   m_Father: {fileID: 1936781597}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &850597372
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 151581544}
+    m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 7183ed990f3d826459fc59a629ecf5ed, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: isUnlocked
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Name
+      value: SkillButtonBlue (9)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2184908124456720909, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 3588922068369331420, guid: b272e01f336e07544be7d31f917ee84a, type: 3}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 712035800519618848, guid: a71918df3080f09469cc541ee45a1494, type: 3}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3396965904530657979, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: -30.9933
+      objectReference: {fileID: 0}
+    - target: {fileID: 3396965904530657979, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 3.2033
+      objectReference: {fileID: 0}
+    - target: {fileID: 7158128437132124185, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 97.113
+      objectReference: {fileID: 0}
+    - target: {fileID: 7158128437132124185, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -22
+      objectReference: {fileID: 0}
+    - target: {fileID: 7173417559197358241, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Interactable
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 275
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 325.00006
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -606.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_text
+      value: 0/2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+--- !u!224 &850597373 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+  m_PrefabInstance: {fileID: 850597372}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &850597375 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+  m_PrefabInstance: {fileID: 850597372}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9a21fd76c05cc547b2548e368d36385, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &854554960
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21637,6 +21905,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -21658,6 +21928,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 25
@@ -23081,6 +23352,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: e9df0590625acfe4e9836cdfac67f7f9, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1458625455}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue (4)
@@ -23379,7 +23662,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 0}
   m_FillRect: {fileID: 1668440767}
   m_HandleRect: {fileID: 0}
@@ -23387,7 +23670,7 @@ MonoBehaviour:
   m_MinValue: 0
   m_MaxValue: 1
   m_WholeNumbers: 0
-  m_Value: 1
+  m_Value: 0.01
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -23466,6 +23749,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -23487,6 +23772,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -23509,10 +23795,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 8f28e0113881b2f418f531818ea452a3, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1219355440}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -3480817946377055568, guid: 46a117169e00a00489766b442096daae, type: 3}
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -23615,6 +23917,30 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 953c3cc79ede7ec45af2931e51e17c80, type: 2}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -7516428369956724350, guid: 9845df676c6cb0741b748bc6b3c479f9, type: 3}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.b
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.g
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.r
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_text
+      value: Locked
+      objectReference: {fileID: 0}
+    - target: {fileID: 3349217598404633951, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3450934568591494944, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -23699,6 +24025,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed (8)
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 7c8e7d8fea3454e47b12e17ff69ede64, type: 2}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: isUnlocked
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1457100977}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -23805,6 +24147,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -23826,6 +24170,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -1
@@ -24794,6 +25139,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -24815,6 +25162,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -26664,6 +27012,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -26685,6 +27035,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -1
@@ -27172,9 +27523,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 8f28e0113881b2f418f531818ea452a3, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: isUnlocked
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1458625455}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -3480817946377055568, guid: 46a117169e00a00489766b442096daae, type: 3}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7173417559197358241, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Interactable
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Pivot.x
@@ -27255,6 +27642,10 @@ PrefabInstance:
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_text
+      value: 0/2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -27369,6 +27760,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -27390,6 +27783,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 11
@@ -27790,6 +28184,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -27811,6 +28207,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 11
@@ -28164,6 +28561,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -28185,6 +28584,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 12
@@ -28642,6 +29042,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 258454695}
     m_Modifications:
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.b
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.g
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.r
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_text
+      value: Locked
+      objectReference: {fileID: 0}
+    - target: {fileID: 3349217598404633951, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3450934568591494944, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -28726,6 +29146,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: isUnlocked
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 6802973010379663999}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -28797,7 +29229,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Level: 0'
+  m_text: 'Level: 1'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: f629c6e43dba4bf38cb74d8860150664, type: 2}
@@ -29047,6 +29479,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -29068,6 +29502,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 11
@@ -29587,6 +30022,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 258454695}
     m_Modifications:
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -7516428369956724350, guid: 9845df676c6cb0741b748bc6b3c479f9, type: 3}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.b
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.g
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.r
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_text
+      value: Locked
+      objectReference: {fileID: 0}
+    - target: {fileID: 3349217598404633951, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3450934568591494944, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -29671,6 +30130,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed (7)
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 7c8e7d8fea3454e47b12e17ff69ede64, type: 2}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: isUnlocked
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 694110914}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -29781,6 +30256,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -29802,6 +30279,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 9
@@ -30891,9 +31369,45 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: e9df0590625acfe4e9836cdfac67f7f9, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: isUnlocked
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1876027131}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 5439035362923688692, guid: 4dc22a05ec609724e8f2ac1504f5a0cd, type: 3}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7173417559197358241, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Interactable
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Pivot.x
@@ -30974,6 +31488,10 @@ PrefabInstance:
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_text
+      value: 0/5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -31177,6 +31695,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -31198,6 +31718,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -31287,6 +31808,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -31308,6 +31831,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -31496,6 +32020,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -31517,6 +32043,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 10
@@ -32744,6 +33271,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -32765,6 +33294,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 9
@@ -33118,6 +33648,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 258454695}
     m_Modifications:
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.b
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.g
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.r
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_text
+      value: Locked
+      objectReference: {fileID: 0}
+    - target: {fileID: 3349217598404633951, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3450934568591494944, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -33202,6 +33752,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: isUnlocked
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2025642428}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -33319,6 +33881,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -33340,6 +33904,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 14
@@ -33449,6 +34014,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 258454695}
     m_Modifications:
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 2808737846089054199, guid: b588d96e289b7a149a25269ffca0e5fa, type: 3}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.b
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.g
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.r
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_text
+      value: Locked
+      objectReference: {fileID: 0}
+    - target: {fileID: 3349217598404633951, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3450934568591494944, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -33533,6 +34122,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: fdc33cc273d1c0d43a88f02fddff29f3, type: 2}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: isUnlocked
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1921061618}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -33663,10 +34268,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: fb541b0421b8e43408dfaf8614a0f47f, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2137613882}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue (6)
       objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 7356403606224751796, guid: 442167dde54dcd141a2b317642cc82bb, type: 3}
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -33776,9 +34397,41 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: fb541b0421b8e43408dfaf8614a0f47f, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: isUnlocked
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 7356403606224751796, guid: 442167dde54dcd141a2b317642cc82bb, type: 3}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7173417559197358241, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Interactable
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Pivot.x
@@ -33860,6 +34513,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_text
+      value: 0/2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -33889,10 +34546,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: 8f28e0113881b2f418f531818ea452a3, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2128313627}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue (8)
       objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -3480817946377055568, guid: 46a117169e00a00489766b442096daae, type: 3}
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -34048,6 +34721,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -34069,6 +34744,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 10
@@ -34274,6 +34950,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 258454695}
     m_Modifications:
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 2808737846089054199, guid: b588d96e289b7a149a25269ffca0e5fa, type: 3}
     - target: {fileID: 3450934568591494944, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -34358,6 +35038,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: fdc33cc273d1c0d43a88f02fddff29f3, type: 2}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -34436,6 +35120,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -34457,6 +35143,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 17
@@ -34730,6 +35417,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -34751,6 +35440,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 13
@@ -34936,6 +35626,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -34957,6 +35649,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 1
@@ -35919,6 +36612,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -35940,6 +36635,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -35988,6 +36684,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 258454695}
     m_Modifications:
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 2808737846089054199, guid: b588d96e289b7a149a25269ffca0e5fa, type: 3}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.b
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.g
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1895078228674688496, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Color.r
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_text
+      value: Locked
+      objectReference: {fileID: 0}
+    - target: {fileID: 3349217598404633951, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: m_Interactable
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3450934568591494944, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -36072,6 +36792,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: fdc33cc273d1c0d43a88f02fddff29f3, type: 2}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: isUnlocked
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1753742268}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -36225,6 +36961,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -36246,6 +36984,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 5
@@ -36946,6 +37685,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -36967,6 +37708,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -37048,6 +37790,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -37069,6 +37813,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -37252,9 +37997,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b03d9fec0795b034ca532e7ed09e46cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentHealth: 100
-  maxHealth: 100
-  expWorth: 3
+  currentHealth: 5
+  maxHealth: 5
+  expWorth: 200
 --- !u!114 &2103651160
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37359,6 +38104,8 @@ TilemapRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -37380,6 +38127,7 @@ TilemapRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -1
@@ -37914,6 +38662,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -37935,6 +38685,7 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
@@ -37978,14 +38729,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5dc12f5b957e2104d8ba9d88bde3b351, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  healthText: {fileID: 268947638}
   damage: 1
   weaponRange: 1
   knockbackForce: 15
   knockbackTime: 0.15
   stunTime: 0.3
   speed: 5
-  maxHealth: 100
-  currentHealth: 100
+  maxHealth: 10
+  currentHealth: 10
 --- !u!4 &2124956386
 Transform:
   m_ObjectHideFlags: 0
@@ -38020,10 +38772,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 776629339}
     m_Modifications:
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: skillSO
+      value: 
+      objectReference: {fileID: 11400000, guid: fb541b0421b8e43408dfaf8614a0f47f, type: 2}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: prerequisiteSkillsSlots.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: 'prerequisiteSkillsSlots.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1876027131}
     - target: {fileID: 1105768232922853273, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Name
       value: SkillButtonBlue (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 2809421939323052080, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 7356403606224751796, guid: 442167dde54dcd141a2b317642cc82bb, type: 3}
     - target: {fileID: 7640545856504567294, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

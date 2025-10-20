@@ -3,15 +3,18 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.UI;
 using TMPro;
+using System;
 
 public class ExpManager : MonoBehaviour
 {
     public int level;
     public int currentExp;
     public int expToNextLevel=10;
-    public float expMultiplier=1.2f;
+    public float expMultiplier=1.05f;
     public Slider expSlider;
     public TMP_Text currentLevelText;
+
+    public static event Action<int> OnLevelUp;
 
     private void Start()
     {
@@ -54,6 +57,7 @@ public class ExpManager : MonoBehaviour
         level++;
         currentExp -= expToNextLevel;
         expToNextLevel = Mathf.RoundToInt(expToNextLevel * expMultiplier);
+        OnLevelUp?.Invoke(1);
     }
 
     public void UpdateExpUI()

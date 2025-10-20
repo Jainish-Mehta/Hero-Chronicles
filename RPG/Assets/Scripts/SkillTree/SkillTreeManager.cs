@@ -1,5 +1,8 @@
 using UnityEngine;
 using TMPro;
+using System.Collections.Generic;
+using System.Collections;
+using System;
 
 public class SkillTreeManager : MonoBehaviour
 {
@@ -11,21 +14,31 @@ public class SkillTreeManager : MonoBehaviour
     {
         SkillSlot.OnAbilityPointSpent += HandleAbilityPointsSpent;
         SkillSlot.OnSkillMaxed += HandleSkillMaxed;
+        ExpManager.OnLevelUp += UpdateAbilityPoints;
     }
 
     private void OnDisable()
     {
         SkillSlot.OnAbilityPointSpent -= HandleAbilityPointsSpent;
         SkillSlot.OnSkillMaxed -= HandleSkillMaxed;
+        ExpManager.OnLevelUp -= UpdateAbilityPoints;
     }
 
     private void Start()
     {
         foreach(SkillSlot slot in skillSlots)
         {
-            slot.skillButton.onClick.AddListener(slot.TryUpgradeSkill);
+            slot.skillButton.onClick.AddListener(() => CheckAvailablePoints(slot));
         }
         UpdateAbilityPoints(0);
+    }
+
+    private void CheckAvailablePoints(SkillSlot skillSlot)
+    {
+        if(availablePoints > 0)
+        {
+            skillSlot.TryUpgradeSkill();
+        }
     }
 
     private void HandleAbilityPointsSpent(SkillSlot skillSlot)
@@ -38,11 +51,16 @@ public class SkillTreeManager : MonoBehaviour
 
     private void HandleSkillMaxed(SkillSlot skillSlot)
     {
-        foreach(SkillSlot slot in skillSlots)
+        foreach (SkillSlot slot in skillSlots)
         {
-            slot.Unlock();
+            if (!slot.isUnlocked && slot.CanUnlockSkill())
+            {      
+                slot.Unlock();
+            }
         }
     }
+
+    
 
     public void UpdateAbilityPoints(int points)
     {

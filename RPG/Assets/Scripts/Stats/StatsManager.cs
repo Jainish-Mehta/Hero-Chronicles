@@ -1,8 +1,11 @@
 using UnityEngine;
+using TMPro;
 
 public class StatsManager : MonoBehaviour
 {
     public static StatsManager instance;
+    public TMP_Text healthText;
+
     [Header("Combat Stats")]
     public int damage;
     public float weaponRange;
@@ -26,6 +29,15 @@ public class StatsManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
+        }
+    }
+
+    public void UpdateMaxHealth(int amount)
+    {
+        if (healthText != null)
+        {
+            maxHealth += amount;
+            healthText.text = "Health: " + currentHealth + "/" + maxHealth;
         }
     }
 }

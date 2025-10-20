@@ -7,6 +7,8 @@ using System;
 
 public class SkillSlot : MonoBehaviour
 {
+    public List<SkillSlot> prerequisiteSkillsSlots;
+
     public SkillSO skillSO;
     public int currentLevel;
     public bool isUnlocked;
@@ -41,6 +43,19 @@ public class SkillSlot : MonoBehaviour
 
             UpdateUI();
         }
+    }
+
+    public bool CanUnlockSkill()
+    {
+        foreach(SkillSlot slot in prerequisiteSkillsSlots)
+        {
+            if(!slot.isUnlocked || slot.currentLevel < slot.skillSO.maxLevel)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public void Unlock()

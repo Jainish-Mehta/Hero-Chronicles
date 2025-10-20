@@ -14,7 +14,7 @@ public class Player_Movement : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && playerCombat.enabled == true)
         {
             playerCombat.Attack();
         }

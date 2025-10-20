@@ -24,14 +24,16 @@ public class StatsUI : MonoBehaviour
                 Time.timeScale = 1;
                 UpdateAllStats();
                 statsCanvas.alpha = 0;
-                statsOpen= false;
+                statsCanvas.blocksRaycasts = false;
+                statsOpen = false;
             }
             else
             {
                 Time.timeScale = 0;
                 UpdateAllStats();
                 statsCanvas.alpha = 1;
-                statsOpen= true;
+                statsCanvas.blocksRaycasts = true;
+                statsOpen = true;
             }
             
         }
