@@ -57,11 +57,14 @@ public class Enemy_Movement : MonoBehaviour
             //Debug.Log("Enemy in range to attack!");
             rb.constraints = RigidbodyConstraints2D.FreezeAll;
         }
-        else if ((player.position.x > transform.position.x && facingDirection == -1) || (player.position.x < transform.position.x && facingDirection == 1))
+        if(enemyState == EnemyState.Chasing)
         {
-            flip();
+            if ((player.position.x < transform.position.x && facingDirection == 1) || (player.position.x > transform.position.x && facingDirection == -1))
+            {
+                flip();
+            }
         }
-        if(Vector2.Distance(transform.position, player.position) > attackRange)
+        if (Vector2.Distance(transform.position, player.position) > attackRange)
         {
             rb.constraints = RigidbodyConstraints2D.None;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;

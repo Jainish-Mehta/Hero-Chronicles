@@ -43,6 +43,9 @@ public class ElevationController : MonoBehaviour
 
     [Header("Player Visuals")]
     public SpriteRenderer playerSprite;
+    public SpriteRenderer[] enemySprite;
+    public SpriteRenderer arrowSprite;
+
     public int baseSortingOrder = 9;
 
     private int outerCount = 0;
@@ -95,7 +98,22 @@ public class ElevationController : MonoBehaviour
             playerSprite.sortingOrder = mountainLevel;
             Debug.Log("Player sorting order set to: " + playerSprite.sortingOrder);
         }
+        
+        if (arrowSprite != null)
+            arrowSprite.sortingOrder = mountainLevel;
     }
+
+    public void UpdateEnemySorting()
+    {
+        foreach (var enemy in enemySprite)
+        {
+            if (enemy != null)
+                enemy.sortingOrder = mountainLevel;
+        }
+        Debug.Log("Enemy sorting updated to mountain level: " + mountainLevel);
+    }
+
+
     private int GetLowerActiveLevel(int currentLevel)
     {
         // Check which lower zone is still active

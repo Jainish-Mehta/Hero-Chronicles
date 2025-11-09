@@ -9,7 +9,11 @@ public class Relay : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            ElevationController.Instance.OnZoneTriggered(zone);
+            ElevationController.Instance.OnZoneTriggered(zone); // full toggle logic
+        }
+        else if (collision.CompareTag("Enemy"))
+        {
+            ElevationController.Instance.UpdateEnemySorting(); // just update sorting
         }
     }
 }

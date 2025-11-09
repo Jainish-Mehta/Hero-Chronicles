@@ -48,13 +48,13 @@
       "source": "registry",
       "testable": false
     },
-    "com.unity.ide.visualstudio@2.0.23": {
+    "com.unity.ide.visualstudio@2.0.25": {
       "name": "com.unity.ide.visualstudio",
       "displayName": "Visual Studio Editor",
-      "resolvedPath": "C:\\Users\\Jainish\\OneDrive\\Documents\\GitHub\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ide.visualstudio@198cdf337d13",
-      "fingerprint": "198cdf337d13c83ca953581515630d66b779e92b",
-      "editorCompatibility": "2019.4.25f1",
-      "version": "2.0.23",
+      "resolvedPath": "C:\\Users\\Jainish\\OneDrive\\Documents\\GitHub\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ide.visualstudio@74aa435fc4bb",
+      "fingerprint": "74aa435fc4bb41890f400130ec80f271d1292fd4",
+      "editorCompatibility": "2021.3.0a1",
+      "version": "2.0.25",
       "source": "registry",
       "testable": false
     },
@@ -108,13 +108,13 @@
       "source": "builtin",
       "testable": false
     },
-    "com.unity.visualscripting@1.9.7": {
+    "com.unity.visualscripting@1.9.9": {
       "name": "com.unity.visualscripting",
       "displayName": "Visual Scripting",
-      "resolvedPath": "C:\\Users\\Jainish\\OneDrive\\Documents\\GitHub\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.visualscripting@6279e2b7c485",
-      "fingerprint": "6279e2b7c4858e56cca7f367cd38c49ef66778c9",
+      "resolvedPath": "C:\\Users\\Jainish\\OneDrive\\Documents\\GitHub\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.visualscripting@191c0d7e3b69",
+      "fingerprint": "191c0d7e3b69bc0df1b6fed3a997c4c3a765ef6a",
       "editorCompatibility": "2021.3.0a1",
-      "version": "1.9.7",
+      "version": "1.9.9",
       "source": "registry",
       "testable": false
     },
@@ -410,13 +410,13 @@
       "source": "registry",
       "testable": false
     },
-    "com.unity.2d.pixel-perfect@5.1.0": {
+    "com.unity.2d.pixel-perfect@5.1.1": {
       "name": "com.unity.2d.pixel-perfect",
       "displayName": "2D Pixel Perfect",
-      "resolvedPath": "C:\\Users\\Jainish\\OneDrive\\Documents\\GitHub\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.pixel-perfect@2f2037a56bf7",
-      "fingerprint": "2f2037a56bf7822af81e9898037a0aac12686533",
+      "resolvedPath": "C:\\Users\\Jainish\\OneDrive\\Documents\\GitHub\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.pixel-perfect@09d99455b901",
+      "fingerprint": "09d99455b9018d7a152bb766d42b2569236a7b4a",
       "editorCompatibility": "2021.3.0a1",
-      "version": "5.1.0",
+      "version": "5.1.1",
       "source": "registry",
       "testable": false
     },

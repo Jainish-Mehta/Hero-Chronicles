@@ -57,6 +57,8 @@ public class ExpManager : MonoBehaviour
         level++;
         currentExp -= expToNextLevel;
         expToNextLevel = Mathf.RoundToInt(expToNextLevel * expMultiplier);
+        StatsManager.instance.UpdateDamage(1);
+        StatsManager.instance.UpdateMaxHealth(5);
         OnLevelUp?.Invoke(1);
     }
 

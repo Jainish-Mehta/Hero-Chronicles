@@ -12,11 +12,11 @@ public class Enemy_Knockback : MonoBehaviour
         enemy_Movement = GetComponent<Enemy_Movement>();
     }
 
-    public void Knockback(Transform playerTransform,float knockbackForce,float knockbackTime,float stunTime)
+    public void Knockback(Transform forceTransform,float knockbackForce,float knockbackTime,float stunTime)
     {
         enemy_Movement.ChangeState(EnemyState.Knockback);
         StartCoroutine(KnockbackCounter(knockbackTime,stunTime));
-        Vector2 direction = transform.position - playerTransform.position;
+        Vector2 direction = transform.position - forceTransform.position;
         rb.linearVelocity = direction.normalized * knockbackForce/2;
         //Debug.Log("Enemy Knockback applied");
     }

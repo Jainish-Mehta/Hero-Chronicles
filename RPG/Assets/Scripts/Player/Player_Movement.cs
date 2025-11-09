@@ -7,10 +7,20 @@ public class Player_Movement : MonoBehaviour
     public Rigidbody2D rb;
     public int facingDirection = 1; // 1 for right, -1 for left
     public Animator animator;
+
     private bool isKnockback;
+    public bool isShooting;
+
     public Transform AttackPoint;
 
     public Player_Combat playerCombat;
+
+    private void Awake()
+    {
+        if (rb == null)
+            rb = GetComponent<Rigidbody2D>();
+    }
+
 
     private void Update()
     {
@@ -22,7 +32,11 @@ public class Player_Movement : MonoBehaviour
 
     void FixedUpdate()
     {
-        if(isKnockback == false)
+        if(isShooting == true)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+        else if (isKnockback == false)
         {
             float horizontal = Input.GetAxis("Horizontal");
             float vertical = Input.GetAxis("Vertical");

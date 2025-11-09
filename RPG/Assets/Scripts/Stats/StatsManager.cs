@@ -4,6 +4,7 @@ using TMPro;
 public class StatsManager : MonoBehaviour
 {
     public static StatsManager instance;
+    public StatsUI statsUI;
     public TMP_Text healthText;
 
     [Header("Combat Stats")]
@@ -37,7 +38,35 @@ public class StatsManager : MonoBehaviour
         if (healthText != null)
         {
             maxHealth += amount;
-            healthText.text = "Health: " + currentHealth + "/" + maxHealth;
+            healthText.text = "HP: " + currentHealth + "/" + maxHealth;
         }
+    }
+
+    public void UpdateHealth(int amount)
+    {
+        if (healthText != null)
+        {
+            currentHealth += amount;
+            currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+            healthText.text = "HP: " + currentHealth + "/" + maxHealth;
+        }
+    }
+
+    public void UpdateSpeed(int amount)
+    {
+        
+            speed += amount;
+            speed = Mathf.Clamp(speed, 5, 10);
+            statsUI.UpdateAllStats();
+       
+    }
+    
+    public void UpdateDamage(int amount)
+    {
+
+            damage += amount;
+            damage = Mathf.Clamp(damage, 1, 10);
+            statsUI.UpdateAllStats();
+
     }
 }

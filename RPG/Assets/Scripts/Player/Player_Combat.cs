@@ -1,5 +1,5 @@
 using UnityEngine;
-using System.Collections;
+using System.Collections.Generic;
 
 public class Player_Combat : MonoBehaviour
 {
@@ -7,18 +7,15 @@ public class Player_Combat : MonoBehaviour
     public StatsUI statsUI;
     public LayerMask enemyLayer;
 
-    
-
     public Animator animator;
     public float attackCooldown = 1f;
     private float attackCooldownTimer;
 
     public GameObject Player;
-    public GameObject Enemy;
 
     private void Update()
     {
-        if(attackCooldownTimer > 0)
+        if (attackCooldownTimer > 0)
         {
             attackCooldownTimer -= Time.deltaTime;
         }
@@ -26,7 +23,7 @@ public class Player_Combat : MonoBehaviour
 
     public void Attack()
     {
-        if(attackCooldownTimer<=0)
+        if (attackCooldownTimer <= 0)
         {
             animator.SetBool("isAttacking", true);
             attackCooldownTimer = attackCooldown;
@@ -36,18 +33,38 @@ public class Player_Combat : MonoBehaviour
     public void DealDamage()
     {
         statsUI.UpdateDamage();
-        if (Player == null || Enemy == null)
-        {
+
+        if (Player == null || attackPoint == null || StatsManager.instance == null)
             return;
-        }
-        if(Vector2.Distance(Player.transform.position, Enemy.transform.position) > StatsManager.instance.weaponRange)
+
+        Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(
+            attackPoint.position,
+            StatsManager.instance.weaponRange,
+            enemyLayer
+        );
+
+        HashSet<GameObject> damagedEnemies = new HashSet<GameObject>();
+
+        foreach (Collider2D enemyCollider in hitEnemies)
         {
-            return;
-        }
-        else if(Vector2.Distance(Player.transform.position, Enemy.transform.position) <= StatsManager.instance.weaponRange+0.5 && Player.transform.localScale.x == -Enemy.transform.localScale.x)
-        {
-            Enemy.GetComponent<EnemyHealth>()?.changeHealth(-StatsManager.instance.damage);
-            Enemy.GetComponent<Enemy_Knockback>()?.Knockback(Player.transform, StatsManager.instance.knockbackForce, StatsManager.instance.knockbackTime, StatsManager.instance.stunTime);
+            GameObject enemy = enemyCollider.gameObject;
+
+            if (damagedEnemies.Contains(enemy)) continue;
+            damagedEnemies.Add(enemy);
+
+            float distance = Vector2.Distance(Player.transform.position, enemy.transform.position);
+            bool facingEachOther = Player.transform.localScale.x == -enemy.transform.localScale.x;
+
+            if (distance <= StatsManager.instance.weaponRange + 0.5f && facingEachOther)
+            {
+                enemy.GetComponent<EnemyHealth>()?.changeHealth(-StatsManager.instance.damage);
+                enemy.GetComponent<Enemy_Knockback>()?.Knockback(
+                    Player.transform,
+                    StatsManager.instance.knockbackForce,
+                    StatsManager.instance.knockbackTime,
+                    StatsManager.instance.stunTime
+                );
+            }
         }
     }
 
@@ -59,8 +76,9 @@ public class Player_Combat : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        if (transform == null)
+        if (attackPoint == null || StatsManager.instance == null)
             return;
+
         Gizmos.color = Color.blue;
         Gizmos.DrawWireSphere(attackPoint.position, StatsManager.instance.weaponRange);
     }

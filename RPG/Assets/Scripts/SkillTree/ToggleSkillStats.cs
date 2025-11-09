@@ -10,14 +10,14 @@ public class ToggleSkillStats : MonoBehaviour
         {
             if(statsOpen)
             {
-                Time.timeScale = 1;
+                PauseManager.ReleasePause();
                 statsCanvas.alpha = 0;
                 statsCanvas.blocksRaycasts = false;
                 statsOpen = false;
             }
             else
             {
-                Time.timeScale = 0;
+                PauseManager.RequestPause();
                 statsCanvas.alpha = 1;
                 statsCanvas.blocksRaycasts = true;
                 statsOpen = true;

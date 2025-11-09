@@ -21,7 +21,7 @@ public class StatsUI : MonoBehaviour
         {
             if(statsOpen)
             {
-                Time.timeScale = 1;
+                PauseManager.ReleasePause();
                 UpdateAllStats();
                 statsCanvas.alpha = 0;
                 statsCanvas.blocksRaycasts = false;
@@ -29,7 +29,7 @@ public class StatsUI : MonoBehaviour
             }
             else
             {
-                Time.timeScale = 0;
+                PauseManager.RequestPause();
                 UpdateAllStats();
                 statsCanvas.alpha = 1;
                 statsCanvas.blocksRaycasts = true;
