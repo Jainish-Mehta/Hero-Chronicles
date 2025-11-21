@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections;
 using System.Collections.Generic;
 
 public class InfoButton : MonoBehaviour
@@ -23,34 +22,24 @@ public class InfoButton : MonoBehaviour
         infoCanvas.alpha = 1;
         infoCanvas.blocksRaycasts = true;
         infoCanvas.interactable = true;
-        if(itemSO != null)
+
+        if (itemSO != null)
         {
             itemName.text = itemSO.itemName;
             itemDescription.text = itemSO.itemDescription;
+
             int j = 0;
-            for(int i=0; i<4; i++)
+            foreach (var kvp in itemSO.StatsDict)
             {
-                if(itemSO.StatsArray[i] != 0)
-                {                    
-                    switch(i)
-                    {
-                        case 0:
-                            itemBuffs[j].text = "  Current Health: +" + itemSO.StatsArray[i].ToString();
-                            break;
-                        case 1:
-                            itemBuffs[j].text = "  Max Health: +" + itemSO.StatsArray[i].ToString();
-                            break;
-                        case 2:
-                            itemBuffs[j].text = "  Speed: +" + itemSO.StatsArray[i].ToString();
-                            break;
-                        case 3:
-                            itemBuffs[j].text = "  Damage: +" + itemSO.StatsArray[i].ToString();
-                            break;
-                    }
+                if (kvp.Value != 0 && j < itemBuffs.Count)
+                {
+                    itemBuffs[j].text = $"  {kvp.Key}: +{kvp.Value}";
                     j++;
                 }
             }
-            for(; j<itemBuffs.Count; j++)
+
+            // Clear remaining buff slots
+            for (; j < itemBuffs.Count; j++)
             {
                 itemBuffs[j].text = "";
             }

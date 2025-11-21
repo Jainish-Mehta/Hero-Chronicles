@@ -468,6 +468,8 @@
 "Assets/Scripts/Player/Player_ChangeEquipment.cs"
 "Assets/Scripts/Player/Player_Combat.cs"
 "Assets/Scripts/Player/Player_Movement.cs"
+"Assets/Scripts/Player/Spear/Player_Spear.cs"
+"Assets/Scripts/Player/Spear/Spear.cs"
 "Assets/Scripts/SkillTree/SkillManager.cs"
 "Assets/Scripts/SkillTree/SkillSlot.cs"
 "Assets/Scripts/SkillTree/SkillSO.cs"

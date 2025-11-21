@@ -25,11 +25,7 @@ public class ExpManager : MonoBehaviour
 
     private void Update()
     {
-        if(Input.GetKeyDown(KeyCode.E))
-        {
-            GainExp(5);
-            Debug.Log("Gained 5 EXP. Current EXP: " + currentExp + "/" + expToNextLevel + " | Level: " + level);
-        }
+        
     }
 
     private void OnEnable()

@@ -14,6 +14,7 @@ public class Player_Movement : MonoBehaviour
     public Transform AttackPoint;
 
     public Player_Combat playerCombat;
+    public Player_Spear playerSpear;
 
     private void Awake()
     {
@@ -27,6 +28,10 @@ public class Player_Movement : MonoBehaviour
         if (Keyboard.current.spaceKey.wasPressedThisFrame && playerCombat.enabled == true)
         {
             playerCombat.Attack();
+        }
+        if(Keyboard.current.spaceKey.wasPressedThisFrame && playerSpear.enabled == true)
+        {
+            playerSpear.Spearing();
         }
     }
 
