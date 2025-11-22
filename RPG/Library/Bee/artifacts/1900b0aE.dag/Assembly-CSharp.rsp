@@ -484,6 +484,7 @@
 "Assets/Scripts/System/PauseManager.cs"
 "Assets/Scripts/Terrain/Elevation_Entry.cs"
 "Assets/Scripts/Terrain/Elevation_Exit.cs"
+"Assets/Scripts/Terrain/NewElevationEntry.cs"
 "Assets/Scripts/Terrain/Relay.cs"
 "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark01.cs"
 "Assets/TextMesh Pro/Examples & Extras/Scripts/Benchmark01_UGUI.cs"
