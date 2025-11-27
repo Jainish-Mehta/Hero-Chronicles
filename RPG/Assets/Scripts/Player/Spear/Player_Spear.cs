@@ -13,7 +13,7 @@ public class Player_Spear : MonoBehaviour
     public float attackCooldown = 1f;
     private float attackCooldownTimer;
 
-    public Player_Spear playerSpear;
+    //public Player_Spear playerSpear;
     public GameObject Player;
 
     private void Update()

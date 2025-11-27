@@ -6,6 +6,8 @@ public class EnemyHealth : MonoBehaviour
     public int maxHealth;
     public int expWorth=3;
 
+    public HpSliderManager hpSliderManager;
+
     public delegate void MonsterDead(int expWorth);
     public static event MonsterDead OnMonsterDead;
 
@@ -17,6 +19,10 @@ public class EnemyHealth : MonoBehaviour
     public void changeHealth(int amount)
     {
         currentHealth += amount;
+        if (hpSliderManager != null)
+        {
+            hpSliderManager.RefreshSlider(currentHealth);
+        }
         if (currentHealth > maxHealth)
         {
             currentHealth = maxHealth;
