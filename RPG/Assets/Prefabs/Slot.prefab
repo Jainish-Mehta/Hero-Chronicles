@@ -493,7 +493,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 5396825356023258215, guid: e35893c75147a42439aa5087c9b63f39, type: 3}
+  m_Sprite: {fileID: 8097242295184332032, guid: 9363689b9c43bbd44b2b18d68f921d8f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -571,4 +571,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c03ebd3fe745b441bd7424bbef2753f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DeleteItem
+  player: {fileID: 0}
   imageButton: {fileID: 2039628363289572034}

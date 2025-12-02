@@ -25,23 +25,7 @@ public class ShopManager : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetButtonDown("ToggleShop"))
-        {
-            isShopOpen = !isShopOpen;
-            ToggleShop(isShopOpen);
-            if (isShopOpen)
-            {
-                canvasGroup.alpha = 1;
-                canvasGroup.blocksRaycasts = true;
-                canvasGroup.interactable = true;
-            }
-            else
-            {
-                canvasGroup.alpha = 0;
-                canvasGroup.blocksRaycasts = false;
-                canvasGroup.interactable = false;
-            }
-        }
+        
     }
 
     public void ToggleShop(bool isShopOpen)

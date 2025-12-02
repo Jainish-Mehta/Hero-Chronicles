@@ -18,9 +18,14 @@ public class CloseButton : MonoBehaviour
         infoCanvas.alpha = 0;
         infoCanvas.blocksRaycasts = false;
         infoCanvas.interactable = false;
+        Extra();
+    }
+
+    private void Extra()
+    {
         if (shopManager != null)
         {
-            isShopOpen= false;
+            isShopOpen = false;
             shopManager.isShopOpen = false;
             shopManager.ToggleShop(isShopOpen);
         }

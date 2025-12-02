@@ -454,6 +454,8 @@
 "Assets/Scripts/Enemy/Enemy_Movement.cs"
 "Assets/Scripts/Enemy/HpSliderManager.cs"
 "Assets/Scripts/InputSystem_Actions.cs"
+"Assets/Scripts/Interaction/ShopButton.cs"
+"Assets/Scripts/Interaction/ShopInteraction.cs"
 "Assets/Scripts/Inventory&Shop/DeleteItem.cs"
 "Assets/Scripts/Inventory&Shop/InventoryManager.cs"
 "Assets/Scripts/Inventory&Shop/InventorySlot.cs"
