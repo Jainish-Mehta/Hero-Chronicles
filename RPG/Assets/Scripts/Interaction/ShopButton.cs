@@ -15,7 +15,9 @@ public class ShopButton : MonoBehaviour
 
     private void OpenShop()
     {
+        PauseManager.RequestPause();
         shopManager.ToggleShop(true);
+        shopManager.isShopOpen = true;
         shopCanvas.alpha = 1;
         shopCanvas.interactable = true;
         shopCanvas.blocksRaycasts = true;

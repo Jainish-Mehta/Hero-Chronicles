@@ -28,6 +28,7 @@ public class CloseButton : MonoBehaviour
             isShopOpen = false;
             shopManager.isShopOpen = false;
             shopManager.ToggleShop(isShopOpen);
+            PauseManager.ReleasePause();
         }
     }
 }

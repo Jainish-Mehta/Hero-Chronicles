@@ -10,7 +10,7 @@ public class ShopManager : MonoBehaviour
 {
     public static event Action<ShopManager, bool> OnShopStateChanged;
 
-    [SerializeField] public List<ShopItems> shopItems;
+    
     [SerializeField] private ShopSlot[] shopSlots;
     [SerializeField] private InventoryManager inventoryManager;
     public Transform player;
@@ -19,7 +19,7 @@ public class ShopManager : MonoBehaviour
 
     private void Start()
     {
-        PopulateShopItems();
+        
         ToggleShop(isShopOpen);
     }
 
@@ -33,7 +33,7 @@ public class ShopManager : MonoBehaviour
         OnShopStateChanged?.Invoke(this, isShopOpen);
     }
 
-    public void PopulateShopItems()
+    public void PopulateShopItems(List<ShopItems> shopItems)
     {
         for (int i = 0; i < shopItems.Count && i < shopSlots.Length; i++)
         {
