@@ -465,6 +465,8 @@
 "Assets/Scripts/Inventory&Shop/Shop/ShopManager.cs"
 "Assets/Scripts/Inventory&Shop/Shop/ShopSlot.cs"
 "Assets/Scripts/Inventory&Shop/UseItem.cs"
+"Assets/Scripts/NPC/NPC_Movement.cs"
+"Assets/Scripts/NPC/NPC_Wanderer.cs"
 "Assets/Scripts/Player/Arrow&Bow/Arrow.cs"
 "Assets/Scripts/Player/Arrow&Bow/Player_Bow.cs"
 "Assets/Scripts/Player/PlayerHealth.cs"
