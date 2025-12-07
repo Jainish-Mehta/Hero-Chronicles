@@ -1,0 +1,53 @@
+using UnityEngine;
+using System.Collections;
+
+public class NPC : MonoBehaviour
+{
+    public enum NPCState
+    {
+        Default,
+        Idle,
+        Mover,
+        Wanderer,
+        Talker
+    }
+    public NPCState currentState = NPCState.Mover;
+    private NPCState defaultState;
+
+    public NPC_Movement npcMovement;
+    public NPC_Talk npcTalk;
+    public NPC_Wanderer npcWanderer;
+
+
+    void Start()
+    {
+        defaultState = currentState;
+        SwitchState(currentState);
+    }
+
+    public void SwitchState(NPCState newState)
+    {
+        currentState = newState;
+        npcMovement.enabled = newState == NPCState.Mover;
+        npcWanderer.enabled = newState == NPCState.Wanderer;
+        npcTalk.enabled = newState == NPCState.Talker;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            SwitchState(NPCState.Talker);
+            npcMovement.isPaused = true;
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            SwitchState(defaultState);
+            npcMovement.isPaused = false;
+        }
+    }
+}

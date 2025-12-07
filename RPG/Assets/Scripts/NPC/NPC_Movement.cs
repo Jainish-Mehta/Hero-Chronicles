@@ -11,7 +11,7 @@ public class NPC_Movement : MonoBehaviour
     public float facingDirection = 1;
     private int currentPointIndex = 0;
 
-    private bool isPaused =false;
+    public bool isPaused =false;
 
     private Rigidbody2D rb;
     private Animator animator;
@@ -46,12 +46,14 @@ public class NPC_Movement : MonoBehaviour
     IEnumerator SetPatrolIndex()
     {
         isPaused = true;
-        animator.SetBool("isWalking", false);
+        animator.Play("NPC_Idle");
         yield return new WaitForSeconds(pauseDuration);
         currentPointIndex = (currentPointIndex + 1)%patrolPoints.Length;
         target = patrolPoints[currentPointIndex];
+        if (!enabled)
+            yield break;
         isPaused = false;
-        animator.SetBool("isWalking", true);
+        animator.Play("NPC_Walk");
     }
 
 }
