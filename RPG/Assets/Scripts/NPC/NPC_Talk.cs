@@ -5,6 +5,8 @@ public class NPC_Talk : MonoBehaviour
     private Rigidbody2D rb;
     private Animator animator;
     public Animator interactionAnimator;
+    public DialogueSO dialogueSO;
+
 
     private void Awake()
     {
@@ -31,6 +33,21 @@ public class NPC_Talk : MonoBehaviour
             interactionAnimator.Play("Close");
             rb.bodyType = RigidbodyType2D.Dynamic;
             animator.Play("NPC_Walk");
+        }
+    }
+
+    private void Update()
+    {
+        if (Input.GetButtonDown("Interact"))
+        {
+            if(DialogueManager.Instance.isDialogueActive)
+            {
+                DialogueManager.Instance.NextDialogue();
+            }
+            else
+            {
+                DialogueManager.Instance.StartDialogue(dialogueSO);
+            }
         }
     }
 }
