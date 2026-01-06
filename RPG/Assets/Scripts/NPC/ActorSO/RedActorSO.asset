@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f171c7111bbb6ce49b4f99871792ccdc, type: 3}
-  m_Name: ActorSO
+  m_Name: RedActorSO
   m_EditorClassIdentifier: Assembly-CSharp::ActorSO
   actorName: Red Bob
   portrait: {fileID: 9180185992643791543, guid: e87065f414e22ff489c01d8213b12bfc, type: 3}
