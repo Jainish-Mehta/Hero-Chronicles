@@ -10,7 +10,7 @@ public class DialogueSO : ScriptableObject
     public ActorSO[] requiredActors;
     public string requiredQuestId;
     public QuestState requiredQuestState = QuestState.NotStarted;
-    public int priority; // higher = more important
+    public int priority;
 
     [Header("Quest Trigger (Optional)")] 
     public string questId; 
@@ -18,7 +18,6 @@ public class DialogueSO : ScriptableObject
 
     public bool isConditionMet()
     {
-        // Actor requirements
         if (requiredActors != null && requiredActors.Length > 0)
         {
             if (DialogueHistoryTracker.Instance == null)
@@ -29,13 +28,12 @@ public class DialogueSO : ScriptableObject
 
             foreach (var actor in requiredActors)
             {
-                if (actor == null) continue; // guard against missing actor asset
+                if (actor == null) continue;
                 if (!DialogueHistoryTracker.Instance.HasSpokenWith(actor))
                     return false;
             }
         }
-
-        // Quest requirements
+        
         if (!string.IsNullOrEmpty(requiredQuestId))
         {
             if (QuestManager.Instance == null)

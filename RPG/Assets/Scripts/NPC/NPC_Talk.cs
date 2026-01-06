@@ -63,7 +63,6 @@ public class NPC_Talk : MonoBehaviour
     {
         currentConversation = null;
 
-        // Sort by priority (highest first)
         Conversations.Sort((a, b) => b.priority.CompareTo(a.priority));
 
         foreach (var convo in Conversations)
@@ -71,7 +70,7 @@ public class NPC_Talk : MonoBehaviour
             if (convo != null && convo.isConditionMet())
             {
                 currentConversation = convo;
-                break; // stop at the highest valid one
+                break;
             }
         }
     }
