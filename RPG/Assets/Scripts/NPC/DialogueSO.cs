@@ -8,6 +8,7 @@ public class DialogueSO : ScriptableObject
 
     [Header("Conditional Requirements (Optional)")]
     public ActorSO[] requiredActors;
+    public LocationSO[] requiredLocations;
     public string requiredQuestId;
     public QuestState requiredQuestState = QuestState.NotStarted;
     public int priority;
@@ -30,6 +31,22 @@ public class DialogueSO : ScriptableObject
             {
                 if (actor == null) continue;
                 if (!DialogueHistoryTracker.Instance.HasSpokenWith(actor))
+                    return false;
+            }
+        }
+
+        if (requiredLocations.Length > 0)
+        {
+            if(LocationHistoryTracker.Instance == null)
+            {
+                Debug.LogWarning("LocationHistoryTracker not found in scene!");
+                return false;
+            }
+
+            foreach (var location in requiredLocations)
+            {
+                if (location == null) continue;
+                if (!LocationHistoryTracker.Instance.HasVisited(location))
                     return false;
             }
         }
