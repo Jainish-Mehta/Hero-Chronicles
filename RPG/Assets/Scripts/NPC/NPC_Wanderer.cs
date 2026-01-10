@@ -18,9 +18,8 @@ public class NPC_Wanderer : MonoBehaviour
     private Rigidbody2D rb;
     private Animator animator;
 
-    // --- Stuck check variables ---
-    public float stuckThreshold = 2f;     // seconds before considered stuck
-    public float minMoveDistance = 0.05f; // tolerance for movement
+    public float stuckThreshold = 2f;
+    public float minMoveDistance = 0.05f;
     private float stuckTimer = 0f;
     private Vector2 lastPosition;
 
@@ -33,7 +32,7 @@ public class NPC_Wanderer : MonoBehaviour
     private void OnEnable()
     {
         StartCoroutine(PauseAndPickNewTarget());
-        lastPosition = transform.position; // initialize
+        lastPosition = transform.position;
     }
 
     private void Update()
@@ -49,7 +48,7 @@ public class NPC_Wanderer : MonoBehaviour
             return;
         }
         Move();
-        CheckIfStuck(); // <-- added stuck check
+        CheckIfStuck();
     }
 
     private void Move()
@@ -71,14 +70,13 @@ public class NPC_Wanderer : MonoBehaviour
             stuckTimer += Time.deltaTime;
             if (stuckTimer >= stuckThreshold)
             {
-                // NPC is stuck → pick new target
                 StartCoroutine(PauseAndPickNewTarget());
                 stuckTimer = 0f;
             }
         }
         else
         {
-            stuckTimer = 0f; // reset if moving
+            stuckTimer = 0f;
         }
 
         lastPosition = transform.position;
@@ -97,6 +95,7 @@ public class NPC_Wanderer : MonoBehaviour
 
     public void OnCollision2D(Collision2D collision)
     {
+        if(!enabled) return;
         StartCoroutine(PauseAndPickNewTarget());
     }
 

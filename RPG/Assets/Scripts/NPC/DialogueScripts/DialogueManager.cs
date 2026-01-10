@@ -1,11 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.EventSystems;
 
 public class DialogueManager : MonoBehaviour
 {
-    public static DialogueManager Instance;
-
     [Header("UI References")]
     public Image insideImage;
     public TMP_Text actorName;
@@ -17,16 +16,38 @@ public class DialogueManager : MonoBehaviour
     private int dialogueIndex;
     public bool isDialogueActive;
 
+    private float lastDialogueEndTime;
+    private float dialogueCooldown = 0.1f;
+
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
-
         dialogueCanvas.alpha = 0;
         dialogueCanvas.interactable = false;
         dialogueCanvas.blocksRaycasts = false;
 
         ClearChoices();
+    }
+
+    private void Update()
+    {
+        if (isDialogueActive && Input.GetButtonDown("Submit"))
+        {
+            foreach (var button in choiceButtons)
+            {
+                if (button.gameObject.activeSelf && button.GetComponentInChildren<TMP_Text>().text == "End")
+                {
+                    button.onClick.Invoke();
+                    break;
+                }
+            }
+        }
+    }
+
+
+    public bool CanStartDialogue()
+    {
+        return Time.unscaledTime - lastDialogueEndTime >= dialogueCooldown;
+
     }
 
     public void StartDialogue(DialogueSO dialogue)
@@ -81,7 +102,7 @@ public class DialogueManager : MonoBehaviour
 
         if (line.actor != null)
         {
-            DialogueHistoryTracker.Instance.RecordNPC(line.actor);
+            GameManager.Instance.DialogueHistoryTracker.RecordNPC(line.actor);
             insideImage.sprite = line.actor.portrait;
             actorName.text = line.actor.actorName;
         }
@@ -127,10 +148,10 @@ public class DialogueManager : MonoBehaviour
                     // Optionally hide or disable
                     choiceButtons[i].gameObject.SetActive(false);
 
-                    // OR show but disable with feedback:
                     // choiceButtons[i].GetComponentInChildren<TMP_Text>().text = localOption.optionText + " (Locked)";
                     // choiceButtons[i].interactable = false;
                 }
+                EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
             }
         }
         else
@@ -164,6 +185,8 @@ public class DialogueManager : MonoBehaviour
         dialogueCanvas.alpha = 0;
         dialogueCanvas.interactable = false;
         dialogueCanvas.blocksRaycasts = false;
+
+        lastDialogueEndTime = Time.unscaledTime;
     }
 
     private void ClearChoices()

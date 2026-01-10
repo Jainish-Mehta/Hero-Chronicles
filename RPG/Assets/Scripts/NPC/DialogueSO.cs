@@ -22,7 +22,7 @@ public class DialogueSO : ScriptableObject
     {
         if (requiredActors != null && requiredActors.Length > 0)
         {
-            if (DialogueHistoryTracker.Instance == null)
+            if (GameManager.Instance.DialogueHistoryTracker == null)
             {
                 Debug.LogWarning("DialogueHistoryTracker not found in scene!");
                 return false;
@@ -31,14 +31,14 @@ public class DialogueSO : ScriptableObject
             foreach (var actor in requiredActors)
             {
                 if (actor == null) continue;
-                if (!DialogueHistoryTracker.Instance.HasSpokenWith(actor))
+                if (!GameManager.Instance.DialogueHistoryTracker.HasSpokenWith(actor))
                     return false;
             }
         }
 
         if (requiredLocations.Length > 0)
         {
-            if(LocationHistoryTracker.Instance == null)
+            if(GameManager.Instance.LocationHistoryTracker == null)
             {
                 Debug.LogWarning("LocationHistoryTracker not found in scene!");
                 return false;
@@ -47,7 +47,7 @@ public class DialogueSO : ScriptableObject
             foreach (var location in requiredLocations)
             {
                 if (location == null) continue;
-                if (!LocationHistoryTracker.Instance.HasVisited(location))
+                if (!GameManager.Instance.LocationHistoryTracker.HasVisited(location))
                     return false;
             }
         }

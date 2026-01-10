@@ -8,7 +8,7 @@ public class LocationVisitedTrigger : MonoBehaviour
     {
         if (collider.CompareTag("Player"))
         {
-            LocationHistoryTracker.Instance.RecordLocations(locationVisited);
+            GameManager.Instance.LocationHistoryTracker.RecordLocations(locationVisited);
             Destroy(gameObject);
         }
     }

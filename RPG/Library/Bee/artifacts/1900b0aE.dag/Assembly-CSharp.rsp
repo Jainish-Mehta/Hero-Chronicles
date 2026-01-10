@@ -454,6 +454,7 @@
 "Assets/Scripts/Enemy/Enemy_Knockback.cs"
 "Assets/Scripts/Enemy/Enemy_Movement.cs"
 "Assets/Scripts/Enemy/HpSliderManager.cs"
+"Assets/Scripts/GameManager.cs"
 "Assets/Scripts/InputSystem_Actions.cs"
 "Assets/Scripts/Interaction/ShopButton.cs"
 "Assets/Scripts/Interaction/ShopInteraction.cs"

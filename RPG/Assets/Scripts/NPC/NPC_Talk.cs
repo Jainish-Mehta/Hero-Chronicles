@@ -39,21 +39,28 @@ public class NPC_Talk : MonoBehaviour
     {
         if (Input.GetButtonDown("Interact"))
         {
-            if (DialogueManager.Instance.isDialogueActive)
+            if (GameManager.Instance.DialogueManager.isDialogueActive)
             {
-                DialogueManager.Instance.NextDialogue();
+                GameManager.Instance.DialogueManager.NextDialogue();
             }
             else
             {
-                CheckForNewConversation();
-
-                if (currentConversation != null)
+                if (GameManager.Instance.DialogueManager.CanStartDialogue())
                 {
-                    DialogueManager.Instance.StartDialogue(currentConversation);
+                    CheckForNewConversation();
+
+                    if (currentConversation != null)
+                    {
+                        GameManager.Instance.DialogueManager.StartDialogue(currentConversation);
+                    }
+                    else
+                    {
+                        Debug.LogWarning("No valid conversation found for this NPC!");
+                    }
                 }
                 else
                 {
-                    Debug.LogWarning("No valid conversation found for this NPC!");
+                    Debug.LogWarning("DialogueManager.Instance.CanStartDialogue False");
                 }
             }
         }
