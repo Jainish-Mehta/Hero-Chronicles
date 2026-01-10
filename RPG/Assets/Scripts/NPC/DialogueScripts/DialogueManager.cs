@@ -107,13 +107,30 @@ public class DialogueManager : MonoBehaviour
             for (int i = 0; i < currentDialogue.dialogueOptions.Length && i < choiceButtons.Length; i++)
             {
                 var option = currentDialogue.dialogueOptions[i];
-                choiceButtons[i].GetComponentInChildren<TMP_Text>().text = option.optionText;
-                choiceButtons[i].gameObject.SetActive(true);
+                var localOption = option;
 
-                choiceButtons[i].onClick.AddListener(() =>
+                // Check if the next dialogue meets its conditions
+                bool meetsRequirements = localOption.nextDialogue == null || localOption.nextDialogue.isConditionMet();
+
+                if (meetsRequirements)
                 {
-                    ChooseOption(option.nextDialogue);
-                });
+                    choiceButtons[i].GetComponentInChildren<TMP_Text>().text = localOption.optionText;
+                    choiceButtons[i].gameObject.SetActive(true);
+
+                    choiceButtons[i].onClick.AddListener(() =>
+                    {
+                        ChooseOption(localOption.nextDialogue);
+                    });
+                }
+                else
+                {
+                    // Optionally hide or disable
+                    choiceButtons[i].gameObject.SetActive(false);
+
+                    // OR show but disable with feedback:
+                    // choiceButtons[i].GetComponentInChildren<TMP_Text>().text = localOption.optionText + " (Locked)";
+                    // choiceButtons[i].interactable = false;
+                }
             }
         }
         else
@@ -123,6 +140,7 @@ public class DialogueManager : MonoBehaviour
             choiceButtons[0].gameObject.SetActive(true);
         }
     }
+
 
     private void ChooseOption(DialogueSO nextDialogue) 
     { 

@@ -4,12 +4,26 @@ using System.Collections;
 
 public class InventoryManager : MonoBehaviour
 {
+    public static InventoryManager Instance;
     public InventorySlot[] inventorySlots;
     public UseItem useItem;
     public int gold;
     public TMP_Text goldText;
     public GameObject lootPrefab;
     public Transform item;
+
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
 
     private void Start()
     {
@@ -119,5 +133,17 @@ public class InventoryManager : MonoBehaviour
             }
             slot.UpdateUI();
         }
+    }
+
+    public bool HasItem(ItemSO itemSO)
+    {
+        foreach (var slots in inventorySlots)
+        {
+            if(slots.itemSO == itemSO && slots.quantity > 0)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }

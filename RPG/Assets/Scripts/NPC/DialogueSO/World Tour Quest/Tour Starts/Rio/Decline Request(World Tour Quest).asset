@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: Decline Request(World Tour Quest)
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: Not Now
+  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+    text: Sad to hear that anyways for your route go to Mountain Land (South of Enemy
+      Base) then to Floating Island (SE of Mountain Land), and from there go West
+      You will reach to Ship Harbour.
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: ok
+  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+    text: Then meet with Mr. Alec to complete Quest.
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: Thankyou for information.
+  dialogueOptions: []
+  requiredActors: []
+  requiredLocations: []
+  requiredQuestId: 
+  requiredQuestState: 0
+  priority: 0
+  questId: Meeting with Rio
+  questState: 0

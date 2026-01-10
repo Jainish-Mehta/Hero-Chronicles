@@ -9,6 +9,7 @@ public class DialogueSO : ScriptableObject
     [Header("Conditional Requirements (Optional)")]
     public ActorSO[] requiredActors;
     public LocationSO[] requiredLocations;
+    public ItemSO[] requiredItems;
     public string requiredQuestId;
     public QuestState requiredQuestState = QuestState.NotStarted;
     public int priority;
@@ -48,6 +49,17 @@ public class DialogueSO : ScriptableObject
                 if (location == null) continue;
                 if (!LocationHistoryTracker.Instance.HasVisited(location))
                     return false;
+            }
+        }
+
+        if(requiredItems.Length > 0)
+        {
+            foreach (var item in requiredItems)
+            {
+                if(!InventoryManager.Instance.HasItem(item))
+                {
+                    return false;
+                }
             }
         }
         

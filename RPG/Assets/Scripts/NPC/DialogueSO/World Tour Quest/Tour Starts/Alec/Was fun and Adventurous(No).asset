@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: Was fun and Adventurous(No)
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: No it wasn't!!
+  - actor: {fileID: 11400000, guid: 3e4f6af128f80df4fb0fa4b841714cc0, type: 2}
+    text: I am sad to hear that.
+  dialogueOptions: []
+  requiredActors: []
+  requiredLocations: []
+  requiredQuestId: 
+  requiredQuestState: 0
+  priority: 0
+  questId: Tour Starts
+  questState: 2

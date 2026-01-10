@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: Accept Fetch Item Quest
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 0}
+    text: Sure that can i do for you
+  - actor: {fileID: 0}
+    text: Oh,Thankyou Traveller
+  - actor: {fileID: 0}
+    text: No Need for thankyou, but what will i get for completing the quest
+  - actor: {fileID: 0}
+    text: I will give you 3 meat steaks.
+  dialogueOptions: []
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestId: Fetch Item Prelude
+  requiredQuestState: 2
+  priority: 5
+  questId: Fetch Item Quest Starts
+  questState: 1
