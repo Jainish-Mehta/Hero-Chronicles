@@ -187647,9 +187647,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d08561360ec760847bb81e57a9cb3014, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  DialogueManager: {fileID: 0}
-  DialogueHistoryTracker: {fileID: 0}
-  LocationHistoryTracker: {fileID: 0}
+  DialogueManager: {fileID: 356220618}
+  DialogueHistoryTracker: {fileID: 356220619}
+  LocationHistoryTracker: {fileID: 356220620}
   persistentObjects:
   - {fileID: 572435991}
   - {fileID: 306670377}
@@ -187658,6 +187658,7 @@ MonoBehaviour:
   - {fileID: 2033732715}
   - {fileID: 1045694712}
   - {fileID: 2124956384}
+  - {fileID: 356220612}
 --- !u!4 &2145287157
 Transform:
   m_ObjectHideFlags: 0
