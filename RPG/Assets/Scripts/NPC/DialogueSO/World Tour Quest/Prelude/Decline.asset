@@ -20,8 +20,16 @@ MonoBehaviour:
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
-  requiredQuestId: 
-  requiredQuestState: 0
+  requiredItems: []
+  requiredQuestsSO: []
+  requiredQuestStatesSO: 
+  requiredQuestIds: []
+  requiredQuestIdStates: 
   priority: 0
-  questId: Prelude
-  questState: 0
+  questsToTriggerSO: []
+  triggerStatesSO: 
+  triggerQuestIds:
+  - Prelude
+  triggerQuestIdStates: 00000000
+  requiredMonsterIds: []
+  requiredMonsterKillCounts: 

@@ -20,8 +20,24 @@ MonoBehaviour:
   dialogueOptions:
   - optionText: Yes
     nextDialogue: {fileID: 11400000, guid: 5ed6a06f1ace7534fa2c02a9354188e0, type: 2}
+    triggersQuest: 0
+    questToTriggerSO: {fileID: 0}
+    triggerStateSO: 1
+    triggerQuestId: 
+    triggerQuestIdState: 1
+    rejectsQuest: 0
+    questToRejectSO: {fileID: 0}
+    rejectQuestId: 
   - optionText: No
     nextDialogue: {fileID: 11400000, guid: 16ee7c4b971cf574eb036c35cf0fada5, type: 2}
+    triggersQuest: 0
+    questToTriggerSO: {fileID: 0}
+    triggerStateSO: 1
+    triggerQuestId: 
+    triggerQuestIdState: 1
+    rejectsQuest: 0
+    questToRejectSO: {fileID: 0}
+    rejectQuestId: 
   requiredActors: []
   requiredLocations:
   - {fileID: 11400000, guid: daaf58280d534bb40953ed000346c940, type: 2}
@@ -31,8 +47,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8530e80f92616844b841e24635b29a70, type: 2}
   - {fileID: 11400000, guid: 26f88f43fade23245a806fd7e48b0dd4, type: 2}
   - {fileID: 11400000, guid: 18f6880e64bc00e4cbe11be2fedd845b, type: 2}
-  requiredQuestId: 
-  requiredQuestState: 0
-  priority: 0
-  questId: 
-  questState: 0
+  requiredItems: []
+  requiredQuestsSO: []
+  requiredQuestStatesSO: 
+  requiredQuestIds:
+  - Visited
+  requiredQuestIdStates: 02000000
+  priority: 15
+  questsToTriggerSO: []
+  triggerStatesSO: 
+  triggerQuestIds: []
+  triggerQuestIdStates: 
+  requiredMonsterIds: []
+  requiredMonsterKillCounts: 

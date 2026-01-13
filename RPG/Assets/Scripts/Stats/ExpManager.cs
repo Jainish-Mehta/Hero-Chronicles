@@ -38,7 +38,7 @@ public class ExpManager : MonoBehaviour
         EnemyHealth.OnMonsterDead -= GainExp;
     }
 
-    public void GainExp(int amount)
+    public void GainExp(string monsterId, int amount)
     {
         currentExp += amount;
         while (currentExp >= expToNextLevel)

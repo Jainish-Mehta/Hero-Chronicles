@@ -4,26 +4,12 @@ using System.Collections;
 
 public class InventoryManager : MonoBehaviour
 {
-    public static InventoryManager Instance;
     public InventorySlot[] inventorySlots;
     public UseItem useItem;
     public int gold;
     public TMP_Text goldText;
     public GameObject lootPrefab;
     public Transform item;
-
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
 
     private void Start()
     {

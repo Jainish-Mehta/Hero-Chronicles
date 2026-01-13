@@ -24,7 +24,6 @@ public class DialogueManager : MonoBehaviour
         dialogueCanvas.alpha = 0;
         dialogueCanvas.interactable = false;
         dialogueCanvas.blocksRaycasts = false;
-
         ClearChoices();
     }
 
@@ -43,11 +42,9 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-
     public bool CanStartDialogue()
     {
         return Time.unscaledTime - lastDialogueEndTime >= dialogueCooldown;
-
     }
 
     public void StartDialogue(DialogueSO dialogue)
@@ -62,15 +59,8 @@ public class DialogueManager : MonoBehaviour
         dialogueIndex = 0;
         isDialogueActive = true;
 
-        if (!string.IsNullOrEmpty(dialogue.questId))
-        {
-            QuestManager.Instance.SetQuestState(dialogue.questId, dialogue.questState);
-            Debug.Log($"Quest Triggered: {dialogue.questId} set to {dialogue.questState}");
-        }
-
         ShowDialogue();
     }
-
 
     public void NextDialogue()
     {
@@ -103,15 +93,15 @@ public class DialogueManager : MonoBehaviour
         if (line.actor != null)
         {
             GameManager.Instance.DialogueHistoryTracker.RecordNPC(line.actor);
-            insideImage.sprite = line.actor.portrait;
-            actorName.text = line.actor.actorName;
+            if (insideImage != null) insideImage.sprite = line.actor.portrait;
+            if (actorName != null) actorName.text = line.actor.actorName;
         }
         else
         {
-            actorName.text = "Unknown";
+            if (actorName != null) actorName.text = "Unknown";
         }
 
-        dialogueText.text = line.text;
+        if (dialogueText != null) dialogueText.text = line.text;
         dialogueIndex++;
 
         dialogueCanvas.alpha = 1;
@@ -125,55 +115,64 @@ public class DialogueManager : MonoBehaviour
 
         if (currentDialogue.dialogueOptions != null && currentDialogue.dialogueOptions.Length > 0)
         {
-            for (int i = 0; i < currentDialogue.dialogueOptions.Length && i < choiceButtons.Length; i++)
+            int buttonIdx = 0;
+            for (int i = 0; i < currentDialogue.dialogueOptions.Length && buttonIdx < choiceButtons.Length; i++)
             {
                 var option = currentDialogue.dialogueOptions[i];
                 var localOption = option;
 
-                // Check if the next dialogue meets its conditions
                 bool meetsRequirements = localOption.nextDialogue == null || localOption.nextDialogue.isConditionMet();
 
                 if (meetsRequirements)
                 {
-                    choiceButtons[i].GetComponentInChildren<TMP_Text>().text = localOption.optionText;
-                    choiceButtons[i].gameObject.SetActive(true);
+                    var btn = choiceButtons[buttonIdx];
+                    btn.GetComponentInChildren<TMP_Text>().text = localOption.optionText;
+                    btn.gameObject.SetActive(true);
 
-                    choiceButtons[i].onClick.AddListener(() =>
+                    btn.onClick.AddListener(() =>
                     {
+                        if (localOption.triggersQuest && localOption.nextDialogue != null)
+                        {
+                            localOption.nextDialogue.TriggerQuests();
+                        }
                         ChooseOption(localOption.nextDialogue);
                     });
-                }
-                else
-                {
-                    // Optionally hide or disable
-                    choiceButtons[i].gameObject.SetActive(false);
 
-                    // choiceButtons[i].GetComponentInChildren<TMP_Text>().text = localOption.optionText + " (Locked)";
-                    // choiceButtons[i].interactable = false;
+                    buttonIdx++;
                 }
-                EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
             }
+
+            // If no visible options, show End
+            if (buttonIdx == 0)
+            {
+                choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
+                choiceButtons[0].onClick.AddListener(EndDialogue);
+                choiceButtons[0].gameObject.SetActive(true);
+            }
+
+            EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
         }
         else
         {
             choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
             choiceButtons[0].onClick.AddListener(EndDialogue);
             choiceButtons[0].gameObject.SetActive(true);
+            EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
         }
     }
 
+    private void ChooseOption(DialogueSO nextDialogue)
+    {
+        ClearChoices();
 
-    private void ChooseOption(DialogueSO nextDialogue) 
-    { 
-        ClearChoices(); 
-        if (nextDialogue != null && nextDialogue != currentDialogue) 
-        { 
-            StartDialogue(nextDialogue); 
-        } 
-        else 
-        { 
-            EndDialogue(); 
-        } 
+        if (nextDialogue != null && nextDialogue != currentDialogue)
+        {
+            StartDialogue(nextDialogue);
+        }
+        else
+        {
+            EndDialogue();
+        }
     }
 
     private void EndDialogue()

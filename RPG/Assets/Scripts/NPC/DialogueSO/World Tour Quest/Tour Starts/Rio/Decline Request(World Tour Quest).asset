@@ -28,8 +28,16 @@ MonoBehaviour:
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
-  requiredQuestId: 
-  requiredQuestState: 0
+  requiredItems: []
+  requiredQuestsSO: []
+  requiredQuestStatesSO: 
+  requiredQuestIds: []
+  requiredQuestIdStates: 
   priority: 0
-  questId: Meeting with Rio
-  questState: 0
+  questsToTriggerSO: []
+  triggerStatesSO: 
+  triggerQuestIds:
+  - Meet Rio l
+  triggerQuestIdStates: 00000000
+  requiredMonsterIds: []
+  requiredMonsterKillCounts: 

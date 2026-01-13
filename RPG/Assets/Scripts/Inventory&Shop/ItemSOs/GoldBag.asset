@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Gold Bag
   itemDescription: It's an Item... It's called Gold Bag...
-  icon: {fileID: -4229310860450682457, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  icon: {fileID: -5186603844909537218, guid: fdcbd3d9d81cd1e4d812c1614335a0d9, type: 3}
   isGold: 1
+  stackLimit: 5
   currentHealth: 0
   maxHealth: 0
   speed: 0

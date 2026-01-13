@@ -18,13 +18,37 @@ MonoBehaviour:
   dialogueOptions:
   - optionText: Accept
     nextDialogue: {fileID: 11400000, guid: f754d42062c64c143bc2e145fc32b2cd, type: 2}
+    triggersQuest: 0
+    questToTriggerSO: {fileID: 0}
+    triggerStateSO: 0
+    triggerQuestId: 
+    triggerQuestIdState: 0
+    rejectsQuest: 0
+    questToRejectSO: {fileID: 0}
+    rejectQuestId: 
   - optionText: Decline
     nextDialogue: {fileID: 11400000, guid: e4ba26bdeb681cb4fa1ad9098aeee9ff, type: 2}
+    triggersQuest: 0
+    questToTriggerSO: {fileID: 0}
+    triggerStateSO: 0
+    triggerQuestId: 
+    triggerQuestIdState: 0
+    rejectsQuest: 0
+    questToRejectSO: {fileID: 0}
+    rejectQuestId: 
   requiredActors: []
   requiredLocations: []
   requiredItems: []
-  requiredQuestId: Prelude
-  requiredQuestState: 0
+  requiredQuestsSO: []
+  requiredQuestStatesSO: 
+  requiredQuestIds:
+  - Prelude
+  requiredQuestIdStates: 00000000
   priority: 1
-  questId: Prelude
-  questState: 2
+  questsToTriggerSO: []
+  triggerStatesSO: 
+  triggerQuestIds:
+  - Prelude
+  triggerQuestIdStates: 02000000
+  requiredMonsterIds: []
+  requiredMonsterKillCounts: 

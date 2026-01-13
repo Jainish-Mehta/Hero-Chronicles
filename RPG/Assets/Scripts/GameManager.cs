@@ -7,6 +7,9 @@ public class GameManager : MonoBehaviour
     public DialogueManager DialogueManager;
     public DialogueHistoryTracker DialogueHistoryTracker;
     public LocationHistoryTracker LocationHistoryTracker;
+    public ExpManager expManager;
+    public InventoryManager inventoryManager;
+    public QuestManager questManager;
 
     [Header("Persistent Objects")]
     public GameObject[] persistentObjects;

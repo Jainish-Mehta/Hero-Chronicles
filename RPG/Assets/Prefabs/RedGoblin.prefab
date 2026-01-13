@@ -751,6 +751,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b03d9fec0795b034ca532e7ed09e46cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  monsterId: Torch Goblin
   currentHealth: 10
   maxHealth: 10
   expWorth: 5

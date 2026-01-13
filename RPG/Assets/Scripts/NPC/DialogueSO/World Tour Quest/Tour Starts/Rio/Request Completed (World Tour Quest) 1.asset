@@ -28,8 +28,17 @@ MonoBehaviour:
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
-  requiredQuestId: Monster Extermination
-  requiredQuestState: 2
+  requiredItems: []
+  requiredQuestsSO:
+  - {fileID: 11400000, guid: f19b0e895236d8a41b25f2ea9d76fab7, type: 2}
+  requiredQuestStatesSO: 02000000
+  requiredQuestIds: []
+  requiredQuestIdStates: 
   priority: 10
-  questId: Meeting with Rio ll
-  questState: 2
+  questsToTriggerSO: []
+  triggerStatesSO: 
+  triggerQuestIds:
+  - Meet Rio ll
+  triggerQuestIdStates: 02000000
+  requiredMonsterIds: []
+  requiredMonsterKillCounts: 

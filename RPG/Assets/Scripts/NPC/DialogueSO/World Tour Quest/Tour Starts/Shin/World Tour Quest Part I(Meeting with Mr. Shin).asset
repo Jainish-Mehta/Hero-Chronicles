@@ -31,8 +31,17 @@ MonoBehaviour:
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
-  requiredQuestId: Tour Starts
-  requiredQuestState: 1
+  requiredItems: []
+  requiredQuestsSO: []
+  requiredQuestStatesSO: 
+  requiredQuestIds:
+  - Tour Starts
+  requiredQuestIdStates: 01000000
   priority: 1
-  questId: Meeting with Shin
-  questState: 2
+  questsToTriggerSO: []
+  triggerStatesSO: 
+  triggerQuestIds:
+  - Meet Shin
+  triggerQuestIdStates: 02000000
+  requiredMonsterIds: []
+  requiredMonsterKillCounts: 

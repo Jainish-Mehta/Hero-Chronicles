@@ -479,6 +479,8 @@
 "Assets/Scripts/NPC/NPC_Talk.cs"
 "Assets/Scripts/NPC/NPC_Wanderer.cs"
 "Assets/Scripts/NPC/QuestManager.cs"
+"Assets/Scripts/NPC/QuestSO.cs"
+"Assets/Scripts/NPC/QuestState.cs"
 "Assets/Scripts/Player/Arrow&Bow/Arrow.cs"
 "Assets/Scripts/Player/Arrow&Bow/Player_Bow.cs"
 "Assets/Scripts/Player/PlayerHealth.cs"

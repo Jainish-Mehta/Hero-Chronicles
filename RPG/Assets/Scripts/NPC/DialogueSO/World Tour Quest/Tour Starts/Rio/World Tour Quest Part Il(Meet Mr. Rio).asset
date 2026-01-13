@@ -25,12 +25,37 @@ MonoBehaviour:
   dialogueOptions:
   - optionText: Sure
     nextDialogue: {fileID: 11400000, guid: e04355af9515d4847863364dabe3968e, type: 2}
+    triggersQuest: 0
+    questToTriggerSO: {fileID: 0}
+    triggerStateSO: 1
+    triggerQuestId: 
+    triggerQuestIdState: 1
+    rejectsQuest: 0
+    questToRejectSO: {fileID: 0}
+    rejectQuestId: 
   - optionText: Not Now
     nextDialogue: {fileID: 11400000, guid: 452d9cbb2283643468922ad8c5af9b87, type: 2}
+    triggersQuest: 0
+    questToTriggerSO: {fileID: 0}
+    triggerStateSO: 1
+    triggerQuestId: 
+    triggerQuestIdState: 1
+    rejectsQuest: 0
+    questToRejectSO: {fileID: 0}
+    rejectQuestId: 
   requiredActors: []
   requiredLocations: []
-  requiredQuestId: Meeting with Shin
-  requiredQuestState: 2
+  requiredItems: []
+  requiredQuestsSO: []
+  requiredQuestStatesSO: 
+  requiredQuestIds:
+  - Meet Shin
+  requiredQuestIdStates: 02000000
   priority: 1
-  questId: Meeting with Rio
-  questState: 2
+  questsToTriggerSO: []
+  triggerStatesSO: 
+  triggerQuestIds:
+  - Meet Rio l
+  triggerQuestIdStates: 02000000
+  requiredMonsterIds: []
+  requiredMonsterKillCounts: 

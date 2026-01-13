@@ -2,13 +2,14 @@ using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
+    public string monsterId;
     public int currentHealth;
     public int maxHealth;
-    public int expWorth=3;
+    public int expWorth = 3;
 
     public HpSliderManager hpSliderManager;
 
-    public delegate void MonsterDead(int expWorth);
+    public delegate void MonsterDead(string monsterId, int expWorth);
     public static event MonsterDead OnMonsterDead;
 
     private void Start()
@@ -19,18 +20,27 @@ public class EnemyHealth : MonoBehaviour
     public void changeHealth(int amount)
     {
         currentHealth += amount;
+
         if (hpSliderManager != null)
         {
             hpSliderManager.RefreshSlider(currentHealth);
         }
+
         if (currentHealth > maxHealth)
         {
             currentHealth = maxHealth;
         }
-        else if(currentHealth <= 0) 
+        else if (currentHealth <= 0)
         {
-            OnMonsterDead(expWorth);
+            if (GameManager.Instance.questManager != null)
+            {
+                GameManager.Instance.questManager.RegisterMonsterKill(monsterId);
+            }
+
+            OnMonsterDead?.Invoke(monsterId, expWorth);
+
             Destroy(gameObject);
         }
+
     }
 }

@@ -1,7 +1,6 @@
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 
 public class Loot : MonoBehaviour
 {
@@ -18,14 +17,26 @@ public class Loot : MonoBehaviour
     void Awake()
     {
         lootPosition = transform.position;
+        if (itemSO != null)
+        {
+            UpdateAppearance();
+        }
     }
 
+#if UNITY_EDITOR
     private void OnValidate()
     {
         if (itemSO == null) return;
-
-        UpdateAppearance();
+        this.name = itemSO.itemName;
+        UnityEditor.EditorApplication.delayCall += () =>
+        {
+            if (this != null && sr != null)
+            {
+                sr.sprite = itemSO.icon;
+            }
+        };
     }
+#endif
 
     public void Initialize(ItemSO itemSO, int quantity)
     {
@@ -38,7 +49,7 @@ public class Loot : MonoBehaviour
 
     private void UpdateAppearance()
     {
-        if (itemSO != null)
+        if (itemSO != null && sr != null)
         {
             sr.sprite = itemSO.icon;
             this.name = itemSO.itemName;

@@ -18,12 +18,44 @@ MonoBehaviour:
   dialogueOptions:
   - optionText: Yes
     nextDialogue: {fileID: 11400000, guid: a251e890dbfdbfd4d840d2691a5308ed, type: 2}
+    triggersQuest: 0
+    questToTriggerSO: {fileID: 0}
+    triggerStateSO: 1
+    triggerQuestId: 
+    triggerQuestIdState: 1
+    rejectsQuest: 0
+    questToRejectSO: {fileID: 0}
+    rejectQuestId: 
   - optionText: Not Yet
     nextDialogue: {fileID: 11400000, guid: 8a8bb532cd04e4e448fc72bd86619f0d, type: 2}
+    triggersQuest: 0
+    questToTriggerSO: {fileID: 0}
+    triggerStateSO: 1
+    triggerQuestId: 
+    triggerQuestIdState: 1
+    rejectsQuest: 0
+    questToRejectSO: {fileID: 0}
+    rejectQuestId: 
   requiredActors: []
-  requiredLocations: []
-  requiredQuestId: Meeting with Rio ll
-  requiredQuestState: 2
+  requiredLocations:
+  - {fileID: 11400000, guid: daaf58280d534bb40953ed000346c940, type: 2}
+  - {fileID: 11400000, guid: 18f6880e64bc00e4cbe11be2fedd845b, type: 2}
+  - {fileID: 11400000, guid: 26f88f43fade23245a806fd7e48b0dd4, type: 2}
+  - {fileID: 11400000, guid: 8530e80f92616844b841e24635b29a70, type: 2}
+  - {fileID: 11400000, guid: f0bbf527ca0a36e4fa805dbf07aebb61, type: 2}
+  - {fileID: 11400000, guid: a9a14251c78ba3346843b28543c0d5f3, type: 2}
+  - {fileID: 11400000, guid: 0eda757bd142ea34a8b3191a204f560c, type: 2}
+  requiredItems: []
+  requiredQuestsSO: []
+  requiredQuestStatesSO: 
+  requiredQuestIds:
+  - Meet Rio ll
+  requiredQuestIdStates: 02000000
   priority: 5
-  questId: 
-  questState: 0
+  questsToTriggerSO: []
+  triggerStatesSO: 
+  triggerQuestIds:
+  - Visited
+  triggerQuestIdStates: 02000000
+  requiredMonsterIds: []
+  requiredMonsterKillCounts: 
