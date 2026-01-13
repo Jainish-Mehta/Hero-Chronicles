@@ -43,11 +43,9 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-
     public bool CanStartDialogue()
     {
         return Time.unscaledTime - lastDialogueEndTime >= dialogueCooldown;
-
     }
 
     public void StartDialogue(DialogueSO dialogue)
@@ -62,15 +60,30 @@ public class DialogueManager : MonoBehaviour
         dialogueIndex = 0;
         isDialogueActive = true;
 
-        if (!string.IsNullOrEmpty(dialogue.questId))
-        {
-            QuestManager.Instance.SetQuestState(dialogue.questId, dialogue.questState);
-            Debug.Log($"Quest Triggered: {dialogue.questId} set to {dialogue.questState}");
-        }
+        // FIXED: Separate Quest Triggers for SO and String
+        TriggerQuestStates();
 
         ShowDialogue();
     }
 
+    // Helper method to handle both types of triggers separately
+    private void TriggerQuestStates()
+    {
+        if (QuestManager.Instance == null) return;
+
+        // IMPORTANT: Use the SO trigger to ensure a Tracker is created
+        if (currentDialogue.questSOToTrigger != null)
+        {
+            // Calling the SO version: SetQuestState(QuestSO, QuestState)
+            QuestManager.Instance.SetQuestState(currentDialogue.questSOToTrigger, currentDialogue.soTriggerState);
+        }
+
+        // String trigger (keep as backup or for non-kill quests)
+        if (!string.IsNullOrEmpty(currentDialogue.questIdToTrigger))
+        {
+            QuestManager.Instance.SetQuestState(currentDialogue.questIdToTrigger, currentDialogue.stringTriggerState);
+        }
+    }
 
     public void NextDialogue()
     {
@@ -94,7 +107,6 @@ public class DialogueManager : MonoBehaviour
     {
         if (currentDialogue == null || currentDialogue.dialogueLines == null || dialogueIndex >= currentDialogue.dialogueLines.Length)
         {
-            Debug.LogWarning("No dialogue to show or index out of range.");
             return;
         }
 
@@ -102,7 +114,9 @@ public class DialogueManager : MonoBehaviour
 
         if (line.actor != null)
         {
-            GameManager.Instance.DialogueHistoryTracker.RecordNPC(line.actor);
+            if (GameManager.Instance.DialogueHistoryTracker != null)
+                GameManager.Instance.DialogueHistoryTracker.RecordNPC(line.actor);
+
             insideImage.sprite = line.actor.portrait;
             actorName.text = line.actor.actorName;
         }
@@ -130,7 +144,7 @@ public class DialogueManager : MonoBehaviour
                 var option = currentDialogue.dialogueOptions[i];
                 var localOption = option;
 
-                // Check if the next dialogue meets its conditions
+                // Check conditions (This already handles SO and String separately in DialogueSO)
                 bool meetsRequirements = localOption.nextDialogue == null || localOption.nextDialogue.isConditionMet();
 
                 if (meetsRequirements)
@@ -145,39 +159,40 @@ public class DialogueManager : MonoBehaviour
                 }
                 else
                 {
-                    // Optionally hide or disable
                     choiceButtons[i].gameObject.SetActive(false);
-
-                    // choiceButtons[i].GetComponentInChildren<TMP_Text>().text = localOption.optionText + " (Locked)";
-                    // choiceButtons[i].interactable = false;
                 }
-                EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
             }
+
+            if (choiceButtons[0].gameObject.activeSelf)
+                EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
         }
         else
         {
             choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
             choiceButtons[0].onClick.AddListener(EndDialogue);
             choiceButtons[0].gameObject.SetActive(true);
+            EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
         }
     }
 
-
-    private void ChooseOption(DialogueSO nextDialogue) 
-    { 
-        ClearChoices(); 
-        if (nextDialogue != null && nextDialogue != currentDialogue) 
-        { 
-            StartDialogue(nextDialogue); 
-        } 
-        else 
-        { 
-            EndDialogue(); 
-        } 
+    private void ChooseOption(DialogueSO nextDialogue)
+    {
+        ClearChoices();
+        if (nextDialogue != null && nextDialogue != currentDialogue)
+        {
+            StartDialogue(nextDialogue);
+        }
+        else
+        {
+            EndDialogue();
+        }
     }
 
     private void EndDialogue()
     {
+        // One final check for triggers at the end of dialogue
+        TriggerQuestStates();
+
         isDialogueActive = false;
         dialogueIndex = 0;
         ClearChoices();

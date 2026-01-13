@@ -28,8 +28,13 @@ MonoBehaviour:
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: 
-  requiredQuestState: 0
+  stringQuestRequirementState: 0
   priority: 0
-  questId: Meeting with Rio
-  questState: 0
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Meeting with Rio
+  stringTriggerState: 0

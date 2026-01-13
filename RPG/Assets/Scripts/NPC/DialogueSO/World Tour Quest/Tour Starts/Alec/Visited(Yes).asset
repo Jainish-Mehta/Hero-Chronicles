@@ -31,8 +31,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8530e80f92616844b841e24635b29a70, type: 2}
   - {fileID: 11400000, guid: 26f88f43fade23245a806fd7e48b0dd4, type: 2}
   - {fileID: 11400000, guid: 18f6880e64bc00e4cbe11be2fedd845b, type: 2}
-  requiredQuestId: 
-  requiredQuestState: 0
-  priority: 0
-  questId: 
-  questState: 0
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
+  requiredQuestId: Visited
+  stringQuestRequirementState: 2
+  priority: 15
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Meeting with Rio ll
+  stringTriggerState: 0

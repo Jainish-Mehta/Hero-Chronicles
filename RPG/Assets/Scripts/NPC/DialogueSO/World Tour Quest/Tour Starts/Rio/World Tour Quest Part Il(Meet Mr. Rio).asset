@@ -29,8 +29,13 @@ MonoBehaviour:
     nextDialogue: {fileID: 11400000, guid: 452d9cbb2283643468922ad8c5af9b87, type: 2}
   requiredActors: []
   requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: Meeting with Shin
-  requiredQuestState: 2
+  stringQuestRequirementState: 2
   priority: 1
-  questId: Meeting with Rio
-  questState: 2
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Meeting with Rio
+  stringTriggerState: 2

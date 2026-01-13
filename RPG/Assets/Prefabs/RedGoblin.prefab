@@ -494,6 +494,7 @@ GameObject:
   - component: {fileID: 5171710150264923423}
   - component: {fileID: 3622350769439622624}
   - component: {fileID: 6572602681713114996}
+  - component: {fileID: 8798508717833304318}
   m_Layer: 7
   m_Name: RedGoblin
   m_TagString: Enemy
@@ -751,9 +752,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b03d9fec0795b034ca532e7ed09e46cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  monsterId: Torch Goblin
   currentHealth: 10
   maxHealth: 10
   expWorth: 5
+  lootPrefab: {fileID: 0}
+  itemToDrop: {fileID: 0}
+  dropQuantity: 1
+  dropChance: 100
   hpSliderManager: {fileID: 7034601364233343821}
 --- !u!114 &6572602681713114996
 MonoBehaviour:
@@ -767,6 +773,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5103f9d7d13107341b68ccf6469da99a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &8798508717833304318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7544592991055204843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d81a6456a8a7c324090be10df177b6ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LootTable
+  lootPrefab: {fileID: 61704696597413090, guid: 55de0d488e17ff249ac65ef13f2890d6, type: 3}
+  lootEntries:
+  - item: {fileID: 11400000, guid: aacf7fbbfe961e74eafb3a134c445cfc, type: 2}
+    baseDropChance: 80
+    maxPossibleDrops: 3
+    chanceDecay: 40
+  - item: {fileID: 11400000, guid: e5cb7ce39907c6642864b490bd916f71, type: 2}
+    baseDropChance: 90
+    maxPossibleDrops: 3
+    chanceDecay: 40
+  scatterRadius: 0.5
 --- !u!1 &7759612345890562942
 GameObject:
   m_ObjectHideFlags: 0

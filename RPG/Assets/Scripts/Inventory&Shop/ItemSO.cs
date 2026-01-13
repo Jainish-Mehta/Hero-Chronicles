@@ -8,6 +8,7 @@ public class ItemSO : ScriptableObject
     [TextArea] public string itemDescription;
     public Sprite icon;
 
+    public bool isUsable = true;
     public bool isGold;
     public int stackLimit = 5;
 

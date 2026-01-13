@@ -23,8 +23,12 @@ MonoBehaviour:
   requiredActors: []
   requiredLocations: []
   requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: Prelude
-  requiredQuestState: 0
+  stringQuestRequirementState: 0
   priority: 1
-  questId: Prelude
-  questState: 2
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Prelude
+  stringTriggerState: 2

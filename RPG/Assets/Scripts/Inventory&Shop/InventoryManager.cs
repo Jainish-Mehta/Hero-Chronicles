@@ -4,7 +4,6 @@ using System.Collections;
 
 public class InventoryManager : MonoBehaviour
 {
-    public static InventoryManager Instance;
     public InventorySlot[] inventorySlots;
     public UseItem useItem;
     public int gold;
@@ -12,18 +11,6 @@ public class InventoryManager : MonoBehaviour
     public GameObject lootPrefab;
     public Transform item;
 
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
 
     private void Start()
     {
@@ -121,17 +108,23 @@ public class InventoryManager : MonoBehaviour
 
     public void UseItem(InventorySlot slot)
     {
-        if(slot.itemSO!=null && slot.quantity > 0)
+        if (slot.itemSO == null || slot.quantity <= 0) return;
+        if (slot.itemSO.isUsable)
         {
             useItem.ApplyItemEffect(slot.itemSO);
-
             slot.quantity--;
-            if(slot.quantity <= 0)
+            if (slot.quantity <= 0)
             {
                 slot.itemSO = null;
                 slot.quantity = 0;
             }
+
             slot.UpdateUI();
+            Debug.Log($"Used {slot.itemSO?.itemName ?? "Item"}");
+        }
+        else
+        {
+            Debug.Log($"{slot.itemSO.itemName} is not a usable item!");
         }
     }
 

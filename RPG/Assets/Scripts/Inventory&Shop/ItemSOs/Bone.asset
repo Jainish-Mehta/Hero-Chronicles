@@ -15,7 +15,9 @@ MonoBehaviour:
   itemName: Bone
   itemDescription: It's an Item... It's called Bone...
   icon: {fileID: -6270953770400647376, guid: fab788f9a1537084c85cf9ad843925f1, type: 3}
+  isUsable: 1
   isGold: 0
+  stackLimit: 5
   currentHealth: 0
   maxHealth: 0
   speed: 10

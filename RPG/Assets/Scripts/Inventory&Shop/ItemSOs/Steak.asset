@@ -15,6 +15,7 @@ MonoBehaviour:
   itemName: Steak
   itemDescription: It's an Item... It's called Steak...
   icon: {fileID: -8313749564130847164, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  isUsable: 1
   isGold: 0
   stackLimit: 5
   currentHealth: 5

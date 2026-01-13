@@ -31,8 +31,13 @@ MonoBehaviour:
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: Tour Starts
-  requiredQuestState: 1
+  stringQuestRequirementState: 1
   priority: 1
-  questId: Meeting with Shin
-  questState: 2
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Meeting with Shin
+  stringTriggerState: 2

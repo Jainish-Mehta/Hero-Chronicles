@@ -26,8 +26,13 @@ MonoBehaviour:
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: Prelude
-  requiredQuestState: 2
-  priority: 0
-  questId: Tour Starts
-  questState: 1
+  stringQuestRequirementState: 2
+  priority: 2
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Tour Starts
+  stringTriggerState: 1
