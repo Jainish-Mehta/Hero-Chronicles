@@ -102,8 +102,32 @@ public class InventoryManager : MonoBehaviour
 
     private void DropLoot(ItemSO itemSO, int quantity, Vector3 lootPosition)
     {
-        Loot loot= Instantiate(lootPrefab, lootPosition, Quaternion.identity).GetComponent<Loot>();
-        loot.Initialize(itemSO, quantity);
+        // 1. Define the main container name
+        string rootName = "Consumable Items";
+        GameObject rootContainer = GameObject.Find(rootName);
+        if (rootContainer == null) rootContainer = new GameObject(rootName);
+        // 2. Find or Create the specific sub-folder for this item (e.g., "Wood")
+        // We look for a child of the rootContainer 
+        Transform specificFolder = rootContainer.transform.Find(itemSO.itemName);
+
+        if (specificFolder == null)
+        {
+            GameObject newFolder = new GameObject(itemSO.itemName);
+
+            newFolder.transform.SetParent(rootContainer.transform);
+
+            specificFolder = newFolder.transform;
+
+        }
+
+        GameObject lootObj = Instantiate(lootPrefab, lootPosition, Quaternion.identity, specificFolder);
+
+        lootObj.name = itemSO.itemName;
+
+        Loot lootScript = lootObj.GetComponent<Loot>();
+
+        lootScript.Initialize(itemSO, quantity, false);
+
     }
 
     public void UseItem(InventorySlot slot)

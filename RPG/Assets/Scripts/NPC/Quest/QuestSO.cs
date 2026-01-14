@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class QuestSO : ScriptableObject
 {
     [Header("Identity")]
-    public string questId; // The unique ID used by QuestManager
+    public string questId;
     public string questName;
     [TextArea(3, 5)] public string description;
 

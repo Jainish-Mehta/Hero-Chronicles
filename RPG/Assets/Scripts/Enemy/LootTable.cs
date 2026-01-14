@@ -49,7 +49,7 @@ public class LootTable : MonoBehaviour
                     Loot lootScript = droppedObj.GetComponent<Loot>();
                     if (lootScript != null)
                     {
-                        lootScript.Initialize(entry.item, 1);
+                        lootScript.Initialize(entry.item, 1,true);
                     }
 
                     // Reduce the chance for the NEXT item in this stack

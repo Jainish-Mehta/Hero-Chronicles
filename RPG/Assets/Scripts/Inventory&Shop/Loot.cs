@@ -27,12 +27,12 @@ public class Loot : MonoBehaviour
         UpdateAppearance();
     }
 
-    public void Initialize(ItemSO itemSO, int quantity)
+    public void Initialize(ItemSO itemSO, int quantity,bool lootNow)
     {
         transform.position = lootPosition;
         this.itemSO = itemSO;
         this.quantity = quantity;
-        canBeLooted = false;
+        canBeLooted = lootNow;
         UpdateAppearance();
     }
 

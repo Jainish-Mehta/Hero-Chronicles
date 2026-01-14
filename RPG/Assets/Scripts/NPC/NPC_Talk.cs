@@ -21,8 +21,8 @@ public class NPC_Talk : MonoBehaviour
     {
         if (rb != null)
         {
-            rb.linearVelocity = Vector2.zero;
             rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.linearVelocity = Vector2.zero;
             if (animator != null) animator.Play("NPC_Idle");
             if (interactionAnimator != null) interactionAnimator.Play("Open");
         }
@@ -43,24 +43,22 @@ public class NPC_Talk : MonoBehaviour
             {
                 GameManager.Instance.DialogueManager.NextDialogue();
             }
-            else
+            else if (GameManager.Instance.DialogueManager.CanStartDialogue())
             {
-                if (GameManager.Instance.DialogueManager.CanStartDialogue())
-                {
-                    CheckForNewConversation();
+                CheckForNewConversation();
 
-                    if (currentConversation != null)
-                    {
-                        GameManager.Instance.DialogueManager.StartDialogue(currentConversation);
-                    }
-                    else
-                    {
-                        Debug.LogWarning("No valid conversation found for this NPC!");
-                    }
-                }
-                else
+                if (currentConversation != null)
                 {
-                    Debug.LogWarning("DialogueManager.Instance.CanStartDialogue False");
+                    // --- REWARD TRIGGER AT START ---
+                    if (currentConversation.requiredQuestSO != null &&
+                        currentConversation.soQuestRequirementState == QuestState.Completed)
+                    {
+                        // Passes transform.position so loot drops at THIS NPC's feet
+                        QuestManager.Instance.TryHandInQuest(currentConversation.requiredQuestSO, transform.position);
+                    }
+
+                    currentConversation.ExecuteQuestTriggers();
+                    GameManager.Instance.DialogueManager.StartDialogue(currentConversation);
                 }
             }
         }
@@ -69,9 +67,7 @@ public class NPC_Talk : MonoBehaviour
     private void CheckForNewConversation()
     {
         currentConversation = null;
-
         Conversations.Sort((a, b) => b.priority.CompareTo(a.priority));
-
         foreach (var convo in Conversations)
         {
             if (convo != null && convo.isConditionMet())
