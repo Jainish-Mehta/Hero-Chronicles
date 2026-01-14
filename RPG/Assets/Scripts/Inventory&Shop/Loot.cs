@@ -38,10 +38,38 @@ public class Loot : MonoBehaviour
 
     private void UpdateAppearance()
     {
-        if (itemSO != null)
+        if (itemSO != null && sr != null)
         {
             sr.sprite = itemSO.icon;
             this.name = itemSO.itemName;
+
+            // Try to find the player sprite renderer directly
+            SpriteRenderer playerSR = GameObject.FindGameObjectWithTag("Player")?.GetComponent<SpriteRenderer>();
+
+            if (playerSR != null)
+            {
+                // FORCE the order to be behind the player
+                sr.sortingOrder = playerSR.sortingOrder - 1;
+                Debug.Log($"[Loot] Forced {this.name} to sorting order {sr.sortingOrder}");
+            }
+        }
+    }
+
+    void LateUpdate()
+    {
+        // This runs every single frame AFTER the Animator
+        if (sr != null)
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+            {
+                SpriteRenderer playerSR = player.GetComponent<SpriteRenderer>();
+                if (playerSR != null)
+                {
+                    // Force it to stay 1 behind the player every frame
+                    sr.sortingOrder = playerSR.sortingOrder - 1;
+                }
+            }
         }
     }
 

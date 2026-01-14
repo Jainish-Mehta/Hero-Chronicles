@@ -53,7 +53,7 @@ public class InventoryManager : MonoBehaviour
 
                 if (quantity <= 0)
                 {
-                    Debug.Log($"Added {quantityToAdd} of {itemSO.itemName} to inventory.");
+                    //Debug.Log($"Added {quantityToAdd} of {itemSO.itemName} to inventory.");
                     return;
                 }
             }
@@ -106,28 +106,38 @@ public class InventoryManager : MonoBehaviour
         string rootName = "Consumable Items";
         GameObject rootContainer = GameObject.Find(rootName);
         if (rootContainer == null) rootContainer = new GameObject(rootName);
-        // 2. Find or Create the specific sub-folder for this item (e.g., "Wood")
-        // We look for a child of the rootContainer 
-        Transform specificFolder = rootContainer.transform.Find(itemSO.itemName);
 
+        // 2. Find or Create the specific sub-folder for this item
+        Transform specificFolder = rootContainer.transform.Find(itemSO.itemName);
         if (specificFolder == null)
         {
             GameObject newFolder = new GameObject(itemSO.itemName);
-
             newFolder.transform.SetParent(rootContainer.transform);
-
             specificFolder = newFolder.transform;
-
         }
 
+        // 3. Instantiate the item
         GameObject lootObj = Instantiate(lootPrefab, lootPosition, Quaternion.identity, specificFolder);
-
         lootObj.name = itemSO.itemName;
 
+        // --- NEW SORTING LOGIC ---
+        // This ensures the item is always behind the player regardless of the floor
+        SpriteRenderer lootSR = lootObj.GetComponent<SpriteRenderer>();
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+
+        if (lootSR != null && player != null)
+        {
+            SpriteRenderer playerSR = player.GetComponent<SpriteRenderer>();
+            if (playerSR != null)
+            {
+                // If Player is 10, Item is 9. If Player is 17 (Floor 1), Item is 16.
+                lootSR.sortingOrder = playerSR.sortingOrder - 1;
+            }
+        }
+
+        // 4. Initialize
         Loot lootScript = lootObj.GetComponent<Loot>();
-
         lootScript.Initialize(itemSO, quantity, false);
-
     }
 
     public void UseItem(InventorySlot slot)
@@ -144,7 +154,7 @@ public class InventoryManager : MonoBehaviour
             }
 
             slot.UpdateUI();
-            Debug.Log($"Used {slot.itemSO?.itemName ?? "Item"}");
+            //Debug.Log($"Used {slot.itemSO?.itemName ?? "Item"}");
         }
         else
         {

@@ -19,7 +19,7 @@ public class NewElevationEntry : MonoBehaviour
                 ground.enabled = true;
             }
 
-            collision.gameObject.GetComponent<SpriteRenderer>().sortingOrder = 15;
+            collision.gameObject.GetComponent<SpriteRenderer>().sortingOrder = 20;
         }
     }
 }
