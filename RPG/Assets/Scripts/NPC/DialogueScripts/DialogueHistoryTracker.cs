@@ -12,7 +12,7 @@ public class DialogueHistoryTracker : MonoBehaviour
         if (!spokenNPCs.Contains(npc))
         {
             spokenNPCs.Add(npc);
-            Debug.Log($"Recorded NPC: {npc.actorName}");
+            //Debug.Log($"Recorded NPC: {npc.actorName}");
         }
     }
 

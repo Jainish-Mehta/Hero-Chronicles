@@ -12,7 +12,7 @@ public class LocationHistoryTracker : MonoBehaviour
         if (!locationVisited.Contains(locationSO))
         {
             locationVisited.Add(locationSO);
-            Debug.Log($"Just visited to : {locationSO.displayName}");
+            //Debug.Log($"Just visited to : {locationSO.displayName}");
         }
     }
 
