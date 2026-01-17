@@ -85,12 +85,12 @@ public class NPC_Wanderer : MonoBehaviour
     IEnumerator PauseAndPickNewTarget()
     {
         isPaused = true;
-        animator.SetBool("isWalking", false);
+        animator.Play("NPC_Idle");
         rb.linearVelocity = Vector2.zero;
         yield return new WaitForSeconds(waitTime);
         target = GetRandomTarget();
         isPaused = false;
-        animator.SetBool("isWalking", true);
+        animator.Play("NPC_Walk");
     }
 
     public void OnCollision2D(Collision2D collision)

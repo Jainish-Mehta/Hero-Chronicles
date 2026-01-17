@@ -481,6 +481,8 @@
 "Assets/Scripts/NPC/NPC_Talk.cs"
 "Assets/Scripts/NPC/NPC_Wanderer.cs"
 "Assets/Scripts/NPC/Quest/NewQuestManager.cs"
+"Assets/Scripts/NPC/Quest/QuestBoard.cs"
+"Assets/Scripts/NPC/Quest/QuestEvents.cs"
 "Assets/Scripts/NPC/Quest/QuestLogSlot.cs"
 "Assets/Scripts/NPC/Quest/QuestLogUI.cs"
 "Assets/Scripts/NPC/Quest/QuestObjectiveSlot.cs"

@@ -18,6 +18,8 @@ public class NPC : MonoBehaviour
     public NPC_Talk npcTalk;
     public NPC_Wanderer npcWanderer;
 
+    public Animator animator;
+
 
     void Start()
     {
@@ -28,10 +30,21 @@ public class NPC : MonoBehaviour
     public void SwitchState(NPCState newState)
     {
         currentState = newState;
+
         npcMovement.enabled = newState == NPCState.Mover;
         npcWanderer.enabled = newState == NPCState.Wanderer;
         npcTalk.enabled = newState == NPCState.Talker;
+
+        if (newState == NPCState.Idle || newState == NPCState.Talker)
+        {
+            animator.Play("NPC_Idle", 0, 0f); // force Idle from start
+        }
+        else
+        {
+            animator.Play("NPC_Walk", 0, 0f); // force Walk from start
+        }
     }
+
 
     private void OnTriggerEnter2D(Collider2D other)
     {
