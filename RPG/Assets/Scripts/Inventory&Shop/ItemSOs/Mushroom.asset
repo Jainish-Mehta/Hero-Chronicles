@@ -17,7 +17,7 @@ MonoBehaviour:
   icon: {fileID: 8793915729297761979, guid: aeaa6cff0bdba8d4a9bf9f101813e6d5, type: 3}
   isUsable: 1
   isGold: 0
-  stackLimit: 5
+  stackLimit: 10
   currentHealth: 0
   maxHealth: 10
   speed: 0

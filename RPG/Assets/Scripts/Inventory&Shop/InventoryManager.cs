@@ -172,7 +172,7 @@ public class InventoryManager : MonoBehaviour
         int total = 0;
         foreach (var slots in inventorySlots)
         {
-            if (slots.itemSO = itemSO)
+            if (slots.itemSO == itemSO)
             {
                 total += slots.quantity;
             }

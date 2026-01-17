@@ -33,7 +33,7 @@ MonoBehaviour:
   requiredQuestSO: {fileID: 0}
   soQuestRequirementState: 0
   requiredQuestId: Meeting with Shin
-  stringQuestRequirementState: 2
+  stringQuestRequirementState: 0
   priority: 1
   questSOToTrigger: {fileID: 0}
   soTriggerState: 0

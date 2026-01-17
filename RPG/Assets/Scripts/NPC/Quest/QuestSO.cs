@@ -13,7 +13,7 @@ public class QuestSO : ScriptableObject
     public int requiredAmount = 1;
 
     public int expReward;
-    public List<ItemSO> rewardItems = new List<ItemSO>();
+    public List<QuestReward> rewardItems = new List<QuestReward>();
 
     public List<OtherObjectives> objectives = new List<OtherObjectives>();
 }
@@ -33,4 +33,11 @@ public class OtherObjectives
     public int currentAmount;
 
     public bool IsComplete => currentAmount >= requiredAmount;
+}
+
+[System.Serializable]
+public class QuestReward
+{
+    public ItemSO item;
+    public int amount = 1;
 }

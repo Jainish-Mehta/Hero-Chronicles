@@ -9,7 +9,7 @@ public class QuestRewardHandler : MonoBehaviour
     {
         if (quest.rewardItems == null || quest.rewardItems.Count == 0) return;
 
-        foreach (ItemSO item in quest.rewardItems)
+        foreach (QuestReward reward in quest.rewardItems)
         {
             Vector3 offset = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0);
 
@@ -18,7 +18,7 @@ public class QuestRewardHandler : MonoBehaviour
             Loot lootScript = droppedObj.GetComponent<Loot>();
             if (lootScript != null)
             {
-                lootScript.Initialize(item, 1,true);
+                lootScript.Initialize(reward.item, reward.amount,true);
             }
         }
 

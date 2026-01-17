@@ -3,6 +3,9 @@ using UnityEngine;
 [System.Serializable]
 public class QuestTracker
 {
+
+    public static event System.Action<QuestSO> OnQuestProgressUpdated;
+
     public QuestSO questSO;
     public int currentAmount;
 
@@ -12,10 +15,8 @@ public class QuestTracker
         currentAmount = 0;
     }
 
-    // ADD THIS METHOD to fix the CS1061 error
     public void RegisterKill(string monsterId)
     {
-        // Inside QuestTracker.RegisterKill
         if (questSO != null && string.Equals(questSO.targetMonsterId, monsterId, System.StringComparison.OrdinalIgnoreCase))
         {
             AddProgress(1);
@@ -28,6 +29,7 @@ public class QuestTracker
         return currentAmount >= questSO.requiredAmount;
     }
 
+
     public void AddProgress(int amount)
     {
         currentAmount += amount;
@@ -36,5 +38,27 @@ public class QuestTracker
             currentAmount = questSO.requiredAmount;
 
         Debug.Log($"{questSO.questName} Progress: {currentAmount}/{questSO.requiredAmount}");
+
+        // Notify listeners (like QuestLogUI)
+        OnQuestProgressUpdated?.Invoke(questSO);
+    }
+
+
+    public string GetProgressText()
+    {
+        if (questSO == null) return "No quest assigned";
+
+        if (string.IsNullOrEmpty(questSO.targetMonsterId))
+            return null;
+
+        if (currentAmount >= questSO.requiredAmount)
+            return "Complete";
+
+        return $"{currentAmount}/{questSO.requiredAmount}";
+    }
+
+    public int GetCurrentAmount()
+    {
+        return currentAmount;
     }
 }

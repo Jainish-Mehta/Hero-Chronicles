@@ -83,4 +83,12 @@ public class QuestManager : MonoBehaviour
         questStates.TryGetValue(questId, out var state) ? state : QuestState.NotStarted;
 
     public QuestState GetQuestState(QuestSO questSO) => GetQuestState(questSO?.questId);
+
+    public QuestTracker GetActiveTracker(string questId)
+    {
+        if (activeTrackers.TryGetValue(questId, out var tracker))
+            return tracker;
+        return null;
+    }
+
 }

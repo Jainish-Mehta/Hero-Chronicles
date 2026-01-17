@@ -15,18 +15,19 @@ MonoBehaviour:
   questId: Defeat Monsters
   questName: Defeat Monsters
   questLevel: 1
-  description: Defeat Monsters
+  description: Defeat Monsters that are roaming in this area.
   targetMonsterId: Torch Goblin
-  requiredAmount: 1
+  requiredAmount: 3
   expReward: 10
   rewardItems:
-  - {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
-  - {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
-  - {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
-  - {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
-  - {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
+  - item: {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
+    amount: 5
+  - item: {fileID: 11400000, guid: 136a9072003c049438bab271ce9e4d5b, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: 43792f6d40a08964096353e5434e8737, type: 2}
+    amount: 2
   objectives:
-  - description: Defeat Monster Roaming in this area
+  - description: Collect Mushrooms
     target: {fileID: 11400000, guid: f755ff077df78394ab2903f9ad43ca9e, type: 2}
-    requiredAmount: 4
+    requiredAmount: 3
     currentAmount: 0
