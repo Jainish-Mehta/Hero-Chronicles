@@ -1,6 +1,8 @@
 using UnityEngine;
 using TMPro;
 using System.Collections.Generic;
+using System.Linq;
+
 
 public class QuestLogUI : MonoBehaviour
 {
@@ -40,7 +42,7 @@ public class QuestLogUI : MonoBehaviour
 
     public void ShowQuestOffer(QuestSO incomingQuestSO)
     {
-        if (newQuestManager.IsQuestAccepted(incomingQuestSO))
+        if (newQuestManager.IsQuestAccepted(incomingQuestSO) || newQuestManager.GetCompleteQuest(incomingQuestSO))
         {
             questSO = noAvailableQuestSO;
 
@@ -68,20 +70,18 @@ public class QuestLogUI : MonoBehaviour
         questSO = incomingQuestSO;
         HandleQuestClicked(questSO);
 
-        bool isComplete = false;
 
-        if (!string.IsNullOrEmpty(questSO.targetMonsterId) && questTracker != null)
-            isComplete = questTracker.IsGoalReached();
+        //bool QuestComplete =
+        //!string.IsNullOrEmpty(questSO.targetMonsterId) &&
+        //questTracker != null &&
+        //questSO.objectives != null &&
+        //questSO.objectives.Count > 0 &&
+        //questSO.objectives.All(obj => obj.IsComplete);
 
-        if (questSO.objectives != null && questSO.objectives.Count > 0)
-            isComplete = newQuestManager.IsQuestComplete(questSO) && isComplete;
-        if (string.IsNullOrEmpty(questSO.targetMonsterId))
-            isComplete = newQuestManager.IsQuestComplete(questSO);
-
-        SetCanvasState(completeCanvasGroup, isComplete);
+        SetCanvasState(completeCanvasGroup, true);
 
         SetCanvasState(acceptCanvasGroup, false);
-        SetCanvasState(declineCanvasGroup, !isComplete);
+        SetCanvasState(declineCanvasGroup, false);
         SetCanvasState(canvasGroup, true);
     }
 
@@ -93,6 +93,7 @@ public class QuestLogUI : MonoBehaviour
 
         SetCanvasState(acceptCanvasGroup, false);
         SetCanvasState(completeCanvasGroup, false);
+        SetCanvasState (declineCanvasGroup, false);
 
         RefreshQuestList();
         HandleQuestClicked(noAvailableQuestSO);
@@ -108,6 +109,8 @@ public class QuestLogUI : MonoBehaviour
     {
         newQuestManager.CompleteQuest(questSO);
         RefreshQuestList();
+        HandleQuestClicked(noAvailableQuestSO);
+        SetCanvasState(completeCanvasGroup, false);
     }
 
     private void SetCanvasState(CanvasGroup group, bool activate)

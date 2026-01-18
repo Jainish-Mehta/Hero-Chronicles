@@ -26,8 +26,4 @@ MonoBehaviour:
     amount: 1
   - item: {fileID: 11400000, guid: 43792f6d40a08964096353e5434e8737, type: 2}
     amount: 2
-  objectives:
-  - description: 
-    target: {fileID: 0}
-    requiredAmount: 0
-    currentAmount: 0
+  objectives: []

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 public class NewQuestManager : MonoBehaviour
 {
     private Dictionary<QuestSO, Dictionary<OtherObjectives  , int>> questProgress = new();
+    private List<QuestSO> completedQuests = new();
 
     public QuestRewardHandler rewardHandler;
 
@@ -62,13 +63,18 @@ public class NewQuestManager : MonoBehaviour
     public void CompleteQuest(QuestSO questSO)
     {
         questProgress.Remove(questSO);
-
+        completedQuests.Add(questSO);
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player != null) 
             rewardHandler.DropQuestRewards(questSO, player.transform.position);
 
         if (questSO.expReward > 0 && GameManager.Instance?.expManager != null)
             GameManager.Instance.expManager.GainExp(questSO.questName, questSO.expReward);
+    }
+
+    public bool GetCompleteQuest(QuestSO questSO)
+    {
+        return completedQuests.Contains(questSO);
     }
 
     public void UpdateObjectiveProgress(QuestSO questSO,OtherObjectives otherObjectives)

@@ -10,7 +10,7 @@ public class StatsManager : MonoBehaviour
     [Header("Combat Stats")]
     // The "damage" variable will now be the CALCULATED result used by the game
     public int damage;
-    private int baseDamage = 1;      // Permanent wood bonus
+    public int baseDamage = 1;      // Permanent wood bonus
     public int bonusDamage = 0;    // Temporary steak bonus
     public int damageLimit = 10;
 
@@ -21,8 +21,8 @@ public class StatsManager : MonoBehaviour
 
     [Header("Movement Stats")]
     public float speed = 5f;        // The CALCULATED result
-    private float baseSpeed = 5f;   // Permanent wood bonus
-    private float bonusSpeed = 0f;  // Temporary potion bonus
+    public float baseSpeed = 5f;   // Permanent wood bonus
+    public float bonusSpeed = 0f;  // Temporary potion bonus
     public float speedLimit = 10f;
 
     [Header("Health Stats")]
