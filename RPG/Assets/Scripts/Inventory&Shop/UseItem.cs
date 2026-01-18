@@ -8,25 +8,21 @@ public class UseItem : MonoBehaviour
 
     public void ApplyItemEffect(ItemSO itemSO)
     {
-        // Health logic usually doesn't need "Permanent vs Temporary" logic 
-        // because it modifies a current/max value directly.
         if (itemSO.currentHealth > 0) StatsManager.instance.UpdateHealth(itemSO.currentHealth);
         if (itemSO.maxHealth > 0) StatsManager.instance.UpdateMaxHealth(itemSO.maxHealth);
 
-        // Handle Damage
         if (itemSO.damage > 0)
         {
             if (itemSO.duration <= 0)
-                StatsManager.instance.UpdateDamage(itemSO.damage, true); // Permanent
+                StatsManager.instance.UpdateDamage(itemSO.damage, true);
             else
                 HandleTemporaryDamage(itemSO.damage, itemSO.duration);
         }
 
-        // Handle Speed
         if (itemSO.speed > 0)
         {
             if (itemSO.duration <= 0)
-                StatsManager.instance.UpdateSpeed(itemSO.speed, true); // Permanent
+                StatsManager.instance.UpdateSpeed(itemSO.speed, true);
             else
                 HandleTemporarySpeed(itemSO.speed, itemSO.duration);
         }
@@ -34,19 +30,15 @@ public class UseItem : MonoBehaviour
 
     private void HandleTemporaryDamage(int amount, float duration)
     {
-        // Start a new independent timer for every buff
         StartCoroutine(RemoveDamageAfterDelay(amount, duration));
     }
 
     private IEnumerator RemoveDamageAfterDelay(int amount, float duration)
     {
-        // 1. Add the bonus immediately
         StatsManager.instance.UpdateDamage(amount, false);
 
-        // 2. Wait for this specific item's duration
         yield return new WaitForSeconds(duration);
 
-        // 3. Remove ONLY this item's specific bonus
         StatsManager.instance.UpdateDamage(-amount, false);
     }
 

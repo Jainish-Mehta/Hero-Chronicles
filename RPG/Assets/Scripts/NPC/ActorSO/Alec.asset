@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f171c7111bbb6ce49b4f99871792ccdc, type: 3}
   m_Name: Alec
   m_EditorClassIdentifier: Assembly-CSharp::ActorSO
-  actorName: Blue Bob
+  actorName: Alec
   portrait: {fileID: -2526443156231494169, guid: dc7de2233ca2b5442a97dacdede8f2e1, type: 3}

@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Solomon
   m_EditorClassIdentifier: Assembly-CSharp::ActorSO
   actorName: Solomon
-  portrait: {fileID: 0}
+  portrait: {fileID: -4395808749404051810, guid: f00e39a30daf15d4ea4b68114ba4137e, type: 3}

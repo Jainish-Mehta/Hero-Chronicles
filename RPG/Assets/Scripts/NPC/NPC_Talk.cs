@@ -49,11 +49,9 @@ public class NPC_Talk : MonoBehaviour
 
                 if (currentConversation != null)
                 {
-                    // --- REWARD TRIGGER AT START ---
                     if (currentConversation.requiredQuestSO != null &&
                         currentConversation.soQuestRequirementState == QuestState.Completed)
                     {
-                        // Passes transform.position so loot drops at THIS NPC's feet
                         QuestManager.Instance.TryHandInQuest(currentConversation.requiredQuestSO, transform.position);
                     }
 

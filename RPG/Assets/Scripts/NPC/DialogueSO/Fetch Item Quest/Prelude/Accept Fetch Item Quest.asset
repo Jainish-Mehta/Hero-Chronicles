@@ -13,20 +13,24 @@ MonoBehaviour:
   m_Name: Accept Fetch Item Quest
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
-  - actor: {fileID: 0}
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Sure that can i do for you
-  - actor: {fileID: 0}
+  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
     text: Oh,Thankyou Traveller
-  - actor: {fileID: 0}
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: No Need for thankyou, but what will i get for completing the quest
-  - actor: {fileID: 0}
+  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
     text: I will give you 3 meat steaks.
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
   requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: Fetch Item Prelude
-  requiredQuestState: 2
+  stringQuestRequirementState: 2
   priority: 5
-  questId: Fetch Item Quest Starts
-  questState: 1
+  questSOToTrigger: {fileID: 11400000, guid: a39633ec0b589c644aee3b663d218c1a, type: 2}
+  soTriggerState: 1
+  questIdToTrigger: 
+  stringTriggerState: 0

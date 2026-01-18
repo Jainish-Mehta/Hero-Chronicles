@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Fetch Item Quest(Prelude)
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
-  - actor: {fileID: 0}
+  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
     text: Can you help me?
-  - actor: {fileID: 0}
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Yes,what can i do for you?
-  - actor: {fileID: 0}
+  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
     text: Can you go and collect my purse lost at floating Island SE
   dialogueOptions:
   - optionText: sure
@@ -27,8 +27,12 @@ MonoBehaviour:
   requiredActors: []
   requiredLocations: []
   requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: Fetch Item Prelude
-  requiredQuestState: 0
+  stringQuestRequirementState: 0
   priority: 0
-  questId: Fetch Item Prelude
-  questState: 2
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Fetch Item Prelude
+  stringTriggerState: 2

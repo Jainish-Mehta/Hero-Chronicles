@@ -10,7 +10,6 @@ public class QuestManager : MonoBehaviour
     private Dictionary<string, QuestState> questStates = new Dictionary<string, QuestState>();
     private Dictionary<string, QuestTracker> activeTrackers = new Dictionary<string, QuestTracker>();
 
-    // THE FIX FOR DUPLICATE REWARDS: Prevents multiple drops for the same quest
     private HashSet<string> claimedQuests = new HashSet<string>();
 
     private void Awake()
@@ -27,7 +26,6 @@ public class QuestManager : MonoBehaviour
         if (GameManager.Instance?.expManager != null)
             GameManager.Instance.expManager.GainExp(monsterId, expWorth);
 
-        // .ToList() prevents the "Collection modified" crash
         foreach (var tracker in activeTrackers.Values.ToList())
         {
             if (GetQuestState(tracker.questSO.questId) == QuestState.InProgress && tracker.questSO.targetMonsterId == monsterId)
@@ -46,12 +44,10 @@ public class QuestManager : MonoBehaviour
     {
         if (quest == null) return;
 
-        // EXIT if rewards were already claimed. This is the "Lock".
         if (claimedQuests.Contains(quest.questId)) return;
 
         if (GetQuestState(quest.questId) == QuestState.Completed)
         {
-            // IMMEDIATELY lock the quest so no more items can drop
             claimedQuests.Add(quest.questId);
 
             if (rewardHandler != null)

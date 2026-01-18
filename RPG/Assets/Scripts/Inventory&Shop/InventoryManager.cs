@@ -53,7 +53,7 @@ public class InventoryManager : MonoBehaviour
 
                 if (quantity <= 0)
                 {
-                    //Debug.Log($"Added {quantityToAdd} of {itemSO.itemName} to inventory.");
+                    //sDebug.Log($"Added {quantityToAdd} of {itemSO.itemName} to inventory.");
                     return;
                 }
             }
@@ -138,6 +138,7 @@ public class InventoryManager : MonoBehaviour
         if (slot.itemSO == null || slot.quantity <= 0) return;
         if (slot.itemSO.isUsable)
         {
+            Debug.Log(slot.itemSO + " Item used");
             useItem.ApplyItemEffect(slot.itemSO);
             slot.quantity--;
             if (slot.quantity <= 0)

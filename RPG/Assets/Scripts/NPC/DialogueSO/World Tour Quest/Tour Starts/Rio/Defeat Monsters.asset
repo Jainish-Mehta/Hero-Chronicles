@@ -27,7 +27,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 43792f6d40a08964096353e5434e8737, type: 2}
     amount: 2
   objectives:
-  - description: Collect Mushrooms
-    target: {fileID: 11400000, guid: f755ff077df78394ab2903f9ad43ca9e, type: 2}
-    requiredAmount: 3
+  - description: 
+    target: {fileID: 0}
+    requiredAmount: 0
     currentAmount: 0

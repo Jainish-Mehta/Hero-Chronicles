@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System.Collections.Generic;
 
 public class QuestLogUI : MonoBehaviour
 {
@@ -12,7 +13,13 @@ public class QuestLogUI : MonoBehaviour
     private QuestTracker questTracker;
     private QuestSO questSO;
 
+    [SerializeField] private QuestSO noAvailableQuestSO;
+
+    [SerializeField] private QuestLogSlot[] questLogSlots;
+
     [SerializeField] private CanvasGroup canvasGroup;
+
+    [SerializeField] private CanvasGroup detailsCanvasGroup;
 
     [SerializeField] private CanvasGroup acceptCanvasGroup;
     [SerializeField] private CanvasGroup declineCanvasGroup;
@@ -22,21 +29,85 @@ public class QuestLogUI : MonoBehaviour
     private void OnEnable()
     {
         QuestEvents.OnQuestOfferRequested += ShowQuestOffer;
+        QuestEvents.OnQuestTurnInRequested += ShowQuestTurnIn;
     }
 
     private void OnDisable()
     {
         QuestEvents.OnQuestOfferRequested -= ShowQuestOffer;
+        QuestEvents.OnQuestTurnInRequested -= ShowQuestTurnIn;
     }
 
     public void ShowQuestOffer(QuestSO incomingQuestSO)
     {
-        HandleQuestClicked(incomingQuestSO);
+        if (newQuestManager.IsQuestAccepted(incomingQuestSO))
+        {
+            questSO = noAvailableQuestSO;
+
+            SetCanvasState(acceptCanvasGroup, false);
+            SetCanvasState(declineCanvasGroup, true);
+            SetCanvasState(completeCanvasGroup, false);
+        }
+        else
+        {
+            questSO = incomingQuestSO;
+
+            SetCanvasState(acceptCanvasGroup, true);
+            SetCanvasState(declineCanvasGroup, true);
+            SetCanvasState(completeCanvasGroup, false);
+        }
+
+        HandleQuestClicked(questSO);
 
         SetCanvasState(canvasGroup, true);
-        SetCanvasState(acceptCanvasGroup, true);
-        SetCanvasState(declineCanvasGroup, true);
+        
+    }
+
+    public void ShowQuestTurnIn(QuestSO incomingQuestSO)
+    {
+        questSO = incomingQuestSO;
+        HandleQuestClicked(questSO);
+
+        bool isComplete = false;
+
+        if (!string.IsNullOrEmpty(questSO.targetMonsterId) && questTracker != null)
+            isComplete = questTracker.IsGoalReached();
+
+        if (questSO.objectives != null && questSO.objectives.Count > 0)
+            isComplete = newQuestManager.IsQuestComplete(questSO) && isComplete;
+        if (string.IsNullOrEmpty(questSO.targetMonsterId))
+            isComplete = newQuestManager.IsQuestComplete(questSO);
+
+        SetCanvasState(completeCanvasGroup, isComplete);
+
+        SetCanvasState(acceptCanvasGroup, false);
+        SetCanvasState(declineCanvasGroup, !isComplete);
+        SetCanvasState(canvasGroup, true);
+    }
+
+
+    public void OnAcceptQuestClicked()
+    {
+        newQuestManager.AcceptQuest(questSO);
+        QuestManager.Instance.SetQuestState(questSO, QuestState.InProgress);
+
+        SetCanvasState(acceptCanvasGroup, false);
         SetCanvasState(completeCanvasGroup, false);
+
+        RefreshQuestList();
+        HandleQuestClicked(noAvailableQuestSO);
+    }
+
+
+    public void OnDeclineQuestClicked()
+    {
+        SetCanvasState(canvasGroup, false);
+    }
+
+    public void OnCompleteQuestClicked()
+    {
+        newQuestManager.CompleteQuest(questSO);
+        RefreshQuestList();
     }
 
     private void SetCanvasState(CanvasGroup group, bool activate)
@@ -44,6 +115,23 @@ public class QuestLogUI : MonoBehaviour
         group.alpha = activate ? 1 : 0;
         group.blocksRaycasts = activate;
         group.interactable = activate;
+    }
+
+    public void RefreshQuestList()
+    {
+        List<QuestSO> activeQuests =  newQuestManager.GetActiveQuests();
+
+        for (int i = 0; i < questLogSlots.Length; i++)
+        {
+            if (i < activeQuests.Count)
+            {
+                questLogSlots[i].SetQuest(activeQuests[i]);
+            }
+            else
+            {
+                questLogSlots[i].ClearSlot();
+            }
+        }
     }
 
     public void HandleQuestClicked(QuestSO questSO)
@@ -59,6 +147,7 @@ public class QuestLogUI : MonoBehaviour
 
         DisplayObjectives();
         DisplayRewards();
+        SetCanvasState(detailsCanvasGroup, true);
     }
 
     private void DisplayObjectives()
@@ -127,5 +216,15 @@ public class QuestLogUI : MonoBehaviour
                 questRewardSlots[i].gameObject.SetActive(false);
             }
         }
+    }
+
+    public void OnCLoseButtonClicked()
+    {
+        SetCanvasState(canvasGroup, false);
+    }
+
+    public void OnDetailCLoseButtonClicked()
+    {
+        SetCanvasState(detailsCanvasGroup, false);
     }
 }

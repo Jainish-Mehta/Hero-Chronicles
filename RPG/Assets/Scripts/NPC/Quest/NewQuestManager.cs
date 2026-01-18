@@ -5,12 +5,77 @@ public class NewQuestManager : MonoBehaviour
 {
     private Dictionary<QuestSO, Dictionary<OtherObjectives  , int>> questProgress = new();
 
+    public QuestRewardHandler rewardHandler;
+
+    private void OnEnable()
+    {
+        QuestEvents.IsQuestComplete += IsQuestComplete;
+    }
+
+    private void OnDisable()
+    {
+        QuestEvents.IsQuestComplete -= IsQuestComplete;
+    }
+
+    public bool IsQuestAccepted(QuestSO questSO)
+    {
+        return questProgress.ContainsKey(questSO);
+    }
+
+    public List<QuestSO> GetActiveQuests()
+    {
+        return new List<QuestSO>(questProgress.Keys);
+    }
+
+    public void AcceptQuest(QuestSO questSO)
+    {
+        questProgress[questSO] = new Dictionary<OtherObjectives, int>();
+
+        foreach (var obj in questSO.objectives)
+        {
+            UpdateObjectiveProgress(questSO, obj);
+        }
+    }
+
+    public bool IsQuestComplete(QuestSO questSO)
+    {
+        if (!questProgress.TryGetValue(questSO, out var progressDict))
+        {
+            return false;
+        }
+
+        foreach (var obj in questSO.objectives)
+        {
+            UpdateObjectiveProgress(questSO, obj);
+        }
+
+        foreach (var obj in questSO.objectives)
+        {
+            if (progressDict[obj]< obj.requiredAmount)
+            {
+                return false;
+            }
+        }
+        return true;
+    }  
+
+    public void CompleteQuest(QuestSO questSO)
+    {
+        questProgress.Remove(questSO);
+
+        var player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null) 
+            rewardHandler.DropQuestRewards(questSO, player.transform.position);
+
+        if (questSO.expReward > 0 && GameManager.Instance?.expManager != null)
+            GameManager.Instance.expManager.GainExp(questSO.questName, questSO.expReward);
+    }
 
     public void UpdateObjectiveProgress(QuestSO questSO,OtherObjectives otherObjectives)
     {
         if (!questProgress.ContainsKey(questSO))
         {
-            questProgress[questSO] = new Dictionary<OtherObjectives, int>();
+            return;
         }
 
             var progressDictionary = questProgress[questSO];

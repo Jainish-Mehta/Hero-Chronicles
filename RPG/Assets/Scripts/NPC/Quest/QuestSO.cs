@@ -10,7 +10,7 @@ public class QuestSO : ScriptableObject
     [TextArea(3, 5)] public string description;
 
     public string targetMonsterId;
-    public int requiredAmount = 1;
+    public int requiredAmount;
 
     public int expReward;
     public List<QuestReward> rewardItems = new List<QuestReward>();

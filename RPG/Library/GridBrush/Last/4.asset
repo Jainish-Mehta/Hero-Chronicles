@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Default Brush
   m_EditorClassIdentifier: 
   m_Cells:
-  - m_Tile: {fileID: 11400000, guid: ba4d88c2f096be943a61a35730c46f47, type: 2}
+  - m_Tile: {fileID: 11400000, guid: 47b648dbcbaeea24d92f80be7e46620c, type: 2}
     m_Matrix:
       e00: 1
       e01: 0
