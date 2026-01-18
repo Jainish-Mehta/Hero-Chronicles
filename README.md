@@ -42,8 +42,7 @@ The first game in the Dungeon collection.
 ![Dungeon Scene Screenshot](https://github.com/username/repo/assets/dungeon-scene.png)
 
 ## 🎮 Demo Video
-[<img src="https://github.com/Jainish-Mehta/Dungeon/raw/main/RPG/Assets/Installer/RPG.ico" alt="RPG Icon" width="120"/>](https://github.com/Jainish-Mehta/Dungeon/blob/main/Assets/RPG.mp4)
-
+[<img src="https://github.com/Jainish-Mehta/Dungeon/raw/main/RPG/Assets/Installer/RPG.ico" alt="RPG Icon" width="120"/>](https://youtu.be/bW3wSLYNRP0)
 
 
 ---
