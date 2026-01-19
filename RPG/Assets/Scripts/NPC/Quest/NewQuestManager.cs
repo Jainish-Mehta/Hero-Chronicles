@@ -58,13 +58,22 @@ public class NewQuestManager : MonoBehaviour
             }
         }
         return true;
-    }  
+    }
 
     public void CompleteQuest(QuestSO questSO)
     {
         questProgress.Remove(questSO);
         completedQuests.Add(questSO);
         var player = GameObject.FindGameObjectWithTag("Player");
+
+        foreach (var obj in questSO.objectives)
+        {
+            if(obj.TargetItem != null && obj.requiredAmount > 0)
+            {
+                GameManager.Instance.inventoryManager.RemoveItem(obj.TargetItem, obj.requiredAmount);
+            }
+        }
+
         if (player != null) 
             rewardHandler.DropQuestRewards(questSO, player.transform.position);
 

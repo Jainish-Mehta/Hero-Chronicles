@@ -17,6 +17,16 @@ public class NPC_Talk : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
     }
 
+    private void Start()
+    {
+        QuestEvents.OnQuestAccepted += OnQuestAccepted_RemoveOfferings;
+    }
+
+    private void OnDestroy()
+    {
+        QuestEvents.OnQuestAccepted -= OnQuestAccepted_RemoveOfferings;
+    }
+
     private void OnEnable()
     {
         if (rb != null)
@@ -75,4 +85,12 @@ public class NPC_Talk : MonoBehaviour
             }
         }
     }
+
+    private void OnQuestAccepted_RemoveOfferings(QuestSO acceptedQuest)
+    {
+        if (Conversations == null) return;
+
+        Conversations.RemoveAll(convo => convo != null && convo.questSOToTrigger == acceptedQuest);
+    }
+
 }

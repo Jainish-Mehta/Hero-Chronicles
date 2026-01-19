@@ -1,11 +1,11 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem; // New Input System namespace
+using UnityEngine.InputSystem;
 
 public class Player_Movement : MonoBehaviour
 {
     public Rigidbody2D rb;
-    public int facingDirection = 1; // 1 for right, -1 for left
+    public int facingDirection = 1;
     public Animator animator;
 
     private bool isKnockback;
@@ -22,14 +22,15 @@ public class Player_Movement : MonoBehaviour
             rb = GetComponent<Rigidbody2D>();
     }
 
-
     private void Update()
     {
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && playerCombat.enabled == true)
+        if (!gameObject.activeInHierarchy) return;
+
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && playerCombat.enabled)
         {
             playerCombat.Attack();
         }
-        if(Keyboard.current.spaceKey.wasPressedThisFrame && playerSpear.enabled == true)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && playerSpear.enabled)
         {
             playerSpear.Spearing();
         }
@@ -37,15 +38,17 @@ public class Player_Movement : MonoBehaviour
 
     void FixedUpdate()
     {
-        if(isShooting == true)
+        if (!gameObject.activeInHierarchy) return;
+
+        if (isShooting)
         {
             rb.linearVelocity = Vector2.zero;
         }
-        else if (isKnockback == false)
+        else if (!isKnockback)
         {
             float horizontal = Input.GetAxis("Horizontal");
             float vertical = Input.GetAxis("Vertical");
-            if (horizontal > 0 && transform.localScale.x < 0 || horizontal < 0 && transform.localScale.x > 0)
+            if ((horizontal > 0 && transform.localScale.x < 0) || (horizontal < 0 && transform.localScale.x > 0))
             {
                 Flip();
             }
@@ -61,10 +64,10 @@ public class Player_Movement : MonoBehaviour
         transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
     }
 
-    
-
-    public void Knockback(Transform enemy,float force,float stunTime)
+    public void Knockback(Transform enemy, float force, float stunTime)
     {
+        if (!gameObject.activeInHierarchy) return;
+
         isKnockback = true;
         Vector2 direction = transform.position - enemy.position;
         rb.linearVelocity = direction.normalized * force;
@@ -73,6 +76,8 @@ public class Player_Movement : MonoBehaviour
 
     IEnumerator KnockbackCounter(float duration)
     {
+        if (!gameObject.activeInHierarchy) yield break;
+
         yield return new WaitForSeconds(duration);
         rb.linearVelocity = Vector2.zero;
         isKnockback = false;

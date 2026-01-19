@@ -167,6 +167,31 @@ public class InventoryManager : MonoBehaviour
         return false;
     }
 
+    public void RemoveItem(ItemSO itemSO, int quantity)
+    {
+        for (int i = 0; i < inventorySlots.Length; i++)
+        {
+            var slot = inventorySlots[i];
+            if(slot.itemSO  != itemSO)
+            {
+                continue;
+            }
+            if(slot.quantity > quantity)
+            {
+                slot.quantity -= quantity;
+                slot.UpdateUI();
+                quantity = 0;
+            }
+            else
+            {
+                quantity -= slot.quantity;
+                slot.itemSO = null;
+                slot.quantity = 0;
+                slot.UpdateUI();
+            }
+        } 
+    }
+
 
     public int GetItemQuantity(ItemSO itemSO)
     {

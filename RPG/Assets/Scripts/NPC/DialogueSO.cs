@@ -65,17 +65,22 @@ public class DialogueSO : ScriptableObject
             }
         }
 
-        if (requiredQuestSO != null)
-        {
-            if (QuestManager.Instance == null)
-            {
-                Debug.LogWarning("QuestManager instance missing!");
-                return false;
-            }
-
-            if (QuestManager.Instance.GetQuestState(requiredQuestSO.questId) != soQuestRequirementState)
-                return false;
+        if (requiredQuestSO != null) 
+        { 
+            if (QuestManager.Instance == null) 
+            { 
+                Debug.LogWarning("QuestManager instance missing!"); 
+                return false; 
+            } 
+            bool stateMatches = QuestManager.Instance.GetQuestState(requiredQuestSO.questId) == soQuestRequirementState; 
+            bool isComplete = GameManager.Instance.newQuestManager.IsQuestComplete(requiredQuestSO); 
+            if (!stateMatches && !isComplete) 
+            { 
+                Debug.Log("Quest did not complete in either system"); 
+                return false; 
+            } 
         }
+
 
         if (!string.IsNullOrEmpty(requiredQuestId))
         {

@@ -27,10 +27,8 @@ public class EnemyHealth : MonoBehaviour
 
     private void Die()
     {
-        // 1. Signal Quest system
         OnMonsterDead?.Invoke(monsterId, expWorth);
 
-        // 2. Trigger the LootTable
         LootTable lootTable = GetComponent<LootTable>();
         if (lootTable != null)
         {
@@ -41,7 +39,12 @@ public class EnemyHealth : MonoBehaviour
             Debug.LogWarning($"Enemy {gameObject.name} died but has no LootTable component!");
         }
 
-        // 3. Clean up enemy
+        EnemyRespawnManager respawnManager = FindFirstObjectByType<EnemyRespawnManager>();
+        if (respawnManager != null)
+        {
+            respawnManager.RespawnEnemy();
+        }
+
         Destroy(gameObject);
     }
 }

@@ -57,6 +57,12 @@ public class QuestLogUI : MonoBehaviour
             SetCanvasState(acceptCanvasGroup, true);
             SetCanvasState(declineCanvasGroup, true);
             SetCanvasState(completeCanvasGroup, false);
+            if(questSO.questName == "No Quest Available")
+            { 
+                SetCanvasState(acceptCanvasGroup, false);
+                SetCanvasState(declineCanvasGroup, false);
+                SetCanvasState(completeCanvasGroup, false);
+            }
         }
 
         HandleQuestClicked(questSO);
@@ -88,6 +94,8 @@ public class QuestLogUI : MonoBehaviour
 
     public void OnAcceptQuestClicked()
     {
+        QuestEvents.OnQuestAccepted?.Invoke(questSO);
+
         newQuestManager.AcceptQuest(questSO);
         QuestManager.Instance.SetQuestState(questSO, QuestState.InProgress);
 

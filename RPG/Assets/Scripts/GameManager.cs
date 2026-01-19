@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     public LocationHistoryTracker LocationHistoryTracker;
     public ExpManager expManager;
     public InventoryManager inventoryManager;
+    public NewQuestManager newQuestManager;
 
     [Header("Persistent Objects")]
     public GameObject[] persistentObjects;

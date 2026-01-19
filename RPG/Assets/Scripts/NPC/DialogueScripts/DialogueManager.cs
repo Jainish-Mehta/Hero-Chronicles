@@ -59,26 +59,21 @@ public class DialogueManager : MonoBehaviour
         currentDialogue = dialogue;
         dialogueIndex = 0;
         isDialogueActive = true;
-
-        // FIXED: Separate Quest Triggers for SO and String
+        
         TriggerQuestStates();
 
         ShowDialogue();
     }
 
-    // Helper method to handle both types of triggers separately
     private void TriggerQuestStates()
     {
         if (QuestManager.Instance == null) return;
 
-        // IMPORTANT: Use the SO trigger to ensure a Tracker is created
         if (currentDialogue.questSOToTrigger != null)
         {
-            // Calling the SO version: SetQuestState(QuestSO, QuestState)
             QuestManager.Instance.SetQuestState(currentDialogue.questSOToTrigger, currentDialogue.soTriggerState);
         }
 
-        // String trigger (keep as backup or for non-kill quests)
         if (!string.IsNullOrEmpty(currentDialogue.questIdToTrigger))
         {
             QuestManager.Instance.SetQuestState(currentDialogue.questIdToTrigger, currentDialogue.stringTriggerState);
@@ -144,7 +139,6 @@ public class DialogueManager : MonoBehaviour
                 var option = currentDialogue.dialogueOptions[i];
                 var localOption = option;
 
-                // Check conditions (This already handles SO and String separately in DialogueSO)
                 bool meetsRequirements = localOption.nextDialogue == null || localOption.nextDialogue.isConditionMet();
 
                 if (meetsRequirements)
@@ -168,10 +162,27 @@ public class DialogueManager : MonoBehaviour
         }
         else
         {
-            choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
-            choiceButtons[0].onClick.AddListener(EndDialogue);
-            choiceButtons[0].gameObject.SetActive(true);
-            EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
+            if(currentDialogue.requiredQuestSO != null && GameManager.Instance.newQuestManager.IsQuestComplete(currentDialogue.requiredQuestSO))
+            {
+                QuestEvents.OnQuestTurnInRequested?.Invoke(currentDialogue.requiredQuestSO);
+                EndDialogue();
+            }
+
+            else if (currentDialogue.questSOToTrigger != null)
+            {
+                EndDialogue();
+                QuestEvents.OnQuestOfferRequested?.Invoke(currentDialogue.questSOToTrigger);
+            }
+            else
+            {
+                choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
+                choiceButtons[0].onClick.AddListener(EndDialogue);
+                choiceButtons[0].gameObject.SetActive(true);
+                EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
+                if (choiceButtons[0].gameObject.activeSelf)
+                    EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
+            }
+
         }
     }
 
@@ -190,7 +201,6 @@ public class DialogueManager : MonoBehaviour
 
     private void EndDialogue()
     {
-        // One final check for triggers at the end of dialogue
         TriggerQuestStates();
 
         isDialogueActive = false;
