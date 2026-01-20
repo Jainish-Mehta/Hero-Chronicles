@@ -16,6 +16,13 @@ public class Player_Movement : MonoBehaviour
     public Player_Combat playerCombat;
     public Player_Spear playerSpear;
 
+
+    public SimpleJoystick joystick;
+
+    private Vector2 moveInput;
+
+    public Player_ChangeEquipment equipment;
+
     private void Awake()
     {
         if (rb == null)
@@ -34,6 +41,15 @@ public class Player_Movement : MonoBehaviour
         {
             playerSpear.Spearing();
         }
+
+        if (joystick != null)
+        {
+            moveInput = new Vector2(joystick.Horizontal, joystick.Vertical);
+        }
+        else
+        {
+            moveInput = new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
+        }
     }
 
     void FixedUpdate()
@@ -46,14 +62,17 @@ public class Player_Movement : MonoBehaviour
         }
         else if (!isKnockback)
         {
-            float horizontal = Input.GetAxis("Horizontal");
-            float vertical = Input.GetAxis("Vertical");
+            float horizontal = moveInput.x;
+            float vertical = moveInput.y;
+
             if ((horizontal > 0 && transform.localScale.x < 0) || (horizontal < 0 && transform.localScale.x > 0))
             {
                 Flip();
             }
+
             animator.SetFloat("horizontal", Mathf.Abs(horizontal));
             animator.SetFloat("vertical", Mathf.Abs(vertical));
+
             rb.linearVelocity = new Vector2(horizontal * StatsManager.instance.speed, vertical * StatsManager.instance.speed);
         }
     }
@@ -81,5 +100,21 @@ public class Player_Movement : MonoBehaviour
         yield return new WaitForSeconds(duration);
         rb.linearVelocity = Vector2.zero;
         isKnockback = false;
+    }
+
+    public void AttackButton()
+    {
+        switch (equipment.currentWeapon)
+        {
+            case Player_ChangeEquipment.WeaponType.Sword:
+                equipment.combat.Attack();
+                break;
+            case Player_ChangeEquipment.WeaponType.Bow:
+                equipment.bow.StartShoot();
+                break;
+            case Player_ChangeEquipment.WeaponType.Spear:
+                equipment.spear.Attack();
+                break;
+        }
     }
 }

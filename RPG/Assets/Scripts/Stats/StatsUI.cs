@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using UnityEngine.InputSystem;
 
 public class StatsUI : MonoBehaviour
 {
@@ -17,7 +18,7 @@ public class StatsUI : MonoBehaviour
 
     private void Update()
     {
-        if(Input.GetButtonDown("ToggleStats"))
+        if(Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             if(statsOpen)
             {

@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.InputSystem;
 
 public class NPC_Talk : MonoBehaviour
 {
@@ -47,7 +48,7 @@ public class NPC_Talk : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetButtonDown("Interact"))
+        if (Keyboard.current.fKey.wasPressedThisFrame)
         {
             if (GameManager.Instance.DialogueManager.isDialogueActive)
             {

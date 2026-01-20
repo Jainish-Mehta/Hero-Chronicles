@@ -6,43 +6,18 @@ public class Player_Bow : MonoBehaviour
     public GameObject arrowPrefab;
     private Vector2 aimDirection = Vector2.right;
 
-    public float shootCooldown = 1f;
-    private float shootTimer;
-
     public Animator animator;
-
     public Player_Movement playerMovement;
+    public SimpleJoystick joystick;
+
+    private bool hasShot = false; // ensures one arrow per animation
 
     private void Update()
     {
-        shootTimer -= Time.deltaTime;
-        HandleAiming();
+        float horizontal = joystick != null ? joystick.Horizontal : Input.GetAxisRaw("Horizontal");
+        float vertical = joystick != null ? joystick.Vertical : Input.GetAxisRaw("Vertical");
 
-        if (Input.GetKeyDown(KeyCode.Space) && shootTimer <= 0f)
-        {
-            playerMovement.isShooting = true;
-            animator.SetBool("isShooting", true);
-        }
-    }
-
-    private void OnEnable()
-    {
-        animator.SetLayerWeight(0,0);
-        animator.SetLayerWeight(1,1);
-    }
-
-    private void OnDisable()
-    {
-        animator.SetLayerWeight(0,1);
-        animator.SetLayerWeight(1,0);
-    }
-
-    private void HandleAiming()
-    {
-        float horizontal = Input.GetAxisRaw("Horizontal");
-        float vertical = Input.GetAxisRaw("Vertical");
-
-        if(horizontal != 0 || vertical != 0)
+        if (horizontal != 0 || vertical != 0)
         {
             aimDirection = new Vector2(horizontal, vertical).normalized;
             animator.SetFloat("aimX", aimDirection.x);
@@ -50,15 +25,44 @@ public class Player_Bow : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        animator.SetLayerWeight(0, 0);
+        animator.SetLayerWeight(1, 1);
+        hasShot = false;
+    }
+
+    private void OnDisable()
+    {
+        animator.SetLayerWeight(0, 1);
+        animator.SetLayerWeight(1, 0);
+    }
+
+    // Called from Player_Movement.AttackButton
+    public void StartShoot()
+    {
+        if (!animator.GetBool("isShooting"))
+        {
+            animator.SetBool("isShooting", true);
+            playerMovement.isShooting = true;
+            hasShot = false; // reset so animation event can fire once
+        }
+    }
+
+    // Animation Event: fire this once at the frame where arrow should spawn
     public void Shoot()
     {
-        if (shootTimer <= 0f)
-        {
-            Arrow arrow = Instantiate(arrowPrefab, launchPoint.position, Quaternion.identity).GetComponent<Arrow>();
-            arrow.direction = aimDirection;
-            shootTimer = shootCooldown;
-        }
+        if (hasShot) return;
+
+        Instantiate(arrowPrefab, launchPoint.position, Quaternion.identity).GetComponent<Arrow>().direction = aimDirection;
+        hasShot = true; // prevent multiple arrows in the same animation
+    }
+
+    // Animation Event: call this at the end of the animation
+    public void FinishShooting()
+    {
         animator.SetBool("isShooting", false);
         playerMovement.isShooting = false;
+        hasShot = false; // ready for next shot
     }
 }

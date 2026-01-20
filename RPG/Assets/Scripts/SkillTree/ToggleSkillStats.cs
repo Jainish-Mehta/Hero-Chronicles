@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class ToggleSkillStats : MonoBehaviour
 {
@@ -6,7 +7,7 @@ public class ToggleSkillStats : MonoBehaviour
     private bool statsOpen = false;
     void Update()
     {
-        if(Input.GetButtonDown("ToggleSkillStats"))
+        if(Keyboard.current.xKey.wasPressedThisFrame)
         {
             if(statsOpen)
             {

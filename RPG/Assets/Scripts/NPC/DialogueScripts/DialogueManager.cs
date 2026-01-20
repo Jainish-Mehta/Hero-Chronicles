@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -30,7 +31,7 @@ public class DialogueManager : MonoBehaviour
 
     private void Update()
     {
-        if (isDialogueActive && Input.GetButtonDown("Submit"))
+        if (isDialogueActive && Keyboard.current.fKey.wasPressedThisFrame)
         {
             foreach (var button in choiceButtons)
             {

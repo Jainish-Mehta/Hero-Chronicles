@@ -24,6 +24,13 @@ public class Player_Spear : MonoBehaviour
         }
     }
 
+    // Called from Player_Movement.AttackButton()
+    public void Attack()
+    {
+        Spearing(); // triggers the animation
+    }
+
+
     public void Spearing()
     {
         if (attackCooldownTimer <= 0)
