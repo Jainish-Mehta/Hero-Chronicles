@@ -26,6 +26,14 @@ public class UIManager : MonoBehaviour
     public void ToggleMainMenu()
     {
         isMenuActive = !isMenuActive;
+        if (isMenuActive)
+        {
+            Time.timeScale = 0;
+        }
+        else
+        {
+            Time.timeScale = 1;
+        }
         SetMenuState(menuBar, isMenuActive);
         menuToggleImage.sprite = isMenuActive ? closeSprite : openSprite;
 
