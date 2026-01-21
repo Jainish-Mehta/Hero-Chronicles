@@ -48,29 +48,83 @@ public class NPC_Talk : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.fKey.wasPressedThisFrame)
+        var dialogueManager = GameManager.Instance.DialogueManager;
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+    if (Keyboard.current.fKey.wasPressedThisFrame)
+        TryTalk();
+
+    if (Mouse.current.leftButton.wasPressedThisFrame)
+    {
+        // If dialogue is active, advance it
+        if (dialogueManager.isDialogueActive)
+            dialogueManager.NextDialogue();
+        else
+            CheckTap(Mouse.current.position.ReadValue());
+    }
+#endif
+
+#if UNITY_ANDROID || UNITY_IOS
+    if (Touchscreen.current != null &&
+        Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+    {
+        Vector2 touchPos = Touchscreen.current.primaryTouch.position.ReadValue();
+        
+        // If dialogue is active, advance it
+        if (dialogueManager.isDialogueActive)
+            dialogueManager.NextDialogue();
+        else
+            CheckTap(touchPos);
+    }
+#endif
+    }
+
+
+
+    private void CheckTap(Vector2 screenPos)
+    {
+        Vector2 worldPos = Camera.main.ScreenToWorldPoint(screenPos);
+        Collider2D[] hits = Physics2D.OverlapPointAll(worldPos);
+
+        foreach (var hit in hits)
         {
-            if (GameManager.Instance.DialogueManager.isDialogueActive)
+            if (hit.gameObject == gameObject)
             {
-                GameManager.Instance.DialogueManager.NextDialogue();
-            }
-            else if (GameManager.Instance.DialogueManager.CanStartDialogue())
-            {
-                CheckForNewConversation();
-
-                if (currentConversation != null)
-                {
-                    if (currentConversation.requiredQuestSO != null &&
-                        currentConversation.soQuestRequirementState == QuestState.Completed)
-                    {
-                        QuestManager.Instance.TryHandInQuest(currentConversation.requiredQuestSO, transform.position);
-                    }
-
-                    currentConversation.ExecuteQuestTriggers();
-                    GameManager.Instance.DialogueManager.StartDialogue(currentConversation);
-                }
+                TryTalk();
+                break;
             }
         }
+    }
+
+    public void TryTalk()
+    {
+        var dialogueManager = GameManager.Instance.DialogueManager;
+
+        if (dialogueManager.isDialogueActive)
+        {
+            dialogueManager.NextDialogue();
+            return;
+        }
+
+        if (!dialogueManager.CanStartDialogue())
+            return;
+
+        CheckForNewConversation();
+
+        if (currentConversation == null)
+            return;
+
+        if (currentConversation.requiredQuestSO != null &&
+            currentConversation.soQuestRequirementState == QuestState.Completed)
+        {
+            QuestManager.Instance.TryHandInQuest(
+                currentConversation.requiredQuestSO,
+                transform.position
+            );
+        }
+
+        currentConversation.ExecuteQuestTriggers();
+        dialogueManager.StartDialogue(currentConversation);
     }
 
     private void CheckForNewConversation()
@@ -90,8 +144,6 @@ public class NPC_Talk : MonoBehaviour
     private void OnQuestAccepted_RemoveOfferings(QuestSO acceptedQuest)
     {
         if (Conversations == null) return;
-
         Conversations.RemoveAll(convo => convo != null && convo.questSOToTrigger == acceptedQuest);
     }
-
 }
