@@ -37,11 +37,11 @@ public class NPC : MonoBehaviour
 
         if (newState == NPCState.Idle || newState == NPCState.Talker)
         {
-            animator.Play("NPC_Idle", 0, 0f); // force Idle from start
+            animator.Play("NPC_Idle"); // force Idle from start
         }
         else
         {
-            animator.Play("NPC_Walk", 0, 0f); // force Walk from start
+            animator.Play("NPC_Walk"); // force Walk from start
         }
     }
 

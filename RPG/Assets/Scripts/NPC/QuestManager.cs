@@ -50,8 +50,8 @@ public class QuestManager : MonoBehaviour
         {
             claimedQuests.Add(quest.questId);
 
-            if (rewardHandler != null)
-                rewardHandler.DropQuestRewards(quest, npcPosition);
+            /*if (rewardHandler != null)
+                rewardHandler.DropQuestRewards(quest, npcPosition);*/
 
             if (quest.expReward > 0 && GameManager.Instance?.expManager != null)
                 GameManager.Instance.expManager.GainExp(quest.questName, quest.expReward);
