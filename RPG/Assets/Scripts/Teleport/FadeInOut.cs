@@ -4,7 +4,7 @@ using System.Collections;
 public class FadeInOut : MonoBehaviour
 {
     public Animator animator;
-    public float fadeDuration = 1.5f; // Match this to your animation length
+    public float fadeDuration = 1.5f;
 
     public IEnumerator FadeIn()
     {
