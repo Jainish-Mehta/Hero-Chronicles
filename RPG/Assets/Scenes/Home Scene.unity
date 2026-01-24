@@ -4087,7 +4087,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_TargetDisplay: 0
 --- !u!224 &1974207285
 RectTransform:
@@ -4125,6 +4125,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SceneChanger
   canvasGroup: {fileID: 1133648445}
   homeCanvas: {fileID: 1974207287}
+  respawnCanvas: {fileID: 0}
+  fadeController: {fileID: 0}
 --- !u!225 &1974207287
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -4486,5 +4488,5 @@ SceneRoots:
   m_Roots:
   - {fileID: 1124008083}
   - {fileID: 1974207285}
-  - {fileID: 530939852}
   - {fileID: 1086928482}
+  - {fileID: 530939852}

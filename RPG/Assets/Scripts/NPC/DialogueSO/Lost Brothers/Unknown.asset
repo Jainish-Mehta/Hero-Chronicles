@@ -17,8 +17,14 @@ MonoBehaviour:
     text: I won't talk unless you find my brother Blue Bob
   dialogueOptions: []
   requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: LostBrothers
-  requiredQuestState: 1
+  stringQuestRequirementState: 1
   priority: 1
-  questId: 
-  questState: 0
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

@@ -43,7 +43,6 @@ public class NPC_Talk : MonoBehaviour
     {
         if (interactionAnimator != null) interactionAnimator.Play("Close");
         if (rb != null) rb.bodyType = RigidbodyType2D.Dynamic;
-        if (animator != null) animator.Play("NPC_Walk");
     }
 
     private void Update()

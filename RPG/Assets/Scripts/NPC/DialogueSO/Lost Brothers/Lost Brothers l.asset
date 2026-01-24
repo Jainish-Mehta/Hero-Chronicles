@@ -23,8 +23,14 @@ MonoBehaviour:
     text: No worries Mr. Purple Bob Your brothers will be here in moment.
   dialogueOptions: []
   requiredActors: []
-  requiredQuestId: 
-  requiredQuestState: 0
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
+  requiredQuestId: LostBrothers
+  stringQuestRequirementState: 0
   priority: 1
-  questId: LostBrothers
-  questState: 1
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: LostBrothers
+  stringTriggerState: 1

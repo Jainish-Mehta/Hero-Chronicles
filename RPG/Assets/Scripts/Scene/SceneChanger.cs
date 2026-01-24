@@ -6,11 +6,13 @@ public class SceneChanger : MonoBehaviour
 {
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private CanvasGroup homeCanvas;
-    private FadeInOut fadeController;
+    [SerializeField] private CanvasGroup respawnCanvas;
+    public FadeInOut fadeController;
+
 
     void Awake()
     {
-        DontDestroyOnLoad(gameObject);
+        //DontDestroyOnLoad(gameObject);
     }
 
     void OnEnable()
@@ -25,7 +27,10 @@ public class SceneChanger : MonoBehaviour
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        fadeController = FindObjectOfType<FadeInOut>(); 
+        if (fadeController==null)
+        {
+            fadeController = FindFirstObjectByType<FadeInOut>();
+        }
     }
 
     public void loadSinglePlayerScene()
@@ -35,6 +40,11 @@ public class SceneChanger : MonoBehaviour
 
     private IEnumerator loadSinglePlayerRoutine()
     {
+        if (PlayerHealth.Instance != null)
+        {
+            PlayerHealth.Instance.RespawnPlayer();
+            Debug.Log("Player Revived");
+        }
         if (fadeController != null)
             yield return StartCoroutine(fadeController.FadeIn());
 
@@ -42,7 +52,12 @@ public class SceneChanger : MonoBehaviour
         homeCanvas.interactable = false;
         homeCanvas.blocksRaycasts = false;
 
-        SceneManager.LoadScene("singlePlayerScene");
+        
+
+        SceneManager.LoadScene("SinglePlayerScene");
+
+        if (fadeController != null)
+            yield return StartCoroutine(fadeController.FadeOut());
     }
 
     public void loadMultiPlayerScene()
@@ -72,7 +87,9 @@ public class SceneChanger : MonoBehaviour
     {
         if (fadeController != null)
             yield return StartCoroutine(fadeController.FadeIn());
-
+        respawnCanvas.alpha = 0;
+        respawnCanvas.interactable = false;
+        respawnCanvas.blocksRaycasts = false;
         SceneManager.LoadScene("Home Scene");
 
         if (fadeController != null)

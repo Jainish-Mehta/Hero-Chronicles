@@ -19,8 +19,14 @@ MonoBehaviour:
     text: Don't Worry Mr. Purple Bob I ill surely find him.
   dialogueOptions: []
   requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: BlueFound
-  requiredQuestState: 2
+  stringQuestRequirementState: 2
   priority: 5
-  questId: 
-  questState: 0
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

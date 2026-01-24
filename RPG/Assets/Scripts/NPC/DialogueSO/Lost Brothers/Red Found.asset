@@ -19,8 +19,14 @@ MonoBehaviour:
 '
   dialogueOptions: []
   requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: BlueFound
-  requiredQuestState: 2
+  stringQuestRequirementState: 2
   priority: 10
-  questId: RedFound
-  questState: 2
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: RedFound
+  stringTriggerState: 2

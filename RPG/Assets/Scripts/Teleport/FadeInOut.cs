@@ -19,8 +19,12 @@ public class FadeInOut : MonoBehaviour
     {
         if (animator != null)
         {
+            Debug.Log("Animator Null");
             yield return new WaitForSeconds(fadeDuration);
-            animator.Play("FadeFromWhite");
+            if(animator != null)
+            {
+                animator.Play("FadeFromWhite");
+            }
             yield return new WaitForSeconds(fadeDuration);
         }
     }

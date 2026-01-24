@@ -19,8 +19,14 @@ MonoBehaviour:
 '
   dialogueOptions: []
   requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
   requiredQuestId: LostBrothers
-  requiredQuestState: 1
+  stringQuestRequirementState: 1
   priority: 5
-  questId: BlueFound
-  questState: 2
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: BlueFound
+  stringTriggerState: 2
