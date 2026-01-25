@@ -61,6 +61,7 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
                     }
 
                     inventoryManager.UseItem(this);
+
                 }
             }
         }
@@ -88,12 +89,14 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
 
     public void StartBorderCountdown(float duration)
     {
+        
         if (borderRoutine != null) StopCoroutine(borderRoutine);
         borderRoutine = StartCoroutine(BorderCountdown(duration));
     }
 
     private IEnumerator BorderCountdown(float duration)
     {
+        
         borderImage.fillAmount = 1f;
         float elapsed = 0f;
 
@@ -105,5 +108,6 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
         }
 
         borderImage.fillAmount = 0f;
+        UpdateUI();
     }
 }

@@ -143,11 +143,18 @@ public class InventoryManager : MonoBehaviour
             slot.quantity--;
             if (slot.quantity <= 0)
             {
+                float duration = slot.itemSO.duration;
                 slot.itemSO = null;
                 slot.quantity = 0;
+                if (duration <= 0f)
+                {
+                    slot.UpdateUI();
+                }
             }
-
-            slot.UpdateUI();
+            else
+            {
+                slot.UpdateUI();
+            }
         }
         else
         {
