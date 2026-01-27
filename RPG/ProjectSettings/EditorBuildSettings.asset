@@ -8,6 +8,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SinglePlayerScene.unity
     guid: ad04d26f52052ca4bbc2df404302d8cd
+  - enabled: 1
+    path: Assets/Multiplayer/Scene/MultiplayerScene.unity
+    guid: 7e9d12b3fb333e24d9f67fb0c0224bb6
   m_configObjects:
     com.unity.input.settings: {fileID: 11400000, guid: 64e6ca75a7aab6547bc56ee322d207e0, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: e12b8d512a8161b429d311c8100e2852, type: 3}

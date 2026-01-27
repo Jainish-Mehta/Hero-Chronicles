@@ -2,24 +2,34 @@ using UnityEngine;
 
 public class Enemy_Combat : MonoBehaviour
 {
-    public int damage = 1;
-    public Transform attackPoint;
-    public float weaponRange;
-    public float knockbackForce;
-    public float stunTime;
-    public LayerMask playerLayer;
+    public float damage = 10f;
+    public float knockbackForce = 5f;
+    public float stunTime = 0.2f;
 
-   
-
-    public void Attack()
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(attackPoint.position, weaponRange, playerLayer);
-
-        if (hits.Length > 0)
+        // 1. Check if we hit the Player
+        if (collision.gameObject.CompareTag("Player"))
         {
-            hits[0].GetComponent<PlayerHealth>().changeHealth(-damage);
-            hits[0].GetComponent<Player_Movement>().Knockback(transform,knockbackForce,stunTime);
+            // 2. Get the NEW script name (Player_Movement)
+            Player_Movement playerMove = collision.gameObject.GetComponent<Player_Movement>();
+
+            // 3. Get the Health script
+            PlayerHealth health = collision.gameObject.GetComponent<PlayerHealth>();
+
+            // --- DEAL DAMAGE ---
+            if (health != null)
+            {
+                // Convert float damage to int for the Health script
+                health.ChangeHealth(-(int)damage);
+            }
+
+            // --- APPLY KNOCKBACK ---
+            if (playerMove != null)
+            {
+                // Fix: Pass 'transform' (the enemy's position), not the gameObject
+                playerMove.Knockback(transform, knockbackForce, stunTime);
+            }
         }
     }
-
 }

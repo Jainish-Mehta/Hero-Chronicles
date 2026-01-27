@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: Lost Brothers l
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+    text: Have you seen my brothers Blue Bob and Red Bob?
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: No, But i can help you find them
+  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+    text: If you do then i will be in your debt
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: No worries Mr. Purple Bob Your brothers will be here in moment.
+  dialogueOptions: []
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
+  requiredQuestId: LostBrothers
+  stringQuestRequirementState: 0
+  priority: 1
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: LostBrothers
+  stringTriggerState: 1

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: World Tour Quest Part I(Meeting with Mr. Shin)
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: Are you Mr. Shin?
+  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+    text: Yes! who might you be?
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: Mr. Alec send me to meet you.
+  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+    text: Ah! then you must be the renowned Mr. Hero.
+  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+    text: Your next task is to go Enemy Base  and then the Floationg Island (NE of
+      Enemy Base).
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: ok.
+  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+    text: There you will find a man name Rio. He will show you path forward.
+  dialogueOptions: []
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
+  requiredQuestId: Tour Starts
+  stringQuestRequirementState: 1
+  priority: 1
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Meeting with Shin
+  stringTriggerState: 2
