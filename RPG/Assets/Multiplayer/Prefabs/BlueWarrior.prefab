@@ -181,6 +181,8 @@ GameObject:
   - component: {fileID: 2655670488095622829}
   - component: {fileID: 3081340068942210052}
   - component: {fileID: 702480854582833131}
+  - component: {fileID: 2604040671769505478}
+  - component: {fileID: 3059820488318365682}
   m_Layer: 6
   m_Name: BlueWarrior
   m_TagString: Player
@@ -197,7 +199,7 @@ Transform:
   m_GameObject: {fileID: 7270090029283485043}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -20, y: 10, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -340,7 +342,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 341694171
+  GlobalObjectIdHash: 2048018497
   InScenePlacedSourceGlobalObjectIdHash: 0
   DeferredDespawnTick: 0
   Ownership: 1
@@ -486,3 +488,32 @@ MonoBehaviour:
   animator: {fileID: 238848590648043497}
   Player: {fileID: 7270090029283485043}
   attackCooldown: 1
+--- !u!114 &2604040671769505478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7270090029283485043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c703eb739b7c35d43974d1ac35898399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player_StartupIgnore
+  ShowTopMostFoldoutHeaderGroup: 1
+  boundaryTag: Boundary
+--- !u!114 &3059820488318365682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7270090029283485043}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa2e639c5752d9c4896c181142b0ad3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player_SortingSync
+  ShowTopMostFoldoutHeaderGroup: 1
+  netSortingOrder:
+    m_InternalValue: 9

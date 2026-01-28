@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: Fetch Item Quest(Prelude)
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
+    text: Can you help me?
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: Yes,what can i do for you?
+  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
+    text: Can you go and collect my purse lost at floating Island SE
+  dialogueOptions:
+  - optionText: sure
+    nextDialogue: {fileID: 11400000, guid: 747afd9da8c19054fb1efabab6e87122, type: 2}
+  - optionText: Nope
+    nextDialogue: {fileID: 11400000, guid: d0c8783c9b08a514d8760a2634b79e90, type: 2}
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
+  requiredQuestId: Fetch Item Prelude
+  stringQuestRequirementState: 0
+  priority: 0
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: Fetch Item Prelude
+  stringTriggerState: 2
