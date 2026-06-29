@@ -1,12 +1,12 @@
 # ninja log v5
-356	3636	7908799428495645	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	3188b8d8c818590f
-3641	6413	7908799459417439	C:/Dungeon/RPG/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/12736d45/obj/arm64-v8a/libswappywrapper.so	17acfebd7f6cd361
-271	11724	7908799516193147	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	fbe7cf56bbb3d990
-104	11773	7908799516652183	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	2f75f9d3756d627e
-60	12047	7908799519535905	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	e3c01b210bed26d
-235	12188	7908799521014181	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	eccef10977169f0
-322	12513	7908799524223050	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	1a19eee9f45799c7
-197	12623	7908799525323313	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	5df2a19d3e920e0c
-5	13369	7908799532816847	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	1792008751196b2b
-162	15068	7908799549878385	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	6990a77c1fef260d
-15069	15531	7908799554498040	C:/Dungeon/RPG/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/12736d45/obj/arm64-v8a/libgame.so	109d58f3373a155
+378	2954	7914951884756109	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	3188b8d8c818590f
+2968	4717	7914951911830849	C:/Dungeon/RPG/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/12736d45/obj/arm64-v8a/libswappywrapper.so	17acfebd7f6cd361
+3	7981	7914951942475465	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	2f75f9d3756d627e
+117	8040	7914951943095293	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	eccef10977169f0
+267	8240	7914951945767549	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	fbe7cf56bbb3d990
+160	8422	7914951947907816	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	6990a77c1fef260d
+56	8536	7914951948673821	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	e3c01b210bed26d
+231	8879	7914951953156009	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	1a19eee9f45799c7
+87	9845	7914951957389196	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	5df2a19d3e920e0c
+29	9872	7914951961569367	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	1792008751196b2b
+9874	10354	7914951969591386	C:/Dungeon/RPG/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/12736d45/obj/arm64-v8a/libgame.so	109d58f3373a155

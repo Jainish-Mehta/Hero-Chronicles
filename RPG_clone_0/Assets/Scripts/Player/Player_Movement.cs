@@ -1,77 +1,88 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using Unity.Netcode;
-using Unity.Cinemachine; // If error, try: Unity.Cinemachine
+using Unity.Cinemachine;
 
 public class Player_Movement : NetworkBehaviour
 {
     private Camera _mainCamera;
 
+    [Header("Core Components")]
     public Rigidbody2D rb;
-    public int facingDirection = 1;
     public Animator animator;
-
-    private bool isKnockback;
-    public bool isShooting;
-
-    public Transform AttackPoint;
-
-    // We only focus on Combat (Sword) now
-    public Player_Combat playerCombat;
-    public Player_Spear playerSpear;
     public SimpleJoystick joystick;
     public Player_ChangeEquipment equipment;
 
+    [Header("Hierarchy References")]
+    [Tooltip("Drag the child object containing your Sprite and Animator here.")]
+    public Transform visualsChild;
+
+    [Header("Movement Settings")]
+    public float moveSpeed = 5f;
+    public int facingDirection = 1;
     private Vector2 moveInput;
-    private float moveSpeed = 5f;
+
+    [Header("Combat States")]
+    private bool isKnockback;
+    public bool isShooting;
+    public Transform AttackPoint;
+
+    [Header("Weapon References")]
+    public Player_Combat playerCombat;
+    public Player_Spear playerSpear;
 
     private void Awake()
     {
         if (rb == null) rb = GetComponent<Rigidbody2D>();
-        _mainCamera = UnityEngine.Camera.main;
+        _mainCamera = Camera.main;
     }
 
     public override void OnNetworkSpawn()
     {
         if (IsOwner)
         {
-            var virtualCam = FindFirstObjectByType<CinemachineCamera>(); // Or CinemachineCamera for Unity 6
-            if (virtualCam != null)
-            {
-                virtualCam.Follow = this.transform;
-            }
+            var virtualCam = FindFirstObjectByType<CinemachineCamera>();
+            if (virtualCam != null) virtualCam.Follow = this.transform;
+            SetupMobileControls();
+        }
+    }
+
+    private void SetupMobileControls()
+    {
+        if (joystick == null) joystick = FindFirstObjectByType<SimpleJoystick>();
+
+        GameObject attackBtnObj = GameObject.Find("MobileAttackButton");
+        if (attackBtnObj != null)
+        {
+            Button btn = attackBtnObj.GetComponent<Button>();
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(AttackButton);
+        }
+
+        GameObject hud = GameObject.Find("MobileHUD");
+        if (hud != null)
+        {
+            bool showHUD = Application.isMobilePlatform || Application.isEditor;
+            hud.SetActive(showHUD);
         }
     }
 
     private void Update()
     {
-        if (!IsOwner) return;
-        if (!gameObject.activeInHierarchy) return;
+        if (!IsOwner || !gameObject.activeInHierarchy) return;
 
-        // --- ATTACK INPUTS (Keyboard) ---
-        if (Keyboard.current != null)
-        {
-            // Just Sword Attack
-            if (Keyboard.current.spaceKey.wasPressedThisFrame && playerCombat.enabled)
-            {
-                playerCombat.Attack();
-            }
+        HandleInput();
+        MovUpdate();
+    }
 
-            // --- COMMENTED OUT SPEAR/OTHER INPUTS ---
-            /*
-            if (Keyboard.current.kKey.wasPressedThisFrame && playerSpear.enabled)
-            {
-                playerSpear.Spearing();
-            }
-            */
-        }
-
-        // --- MOVEMENT INPUTS ---
+    private void HandleInput()
+    {
         float x = 0;
         float y = 0;
 
-        if (joystick != null && (joystick.Horizontal != 0 || joystick.Vertical != 0))
+        if (joystick != null && (Mathf.Abs(joystick.Horizontal) > 0.1f || Mathf.Abs(joystick.Vertical) > 0.1f))
         {
             x = joystick.Horizontal;
             y = joystick.Vertical;
@@ -85,114 +96,127 @@ public class Player_Movement : NetworkBehaviour
         }
 
         moveInput = new Vector2(x, y).normalized;
+
+        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            AttackButton();
+        }
     }
 
-    void FixedUpdate()
+    void MovUpdate()
     {
-        if (!IsOwner) return;
-        if (!gameObject.activeInHierarchy) return;
+        if (IsOwner) ApplyMovementPhysics();
+        ApplyNetworkedAnimations();
+    }
 
+    private void ApplyMovementPhysics()
+    {
         if (isShooting)
         {
             rb.linearVelocity = Vector2.zero;
+            return;
         }
-        else if (!isKnockback)
+
+        if (!isKnockback)
         {
-            float horizontal = moveInput.x;
-            float vertical = moveInput.y;
-
-            if ((horizontal > 0 && transform.localScale.x < 0) || (horizontal < 0 && transform.localScale.x > 0))
+            // Flipping Logic
+            if (moveInput.x > 0.1f && facingDirection == -1)
             {
-                Flip();
+                FlipServerRpc(1);
+            }
+            else if (moveInput.x < -0.1f && facingDirection == 1)
+            {
+                FlipServerRpc(-1);
             }
 
-            if (animator != null)
-            {
-                animator.SetFloat("horizontal", Mathf.Abs(horizontal));
-                animator.SetFloat("vertical", Mathf.Abs(vertical));
-            }
-
-            rb.linearVelocity = new Vector2(horizontal * moveSpeed, vertical * moveSpeed);
+            rb.linearVelocity = moveInput * moveSpeed;
         }
     }
 
-    void Flip()
+    private void ApplyNetworkedAnimations()
     {
-        facingDirection *= -1;
-        transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
+        if (animator != null)
+        {
+            Vector2 velocity = rb.linearVelocity;
+            float horizontalView = Mathf.Abs(velocity.x) > 0.1f ? Mathf.Abs(velocity.x) : 0f;
+            float verticalView = Mathf.Abs(velocity.y) > 0.1f ? Mathf.Abs(velocity.y) : 0f;
+
+            animator.SetFloat("horizontal", horizontalView);
+            animator.SetFloat("vertical", verticalView);
+        }
     }
 
-    // --- MOBILE BUTTON LOGIC (FORCED TO SWORD) ---
+    [ServerRpc]
+    void FlipServerRpc(int newDirection)
+    {
+        FlipClientRpc(newDirection);
+    }
+
+    [ClientRpc]
+    void FlipClientRpc(int newDirection)
+    {
+        facingDirection = newDirection;
+
+        if (visualsChild != null)
+        {
+            // We flip the CHILD visuals. 
+            // The Root (with ClientNetworkTransform) stays at Scale 1.
+            float baseScaleX = Mathf.Abs(visualsChild.localScale.x);
+            visualsChild.localScale = new Vector3(baseScaleX * newDirection, visualsChild.localScale.y, visualsChild.localScale.z);
+        }
+
+        // Force Root to stay at 1,1,1 to prevent the Host from broadcasting 'Lerp' data
+        transform.localScale = Vector3.one;
+    }
+
     public void AttackButton()
     {
         if (!IsOwner) return;
 
-        // Directly call Sword Attack
-        if (playerCombat != null && playerCombat.enabled)
+        if (equipment != null)
+        {
+            switch (equipment.currentWeapon)
+            {
+                case Player_ChangeEquipment.WeaponType.Sword:
+                    if (playerCombat != null) playerCombat.Attack();
+                    break;
+                case Player_ChangeEquipment.WeaponType.Spear:
+                    if (playerSpear != null) playerSpear.Attack();
+                    break;
+            }
+        }
+        else if (playerCombat != null && playerCombat.enabled)
         {
             playerCombat.Attack();
         }
-
-        /* --- COMMENTED OUT EQUIPMENT SWITCHING ---
-        switch (equipment.currentWeapon)
-        {
-            case Player_ChangeEquipment.WeaponType.Sword: equipment.combat.Attack(); break;
-            case Player_ChangeEquipment.WeaponType.Bow: equipment.bow.StartShoot(); break;
-            case Player_ChangeEquipment.WeaponType.Spear: equipment.spear.Attack(); break;
-        }
-        */
     }
 
-    // --- NETWORKED KNOCKBACK ---
-    public void KnockbackFromNetwork(Vector3 attackerPos, float force, float stunTime)
-    {
-        if (!IsOwner) return;
-        isKnockback = true;
-        Vector2 direction = (transform.position - attackerPos).normalized;
-        rb.linearVelocity = direction * force;
-        StartCoroutine(KnockbackCounter(stunTime));
-    }
-
-    IEnumerator KnockbackCounter(float duration)
-    {
-        if (!gameObject.activeInHierarchy) yield break;
-        yield return new WaitForSeconds(duration);
-        rb.linearVelocity = Vector2.zero;
-        isKnockback = false;
-    }
-
-    // Modified Knockback to handle Server-to-Client push
     public void Knockback(Transform enemyTransform, float force, float stunTime)
     {
-        // 1. Calculate the push direction
         Vector2 direction = (transform.position - enemyTransform.position).normalized;
 
-        // 2. If we are the Server (Enemy hit us), tell the Client to move!
-        if (IsServer && !IsOwner)
-        {
-            KnockbackClientRpc(direction, force, stunTime);
-            return;
-        }
-
-        // 3. If we are the Client (Local Player), apply physics immediately
-        ApplyKnockbackPhysics(direction, force, stunTime);
+        if (IsServer && !IsOwner) KnockbackClientRpc(direction, force, stunTime);
+        else ApplyKnockbackPhysics(direction, force, stunTime);
     }
 
     [ClientRpc]
     private void KnockbackClientRpc(Vector2 direction, float force, float stunTime)
     {
-        // Only run this on the owner of this player
-        if (IsOwner)
-        {
-            ApplyKnockbackPhysics(direction, force, stunTime);
-        }
+        if (IsOwner) ApplyKnockbackPhysics(direction, force, stunTime);
     }
 
     private void ApplyKnockbackPhysics(Vector2 direction, float force, float stunTime)
     {
         if (!gameObject.activeInHierarchy) return;
         isKnockback = true;
-        rb.linearVelocity = direction * force; // Use 'velocity' if on older Unity
+        rb.linearVelocity = direction * force;
         StartCoroutine(KnockbackCounter(stunTime));
+    }
+
+    IEnumerator KnockbackCounter(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+        isKnockback = false;
     }
 }

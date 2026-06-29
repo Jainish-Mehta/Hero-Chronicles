@@ -5,25 +5,34 @@ public class Player_SortingSync : NetworkBehaviour
 {
     private SpriteRenderer sr;
 
+    [Header("Hierarchy References")]
+    [Tooltip("Drag the child object containing your SpriteRenderer here.")]
+    public Transform visualsChild;
+
     public NetworkVariable<int> netSortingOrder = new NetworkVariable<int>(
-        9, // Default value
+        9,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server
     );
 
     private void Awake()
     {
-        sr = GetComponent<SpriteRenderer>();
+        // 1. Try to find the SpriteRenderer on the visualsChild if assigned
+        if (visualsChild != null)
+        {
+            sr = visualsChild.GetComponent<SpriteRenderer>();
+        }
+
+        // 2. Fallback: Search all children if visualsChild wasn't assigned
+        if (sr == null)
+        {
+            sr = GetComponentInChildren<SpriteRenderer>();
+        }
     }
 
     public override void OnNetworkSpawn()
     {
-        // 1. Listen for future changes
         netSortingOrder.OnValueChanged += OnOrderChanged;
-
-        // 2. CRITICAL FIX: Force update visuals RIGHT NOW for the current state
-        // This ensures that if the Host is ALREADY on the mountain, 
-        // the Client sees it immediately when they join.
         UpdateSprite(netSortingOrder.Value);
     }
 
@@ -39,18 +48,18 @@ public class Player_SortingSync : NetworkBehaviour
 
     private void UpdateSprite(int order)
     {
-        if (sr == null) sr = GetComponent<SpriteRenderer>(); // Double check safety
+        // Ensure we have the reference, specifically looking at the child
+        if (sr == null && visualsChild != null) sr = visualsChild.GetComponent<SpriteRenderer>();
+
         if (sr != null)
         {
             sr.sortingOrder = order;
-            Debug.Log($"[Sync] Updated {name} Sorting Order to {order}");
+            Debug.Log($"[Sync] Updated {name} Visuals Sorting Order to {order}");
         }
     }
 
-    // --- LOGIC TO UPDATE THE VARIABLE ---
     public void SetSortingOrder(int newOrder)
     {
-        // 1. If Server (Host) hits the trigger
         if (IsServer)
         {
             if (netSortingOrder.Value != newOrder)
@@ -58,7 +67,6 @@ public class Player_SortingSync : NetworkBehaviour
                 netSortingOrder.Value = newOrder;
             }
         }
-        // 2. If Client hits the trigger (Prediction)
         else if (IsOwner)
         {
             RequestOrderChangeRpc(newOrder);

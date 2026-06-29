@@ -1,30 +1,28 @@
 using UnityEngine;
 using System.Collections.Generic;
-using Unity.Netcode; // Required
+using Unity.Netcode;
 
 public class Player_Combat : NetworkBehaviour
 {
     [Header("References")]
     public Transform attackPoint;
     public StatsUI statsUI;
-    public LayerMask targetLayers; // Rename this to include "Player" and "Enemy" layers!
+    public LayerMask targetLayers; // Set to "Player" and "Enemy"
     public Animator animator;
-    public GameObject Player; // Assign the root Player object here
+    public GameObject Player; // Root Player object
 
     [Header("Settings")]
     public float attackCooldown = 1f;
     private float attackCooldownTimer;
 
-    // Grab stats safely (fallback if StatsManager is missing)
-    private float GetDamage() => StatsManager.instance != null ? StatsManager.instance.damage : 10;
-    private float GetRange() => StatsManager.instance != null ? StatsManager.instance.weaponRange : 1.5f;
+    // Stats Retrieval
+    private float GetDamage() => StatsManager.instance != null ? StatsManager.instance.damage : 1;
+    private float GetRange() => StatsManager.instance != null ? StatsManager.instance.weaponRange : 0.5f;
     private float GetKnockbackForce() => StatsManager.instance != null ? StatsManager.instance.knockbackForce : 5f;
     private float GetStunTime() => StatsManager.instance != null ? StatsManager.instance.stunTime : 0.2f;
 
-
     private void Update()
     {
-        // Only the Owner (You) controls the cooldown
         if (!IsOwner) return;
 
         if (attackCooldownTimer > 0)
@@ -39,102 +37,74 @@ public class Player_Combat : NetworkBehaviour
 
         if (attackCooldownTimer <= 0)
         {
-            // 1. Play animation locally immediately (Responsive)
             animator.SetBool("isAttacking", true);
-
-            // 2. Optional: If you use NetworkAnimator, it syncs automatically.
-            // If not, you might need a ServerRpc here to show others the animation.
-
             attackCooldownTimer = attackCooldown;
         }
     }
 
-    // Called by Animation Event
+    // Called by Animation Event on the 'Visuals' child via a Bridge script
     public void DealDamage()
     {
-        // Only the Owner calculates hits.
-        // We don't want the Server calculating hits because of lag/delay.
         if (!IsOwner) return;
 
         if (statsUI != null) statsUI.UpdateDamage();
         if (Player == null || attackPoint == null) return;
 
-        // 1. Detect everything in range (Players AND Enemies)
+        // Detect targets locally for instant feedback
         Collider2D[] hitTargets = Physics2D.OverlapCircleAll(
             attackPoint.position,
             GetRange(),
             targetLayers
         );
 
-        HashSet<GameObject> damagedTargets = new HashSet<GameObject>();
+        HashSet<ulong> damagedTargetIds = new HashSet<ulong>();
 
         foreach (Collider2D targetCollider in hitTargets)
         {
-            GameObject target = targetCollider.gameObject;
-
-            // A. PREVENT FRIENDLY FIRE (Don't hit yourself)
-            if (target == Player || target == gameObject) continue;
-
-            if (damagedTargets.Contains(target)) continue;
-            damagedTargets.Add(target);
-
-            // B. CHECK FACING DIRECTION (Optional - Simplified for Network)
-            // Ideally, remove this check for Multiplayer as lag can make "facing" messy.
-            // If you really want it, ensure both players are synced perfectly.
-
-            // C. HANDLE PLAYER VS PLAYER
-            if (target.TryGetComponent<PlayerHealth>(out PlayerHealth pHealth))
+            // Get the NetworkObject to identify the target uniquely across the network
+            if (targetCollider.TryGetComponent<NetworkObject>(out NetworkObject targetNetObj))
             {
-                // 1. Deal Damage (The script handles the RPC automatically)
-                pHealth.ChangeHealth(-(int)GetDamage());
+                ulong targetId = targetNetObj.NetworkObjectId;
 
-                // 2. Deal Knockback (Need to tell the specific client to move)
-                if (target.TryGetComponent<NetworkObject>(out NetworkObject netObj))
-                {
-                    RequestKnockbackRpc(netObj.NetworkObjectId, Player.transform.position, GetKnockbackForce(), GetStunTime());
-                }
-            }
+                // Prevent hitting yourself or double-hitting the same frame
+                if (targetId == NetworkObjectId) continue;
+                if (damagedTargetIds.Contains(targetId)) continue;
+                damagedTargetIds.Add(targetId);
 
-            // D. HANDLE PLAYER VS ENEMY (AI)
-            else if (target.TryGetComponent<Enemy>(out Enemy enemyScript))
-            {
-                // Assume EnemyHealth is simple/local for now
-                target.GetComponent<EnemyHealth>()?.changeHealth(-(int)GetDamage());
-
-                target.GetComponent<Enemy_Knockback>()?.Knockback(
-                    Player.transform,
-                    GetKnockbackForce(),
-                    0.2f, // Knockback time
-                    GetStunTime()
-                );
+                // IMPORTANT: Tell the Server that we hit someone
+                RequestHitServerRpc(targetId, (int)GetDamage(), GetKnockbackForce(), GetStunTime());
             }
         }
     }
 
-    // --- NETWORKED KNOCKBACK LOGIC ---
-
-    // 1. Owner tells Server: "I hit this guy, knock him back!"
-    [Rpc(SendTo.Server)]
-    private void RequestKnockbackRpc(ulong targetID, Vector3 sourcePos, float force, float duration)
+    [ServerRpc]
+    private void RequestHitServerRpc(ulong targetId, int damage, float kbForce, float stun)
     {
-        // 2. Server tells Everyone: "If you are this guy, fly backwards!"
-        ApplyKnockbackRpc(targetID, sourcePos, force, duration);
-    }
-
-    [Rpc(SendTo.Everyone)]
-    private void ApplyKnockbackRpc(ulong targetID, Vector3 sourcePos, float force, float duration)
-    {
-        // Check if I am the target
-        if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetID, out NetworkObject targetObj))
+        // The Server finds the real object using the ID
+        if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetId, out NetworkObject targetNetObj))
         {
-            // Only the owner of the victim runs the physics (Client Authority)
-            if (targetObj.IsOwner)
+            GameObject target = targetNetObj.gameObject;
+
+            // A. PLAYER TARGET
+            if (target.TryGetComponent<PlayerHealth>(out PlayerHealth pHealth))
             {
-                if (targetObj.TryGetComponent<Player_Movement>(out Player_Movement pc))
+                // Server has authority to change health
+                pHealth.ChangeHealth(-damage);
+
+                if (target.TryGetComponent<Player_Movement>(out Player_Movement targetMovement))
                 {
-                    // Calculate direction away from the attacker
-                    // We reconstruct the transform logic here since we passed the position
-                    pc.KnockbackFromNetwork(sourcePos, force, duration);
+                    // Apply knockback from the Server
+                    targetMovement.Knockback(this.transform, kbForce, stun);
+                }
+            }
+            // B. ENEMY TARGET
+            else if (target.TryGetComponent<EnemyHealth>(out EnemyHealth eHealth))
+            {
+                eHealth.changeHealth(-damage);
+
+                if (target.TryGetComponent<Enemy_Knockback>(out Enemy_Knockback eKnock))
+                {
+                    eKnock.Knockback(this.transform, kbForce, 0.2f, stun);
                 }
             }
         }
@@ -148,7 +118,7 @@ public class Player_Combat : NetworkBehaviour
     private void OnDrawGizmosSelected()
     {
         if (attackPoint == null) return;
-        Gizmos.color = Color.blue;
+        Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(attackPoint.position, GetRange());
     }
 }
