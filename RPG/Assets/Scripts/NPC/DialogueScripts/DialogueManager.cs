@@ -1,8 +1,8 @@
-using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -16,6 +16,7 @@ public class DialogueManager : MonoBehaviour
     private DialogueSO currentDialogue;
     private int dialogueIndex;
     public bool isDialogueActive;
+    public bool AreChoicesVisible { get; private set; }
 
     private bool hasRequestedPause;
     private float lastDialogueEndTime;
@@ -23,9 +24,13 @@ public class DialogueManager : MonoBehaviour
 
     private void Awake()
     {
-        dialogueCanvas.alpha = 0;
-        dialogueCanvas.interactable = false;
-        dialogueCanvas.blocksRaycasts = false;
+        if (dialogueCanvas != null)
+        {
+            dialogueCanvas.alpha = 0;
+            dialogueCanvas.interactable = false;
+            dialogueCanvas.blocksRaycasts = false;
+        }
+
         ClearChoices();
     }
 
@@ -40,14 +45,18 @@ public class DialogueManager : MonoBehaviour
 
     private void Update()
     {
-        if (isDialogueActive && Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
+        if (isDialogueActive && AreChoicesVisible && Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
             foreach (var button in choiceButtons)
             {
-                if (button.gameObject.activeSelf && button.GetComponentInChildren<TMP_Text>().text == "End")
+                if (button != null && button.gameObject.activeSelf)
                 {
-                    button.onClick.Invoke();
-                    break;
+                    var label = button.GetComponentInChildren<TMP_Text>();
+                    if (label != null && label.text == "End")
+                    {
+                        button.onClick.Invoke();
+                        break;
+                    }
                 }
             }
         }
@@ -72,6 +81,7 @@ public class DialogueManager : MonoBehaviour
             PauseManager.RequestPause();
         }
 
+        ClearChoices();
         currentDialogue = dialogue;
         dialogueIndex = 0;
         isDialogueActive = true;
@@ -79,30 +89,10 @@ public class DialogueManager : MonoBehaviour
         ShowDialogue();
     }
 
-    private void TriggerQuestStates(bool includeQuestSO)
-    {
-        if (currentDialogue == null || QuestManager.Instance == null) return;
-
-        if (includeQuestSO && currentDialogue.questSOToTrigger != null)
-        {
-            QuestManager.Instance.SetQuestState(currentDialogue.questSOToTrigger, currentDialogue.soTriggerState);
-            if (currentDialogue.soTriggerState == QuestState.InProgress && GameManager.Instance?.newQuestManager != null)
-                GameManager.Instance.newQuestManager.AcceptQuest(currentDialogue.questSOToTrigger);
-        }
-
-        if (!string.IsNullOrEmpty(currentDialogue.questIdToTrigger))
-        {
-            QuestManager.Instance.SetQuestState(currentDialogue.questIdToTrigger, currentDialogue.stringTriggerState);
-        }
-    }
-
     public void NextDialogue()
     {
-        if (!isDialogueActive || currentDialogue == null || currentDialogue.dialogueLines == null)
-        {
-            Debug.LogWarning("NextDialogue called but dialogue not ready!");
+        if (!isDialogueActive || AreChoicesVisible || currentDialogue == null || currentDialogue.dialogueLines == null)
             return;
-        }
 
         if (dialogueIndex < currentDialogue.dialogueLines.Length)
             ShowDialogue();
@@ -122,20 +112,23 @@ public class DialogueManager : MonoBehaviour
             if (GameManager.Instance?.DialogueHistoryTracker != null)
                 GameManager.Instance.DialogueHistoryTracker.RecordNPC(line.actor);
 
-            insideImage.sprite = line.actor.portrait;
-            actorName.text = line.actor.actorName;
+            if (insideImage != null) insideImage.sprite = line.actor.portrait;
+            if (actorName != null) actorName.text = line.actor.actorName;
         }
         else
         {
-            actorName.text = "Unknown";
+            if (actorName != null) actorName.text = "Unknown";
         }
 
-        dialogueText.text = line.text;
+        if (dialogueText != null) dialogueText.text = line.text;
         dialogueIndex++;
 
-        dialogueCanvas.alpha = 1;
-        dialogueCanvas.interactable = true;
-        dialogueCanvas.blocksRaycasts = true;
+        if (dialogueCanvas != null)
+        {
+            dialogueCanvas.alpha = 1;
+            dialogueCanvas.interactable = true;
+            dialogueCanvas.blocksRaycasts = true;
+        }
     }
 
     private void ShowChoices()
@@ -144,16 +137,22 @@ public class DialogueManager : MonoBehaviour
 
         if (currentDialogue.dialogueOptions != null && currentDialogue.dialogueOptions.Length > 0)
         {
+            Button firstVisible = null;
+
             for (int i = 0; i < currentDialogue.dialogueOptions.Length && i < choiceButtons.Length; i++)
             {
                 var localOption = currentDialogue.dialogueOptions[i];
-                bool meetsRequirements = localOption.nextDialogue == null || localOption.nextDialogue.isConditionMet();
+                bool meetsRequirements = localOption.nextDialogue == null ||
+                                         localOption.nextDialogue.isConditionMet(
+                                             currentDialogue.questIdToTrigger,
+                                             currentDialogue.stringTriggerState);
 
                 if (meetsRequirements)
                 {
                     choiceButtons[i].GetComponentInChildren<TMP_Text>().text = localOption.optionText;
                     choiceButtons[i].gameObject.SetActive(true);
                     choiceButtons[i].onClick.AddListener(() => ChooseOption(localOption.nextDialogue));
+                    if (firstVisible == null) firstVisible = choiceButtons[i];
                 }
                 else
                 {
@@ -161,38 +160,67 @@ public class DialogueManager : MonoBehaviour
                 }
             }
 
-            if (choiceButtons.Length > 0 && choiceButtons[0].gameObject.activeSelf)
+            if (firstVisible != null)
+            {
+                AreChoicesVisible = true;
+                if (EventSystem.current != null)
+                    EventSystem.current.SetSelectedGameObject(firstVisible.gameObject);
+                return;
+            }
+        }
+
+        var qm = QuestManager.Instance;
+
+        if (currentDialogue.requiredQuestSO != null &&
+            qm != null &&
+            qm.IsQuestComplete(currentDialogue.requiredQuestSO))
+        {
+            QuestSO turnInQuest = currentDialogue.requiredQuestSO;
+            EndDialogue(triggerQuestSO: false);
+            QuestEvents.OnQuestTurnInRequested?.Invoke(turnInQuest);
+        }
+        else if (currentDialogue.questSOToTrigger != null &&
+                 qm != null &&
+                 !qm.IsQuestAccepted(currentDialogue.questSOToTrigger) &&
+                 !qm.IsQuestHandedIn(currentDialogue.questSOToTrigger))
+        {
+            QuestSO offerQuest = currentDialogue.questSOToTrigger;
+            EndDialogue(triggerQuestSO: false);
+            QuestEvents.OnQuestOfferRequested?.Invoke(offerQuest);
+        }
+        else if (choiceButtons != null && choiceButtons.Length > 0 && choiceButtons[0] != null)
+        {
+            choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
+            choiceButtons[0].onClick.AddListener(() => EndDialogue(triggerQuestSO: true));
+            choiceButtons[0].gameObject.SetActive(true);
+            AreChoicesVisible = true;
+
+            if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
         }
         else
         {
-            if (currentDialogue.requiredQuestSO != null &&
-                GameManager.Instance?.newQuestManager != null &&
-                GameManager.Instance.newQuestManager.IsQuestComplete(currentDialogue.requiredQuestSO))
-            {
-                var turnInQuest = currentDialogue.requiredQuestSO;
-                EndDialogue(triggerQuestSO: false);
-                QuestEvents.OnQuestTurnInRequested?.Invoke(turnInQuest);
-            }
-            else if (currentDialogue.questSOToTrigger != null)
-            {
-                var offerQuest = currentDialogue.questSOToTrigger;
-                EndDialogue(triggerQuestSO: false);
-                QuestEvents.OnQuestOfferRequested?.Invoke(offerQuest);
-            }
-            else
-            {
-                choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
-                choiceButtons[0].onClick.AddListener(() => EndDialogue(triggerQuestSO: true));
-                choiceButtons[0].gameObject.SetActive(true);
-                EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
-            }
+            EndDialogue(triggerQuestSO: true);
         }
     }
 
     private void ChooseOption(DialogueSO nextDialogue)
     {
+        if (currentDialogue != null && !string.IsNullOrEmpty(currentDialogue.questIdToTrigger))
+        {
+            bool nextResetsSameFlag = nextDialogue != null &&
+                                      nextDialogue.questIdToTrigger == currentDialogue.questIdToTrigger &&
+                                      nextDialogue.stringTriggerState == QuestState.NotStarted;
+
+            if (!nextResetsSameFlag && QuestManager.Instance != null)
+            {
+                QuestManager.Instance.SetQuestState(currentDialogue.questIdToTrigger, currentDialogue.stringTriggerState);
+                Debug.Log($"Triggered String Quest: {currentDialogue.questIdToTrigger} to {currentDialogue.stringTriggerState}");
+            }
+        }
+
         ClearChoices();
+
         if (nextDialogue != null && nextDialogue != currentDialogue)
             StartDialogue(nextDialogue);
         else
@@ -201,16 +229,22 @@ public class DialogueManager : MonoBehaviour
 
     private void EndDialogue(bool triggerQuestSO = true)
     {
-        TriggerQuestStates(triggerQuestSO);
+        if (currentDialogue != null)
+        {
+            currentDialogue.ExecuteQuestTriggers(includeQuestSO: triggerQuestSO);
+        }
 
         isDialogueActive = false;
         dialogueIndex = 0;
         currentDialogue = null;
         ClearChoices();
 
-        dialogueCanvas.alpha = 0;
-        dialogueCanvas.interactable = false;
-        dialogueCanvas.blocksRaycasts = false;
+        if (dialogueCanvas != null)
+        {
+            dialogueCanvas.alpha = 0;
+            dialogueCanvas.interactable = false;
+            dialogueCanvas.blocksRaycasts = false;
+        }
 
         if (hasRequestedPause)
         {
@@ -223,8 +257,12 @@ public class DialogueManager : MonoBehaviour
 
     private void ClearChoices()
     {
+        AreChoicesVisible = false;
+
+        if (choiceButtons == null) return;
         foreach (var button in choiceButtons)
         {
+            if (button == null) continue;
             button.onClick.RemoveAllListeners();
             button.gameObject.SetActive(false);
         }

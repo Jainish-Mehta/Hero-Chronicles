@@ -36,7 +36,7 @@ public class PlayerController : NetworkBehaviour
     {
         if (IsOwner)
         {
-            var virtualCam = FindFirstObjectByType<CinemachineCamera>(); // Or CinemachineCamera for Unity 6
+            var virtualCam = FindAnyObjectByType<CinemachineCamera>();
             if (virtualCam != null)
             {
                 virtualCam.Follow = this.transform;

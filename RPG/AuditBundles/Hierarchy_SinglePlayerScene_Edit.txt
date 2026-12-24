@@ -1,7 +1,7 @@
 ﻿===== HIERARCHY: SinglePlayerScene (EDIT MODE) =====
 
 - [#0001] ===Camera=== [ON] (Tag:Untagged, Layer:Default) | PersistentItem
-  - [#0002] Main Camera [ON] (Tag:MainCamera, Layer:Default) | Camera, AudioListener[OFF], CinemachineBrain
+  - [#0002] Main Camera [ON] (Tag:MainCamera, Layer:Default) | Camera, AudioListener, CinemachineBrain
   - [#0003] CinemachineCamera [ON] (Tag:Untagged, Layer:Default) | CinemachineCamera, CinemachinePositionComposer, CinemachineConfiner2D
   - [#0004] Player [ON] (Tag:Untagged, Layer:Default) | 
     - [#0005] BlueWarrior [ON] (Tag:Player, Layer:Player) | SpriteRenderer, CapsuleCollider2D, Rigidbody2D, NetworkObject, Player_Movement, Animator, ClientNetworkTransform, PlayerHealth, Player_Combat
@@ -149,7 +149,7 @@
           - [#0147] SkillPointCounter [ON] (Tag:Untagged, Layer:Default) | RectTransform
             - [#0148] CountIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
             - [#0149] SkillPointCount [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
-      - [#0150] QuestCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, NewQuestManager, CanvasGroup
+      - [#0150] QuestCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
         - [#0151] QuestDetails [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasGroup
           - [#0152] MainPage [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
           - [#0153] QuestDetailRibbon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
@@ -688,7 +688,7 @@
         - [#0686] BlackImg [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Animator, FadeInOut
     - [#0687] SHOPs [ON] (Tag:Untagged, Layer:Default) | 
       - [#0688] Shop [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, ShopInteraction, PolygonCollider2D
-        - [#0689] House1 1_0 [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, ShopInteraction[OFF], PolygonCollider2D
+        - [#0689] House1 1_0 [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, PolygonCollider2D
         - [#0690] ShopButtonCanvas [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
           - [#0691] ShopButton [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, ShopButton
             - [#0692] Text (TMP) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
@@ -696,7 +696,7 @@
           - [#0694] NameBacking [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
             - [#0695] Name [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
       - [#0696] Shop (1) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, ShopInteraction, PolygonCollider2D
-        - [#0697] House1 1_0 [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, ShopInteraction[OFF], PolygonCollider2D
+        - [#0697] House1 1_0 [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, PolygonCollider2D
         - [#0698] ShopButtonCanvas [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
           - [#0699] ShopButton [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, ShopButton
             - [#0700] Text (TMP) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI

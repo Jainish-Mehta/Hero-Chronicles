@@ -15,18 +15,18 @@ MonoBehaviour:
   dialogueLines:
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Are you Mr. Shin?
-  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+  - actor: {fileID: 11400000, guid: 25c7ed1dfbeaa4e4dbb15d261b70d5a6, type: 2}
     text: Yes! who might you be?
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Mr. Alec send me to meet you.
-  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+  - actor: {fileID: 11400000, guid: 25c7ed1dfbeaa4e4dbb15d261b70d5a6, type: 2}
     text: Ah! then you must be the renowned Mr. Hero.
-  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+  - actor: {fileID: 11400000, guid: 25c7ed1dfbeaa4e4dbb15d261b70d5a6, type: 2}
     text: Your next task is to go Enemy Base  and then the Floationg Island (NE of
       Enemy Base).
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: ok.
-  - actor: {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+  - actor: {fileID: 11400000, guid: 25c7ed1dfbeaa4e4dbb15d261b70d5a6, type: 2}
     text: There you will find a man name Rio. He will show you path forward.
   dialogueOptions: []
   requiredActors: []

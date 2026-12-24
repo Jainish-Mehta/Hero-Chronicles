@@ -1,4 +1,3 @@
-// Assets\Scripts\Enemy\EnemyHealth.cs
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
@@ -18,7 +17,18 @@ public class EnemyHealth : MonoBehaviour
 
     private bool isDead;
 
-    private void Awake() => currentHealth = maxHealth;
+    private void Awake()
+    {
+        currentHealth = maxHealth;
+        if (hpSliderManager == null)
+            hpSliderManager = GetComponentInChildren<HpSliderManager>(true);
+    }
+
+    private void Start()
+    {
+        if (hpSliderManager != null)
+            hpSliderManager.RefreshSlider(currentHealth);
+    }
 
     public void changeHealth(int amount)
     {

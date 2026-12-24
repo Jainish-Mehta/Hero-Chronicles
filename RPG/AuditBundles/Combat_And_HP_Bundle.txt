@@ -1,0 +1,316 @@
+﻿
+===== Assets\Scripts\Player\Player_Combat.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+using Unity.Netcode;
+
+public class Player_Combat : NetworkBehaviour
+{
+    [Header("References")]
+    public Transform attackPoint;
+    public StatsUI statsUI;
+    public LayerMask targetLayers; // Set to "Player" and "Enemy"
+    public Animator animator;
+    public GameObject Player; // Root Player object
+
+    [Header("Settings")]
+    public float attackCooldown = 1f;
+    private float attackCooldownTimer;
+
+    private bool IsOffline => NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening;
+    private bool HasLocalControl => IsOffline || IsOwner;
+
+    private float GetDamage() => StatsManager.instance != null ? StatsManager.instance.damage : 1f;
+    private float GetRange() => StatsManager.instance != null ? StatsManager.instance.weaponRange : 0.5f;
+    private float GetKnockbackForce() => StatsManager.instance != null ? StatsManager.instance.knockbackForce : 5f;
+    private float GetKnockbackTime() => StatsManager.instance != null ? StatsManager.instance.knockbackTime : 0.2f;
+    private float GetStunTime() => StatsManager.instance != null ? StatsManager.instance.stunTime : 0.2f;
+
+    private void Update()
+    {
+        if (!HasLocalControl) return;
+
+        if (attackCooldownTimer > 0f)
+        {
+            attackCooldownTimer -= Time.deltaTime;
+        }
+    }
+
+    public void Attack()
+    {
+        if (!HasLocalControl) return;
+
+        if (attackCooldownTimer <= 0f)
+        {
+            if (animator != null) animator.SetBool("isAttacking", true);
+            attackCooldownTimer = attackCooldown;
+        }
+    }
+
+    // Called by Animation Event on the 'Visuals' child via CombatAnimationBridge
+    public void DealDamage()
+    {
+        if (!HasLocalControl) return;
+
+        if (statsUI != null) statsUI.UpdateDamage();
+        if (Player == null || attackPoint == null) return;
+
+        Collider2D[] hitTargets = Physics2D.OverlapCircleAll(
+            attackPoint.position,
+            GetRange(),
+            targetLayers
+        );
+
+        if (IsOffline)
+        {
+            HashSet<EnemyHealth> damagedEnemies = new HashSet<EnemyHealth>();
+
+            foreach (Collider2D targetCollider in hitTargets)
+            {
+                if (targetCollider.gameObject == Player) continue;
+
+                EnemyHealth eHealth = targetCollider.GetComponentInParent<EnemyHealth>();
+                if (eHealth != null && damagedEnemies.Add(eHealth))
+                {
+                    eHealth.changeHealth(-(int)GetDamage());
+
+                    Enemy_Knockback eKnock = eHealth.GetComponent<Enemy_Knockback>();
+                    if (eKnock != null)
+                    {
+                        eKnock.Knockback(transform, GetKnockbackForce(), GetKnockbackTime(), GetStunTime());
+                    }
+                }
+            }
+            return;
+        }
+
+        HashSet<ulong> damagedTargetIds = new HashSet<ulong>();
+
+        foreach (Collider2D targetCollider in hitTargets)
+        {
+            if (targetCollider.TryGetComponent<NetworkObject>(out NetworkObject targetNetObj))
+            {
+                ulong targetId = targetNetObj.NetworkObjectId;
+
+                if (targetId == NetworkObjectId) continue;
+                if (!damagedTargetIds.Add(targetId)) continue;
+
+                RequestHitServerRpc(targetId, (int)GetDamage(), GetKnockbackForce(), GetStunTime());
+            }
+        }
+    }
+
+    [ServerRpc]
+    private void RequestHitServerRpc(ulong targetId, int damage, float kbForce, float stun)
+    {
+        if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetId, out NetworkObject targetNetObj))
+        {
+            GameObject target = targetNetObj.gameObject;
+
+            if (target.TryGetComponent<PlayerHealth>(out PlayerHealth pHealth))
+            {
+                pHealth.ChangeHealth(-damage);
+
+                if (target.TryGetComponent<Player_Movement>(out Player_Movement targetMovement))
+                {
+                    targetMovement.Knockback(transform, kbForce, stun);
+                }
+            }
+            else if (target.TryGetComponent<EnemyHealth>(out EnemyHealth eHealth))
+            {
+                eHealth.changeHealth(-damage);
+
+                if (target.TryGetComponent<Enemy_Knockback>(out Enemy_Knockback eKnock))
+                {
+                    eKnock.Knockback(transform, kbForce, GetKnockbackTime(), stun);
+                }
+            }
+        }
+    }
+
+    public void FinishAttack()
+    {
+        if (animator != null) animator.SetBool("isAttacking", false);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (attackPoint == null) return;
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(attackPoint.position, GetRange());
+    }
+}
+===== Assets\Scripts\Enemy\EnemyHealth.cs =====
+// Assets\Scripts\Enemy\EnemyHealth.cs
+using UnityEngine;
+
+public class EnemyHealth : MonoBehaviour
+{
+    [Header("Identity")]
+    public string monsterId;
+
+    [Header("Stats")]
+    public int currentHealth;
+    public int maxHealth;
+    public int expWorth = 3;
+
+    public HpSliderManager hpSliderManager;
+
+    public delegate void MonsterDead(string monsterId, int expWorth);
+    public static event MonsterDead OnMonsterDead;
+
+    private bool isDead;
+
+    private void Awake() => currentHealth = maxHealth;
+
+    public void changeHealth(int amount)
+    {
+        if (isDead) return;
+
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+        if (hpSliderManager != null) hpSliderManager.RefreshSlider(currentHealth);
+
+        if (currentHealth <= 0) Die();
+    }
+
+    private void Die()
+    {
+        if (isDead) return;
+        isDead = true;
+
+        OnMonsterDead?.Invoke(monsterId, expWorth);
+
+        LootTable lootTable = GetComponent<LootTable>();
+        if (lootTable != null)
+        {
+            lootTable.SpawnLoot();
+        }
+
+        EnemyRespawnManager respawnManager = FindAnyObjectByType<EnemyRespawnManager>();
+        if (respawnManager != null)
+        {
+            respawnManager.RespawnEnemy();
+        }
+
+        Destroy(gameObject);
+    }
+}
+===== Assets\Scripts\Enemy\HpSliderManager.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+
+public class HpSliderManager : MonoBehaviour
+{
+    public Slider hpSlider;
+    public EnemyHealth enemyHealth;
+
+    void Start()
+    {
+        if (enemyHealth != null && hpSlider != null)
+        {
+            hpSlider.maxValue = enemyHealth.maxHealth;
+            hpSlider.value = enemyHealth.currentHealth;
+        }
+    }
+    
+    public void RefreshSlider(int currentHealth)
+    {
+        if (enemyHealth != null && hpSlider != null)
+        {
+            hpSlider.value = currentHealth;
+        }
+    }
+}
+===== Assets\Scripts\Stats\StatsManager.cs =====
+using System;
+using UnityEngine;
+using TMPro;
+
+public class StatsManager : MonoBehaviour
+{
+    public static StatsManager instance;
+    public StatsUI statsUI;
+    public TMP_Text healthText;
+
+    public static event Action<int> OnMaxHealthChanged;
+    public static event Action<int> OnHealthChanged;
+
+    [Header("Combat Stats")]
+    public int damage;
+    public int baseDamage = 1;
+    public int bonusDamage = 0;
+    public int damageLimit = 999;
+
+    public float weaponRange;
+    public float knockbackForce;
+    public float knockbackTime;
+    public float stunTime;
+
+    [Header("Movement Stats")]
+    public float speed = 5f;
+    public float baseSpeed = 5f;
+    public float bonusSpeed = 0f;
+    public float speedLimit = 10f;
+
+    [Header("Health Stats")]
+    public int maxHealth;
+    public int currentHealth;
+
+    private void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+            damage = Mathf.Max(1, baseDamage + bonusDamage);
+            speed = Mathf.Clamp(baseSpeed + bonusSpeed, 5f, speedLimit);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    public void UpdateDamage(int amount, bool isPermanent = true)
+    {
+        if (isPermanent) baseDamage += amount;
+        else bonusDamage += amount;
+
+        // Uncapped upper bound so level-ups and item buffs scale past 10
+        damage = Mathf.Max(1, baseDamage + bonusDamage);
+
+        if (statsUI != null) statsUI.UpdateAllStats();
+        Debug.Log($"Base Dmg: {baseDamage} | Bonus Dmg: {bonusDamage} | Final: {damage}");
+    }
+
+    public void UpdateSpeed(int amount, bool isPermanent = true)
+    {
+        if (isPermanent) baseSpeed += amount;
+        else bonusSpeed += amount;
+
+        speed = Mathf.Clamp(baseSpeed + bonusSpeed, 5f, speedLimit);
+
+        if (statsUI != null) statsUI.UpdateAllStats();
+        Debug.Log($"Base Spd: {baseSpeed} | Bonus Spd: {bonusSpeed} | Final: {speed}");
+    }
+
+    public void UpdateMaxHealth(int amount)
+    {
+        maxHealth = Mathf.Max(1, maxHealth + amount);
+        currentHealth = Mathf.Clamp(currentHealth + Mathf.Max(0, amount), 0, maxHealth);
+        OnMaxHealthChanged?.Invoke(maxHealth);
+        RefreshHealthUI();
+    }
+
+    public void UpdateHealth(int amount)
+    {
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+        OnHealthChanged?.Invoke(currentHealth);
+        RefreshHealthUI();
+    }
+
+    private void RefreshHealthUI()
+    {
+        if (healthText != null)
+            healthText.text = "HP: " + currentHealth + "/" + maxHealth;
+    }
+}

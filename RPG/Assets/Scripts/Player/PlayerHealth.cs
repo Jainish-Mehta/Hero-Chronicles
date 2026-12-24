@@ -1,7 +1,7 @@
-using UnityEngine;
-using TMPro;
 using System.Collections;
+using TMPro;
 using Unity.Netcode;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class PlayerHealth : NetworkBehaviour
@@ -51,6 +51,9 @@ public class PlayerHealth : NetworkBehaviour
     {
         if (IsOffline)
         {
+            if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
+                maxHealth = StatsManager.instance.maxHealth;
+
             offlineHealth = maxHealth;
             isDead = false;
             BindLocalReferences();
@@ -125,6 +128,15 @@ public class PlayerHealth : NetworkBehaviour
         }
     }
 
+    private void SyncFromStatsManager()
+    {
+        if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
+        {
+            maxHealth = StatsManager.instance.maxHealth;
+            offlineHealth = Mathf.Clamp(StatsManager.instance.currentHealth, 0, maxHealth);
+        }
+    }
+
     private void SyncStatsManager(int currentHp)
     {
         if (StatsManager.instance != null)
@@ -158,6 +170,7 @@ public class PlayerHealth : NetworkBehaviour
         {
             if (isDead && amount < 0) return;
 
+            SyncFromStatsManager();
             offlineHealth = Mathf.Clamp(offlineHealth + amount, 0, maxHealth);
             SyncStatsManager(offlineHealth);
             UpdateUI(offlineHealth);
@@ -235,6 +248,9 @@ public class PlayerHealth : NetworkBehaviour
         if (fadeController != null) yield return StartCoroutine(fadeController.FadeIn());
 
         if (respawnPoint != null) transform.position = respawnPoint.position;
+
+        if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
+            maxHealth = StatsManager.instance.maxHealth;
 
         isDead = false;
         offlineHealth = maxHealth;

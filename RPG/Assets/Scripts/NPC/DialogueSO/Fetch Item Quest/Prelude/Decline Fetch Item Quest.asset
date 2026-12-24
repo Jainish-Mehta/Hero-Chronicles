@@ -15,7 +15,7 @@ MonoBehaviour:
   dialogueLines:
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Sorry but i need to be some where else.
-  - actor: {fileID: 0}
+  - actor: {fileID: 11400000, guid: 18d8dea1088e4f44982f8f12d778c748, type: 2}
     text: No problem i will find another Adventurer.
   dialogueOptions: []
   requiredActors: []

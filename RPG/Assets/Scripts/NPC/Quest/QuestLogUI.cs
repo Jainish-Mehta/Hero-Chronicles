@@ -1,10 +1,9 @@
-using UnityEngine;
-using TMPro;
 using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
 
 public class QuestLogUI : MonoBehaviour
 {
-    [SerializeField] private NewQuestManager newQuestManager;
     [SerializeField] private TMP_Text questNameText;
     [SerializeField] private TMP_Text questDescriptionText;
     [SerializeField] private QuestObjectiveSlot[] questObjectiveSlots;
@@ -12,6 +11,7 @@ public class QuestLogUI : MonoBehaviour
 
     private QuestTracker questTracker;
     private QuestSO questSO;
+    private bool isOfferMode;
 
     [SerializeField] private QuestSO noAvailableQuestSO;
     [SerializeField] private QuestLogSlot[] questLogSlots;
@@ -26,20 +26,38 @@ public class QuestLogUI : MonoBehaviour
     {
         QuestEvents.OnQuestOfferRequested += ShowQuestOffer;
         QuestEvents.OnQuestTurnInRequested += ShowQuestTurnIn;
+        QuestEvents.OnQuestCompleted += HandleQuestCompleted;
+        QuestTracker.OnQuestProgressUpdated += HandleKillProgressUpdated;
     }
 
     private void OnDisable()
     {
         QuestEvents.OnQuestOfferRequested -= ShowQuestOffer;
         QuestEvents.OnQuestTurnInRequested -= ShowQuestTurnIn;
+        QuestEvents.OnQuestCompleted -= HandleQuestCompleted;
+        QuestTracker.OnQuestProgressUpdated -= HandleKillProgressUpdated;
+    }
+
+    private void HandleQuestCompleted(QuestSO completedQuest)
+    {
+        RefreshQuestList();
+    }
+
+    private void HandleKillProgressUpdated(QuestSO updatedQuest)
+    {
+        if (questSO == updatedQuest && canvasGroup != null && canvasGroup.alpha > 0.5f)
+            HandleQuestClicked(questSO);
     }
 
     public void RefreshCurrentQuestView()
     {
+        isOfferMode = false;
         RefreshQuestList();
-        var activeQuests = newQuestManager != null ? newQuestManager.GetActiveQuests() : new List<QuestSO>();
 
-        if (questSO != null && questSO != noAvailableQuestSO && newQuestManager != null && newQuestManager.IsQuestAccepted(questSO))
+        var qm = QuestManager.Instance;
+        var activeQuests = qm != null ? qm.GetActiveQuests() : new List<QuestSO>();
+
+        if (questSO != null && questSO != noAvailableQuestSO && qm != null && qm.IsQuestAccepted(questSO))
         {
             HandleQuestClicked(questSO);
         }
@@ -55,52 +73,45 @@ public class QuestLogUI : MonoBehaviour
 
     public void ShowQuestOffer(QuestSO incomingQuestSO)
     {
-        if (incomingQuestSO == null || newQuestManager == null) return;
+        var qm = QuestManager.Instance;
+        if (incomingQuestSO == null || qm == null) return;
 
-        if (newQuestManager.IsQuestAccepted(incomingQuestSO) || newQuestManager.GetCompleteQuest(incomingQuestSO))
+        RefreshQuestList();
+
+        if (qm.IsQuestAccepted(incomingQuestSO) || qm.IsQuestHandedIn(incomingQuestSO))
         {
+            isOfferMode = false;
             questSO = noAvailableQuestSO;
-            SetCanvasState(acceptCanvasGroup, false);
-            SetCanvasState(declineCanvasGroup, true);
-            SetCanvasState(completeCanvasGroup, false);
         }
         else
         {
+            bool isPlaceholder = incomingQuestSO.questName == "No Quest Available";
+            isOfferMode = !isPlaceholder;
             questSO = incomingQuestSO;
-            bool isPlaceholder = questSO.questName == "No Quest Available";
-            SetCanvasState(acceptCanvasGroup, !isPlaceholder);
-            SetCanvasState(declineCanvasGroup, !isPlaceholder);
-            SetCanvasState(completeCanvasGroup, false);
         }
 
         HandleQuestClicked(questSO);
-        SetCanvasState(canvasGroup, true);
+        OpenQuestCanvas();
     }
 
     public void ShowQuestTurnIn(QuestSO incomingQuestSO)
     {
-        if (incomingQuestSO == null || newQuestManager == null) return;
+        var qm = QuestManager.Instance;
+        if (incomingQuestSO == null || qm == null) return;
 
-        questSO = incomingQuestSO;
-        HandleQuestClicked(questSO);
-
-        bool canComplete = newQuestManager.IsQuestComplete(questSO);
-        SetCanvasState(completeCanvasGroup, canComplete);
-        SetCanvasState(acceptCanvasGroup, false);
-        SetCanvasState(declineCanvasGroup, !canComplete);
-        SetCanvasState(canvasGroup, true);
+        isOfferMode = false;
+        RefreshQuestList();
+        HandleQuestClicked(incomingQuestSO);
+        OpenQuestCanvas();
     }
 
     public void OnAcceptQuestClicked()
     {
-        if (questSO == null || questSO == noAvailableQuestSO || newQuestManager == null) return;
+        var qm = QuestManager.Instance;
+        if (questSO == null || questSO == noAvailableQuestSO || qm == null) return;
 
-        QuestEvents.OnQuestAccepted?.Invoke(questSO);
-        newQuestManager.AcceptQuest(questSO);
-
-        SetCanvasState(acceptCanvasGroup, false);
-        SetCanvasState(completeCanvasGroup, false);
-        SetCanvasState(declineCanvasGroup, false);
+        isOfferMode = false;
+        qm.AcceptQuest(questSO);
 
         RefreshQuestList();
         HandleQuestClicked(questSO);
@@ -108,32 +119,32 @@ public class QuestLogUI : MonoBehaviour
 
     public void OnDeclineQuestClicked()
     {
-        SetCanvasState(canvasGroup, false);
+        isOfferMode = false;
+        CloseQuestCanvas();
     }
 
     public void OnCompleteQuestClicked()
     {
-        if (questSO == null || questSO == noAvailableQuestSO || newQuestManager == null) return;
+        var qm = QuestManager.Instance;
+        if (questSO == null || questSO == noAvailableQuestSO || qm == null) return;
 
-        newQuestManager.CompleteQuest(questSO);
-        RefreshQuestList();
-        HandleQuestClicked(noAvailableQuestSO);
-        SetCanvasState(completeCanvasGroup, false);
-    }
-
-    private void SetCanvasState(CanvasGroup group, bool activate)
-    {
-        if (group == null) return;
-        group.alpha = activate ? 1 : 0;
-        group.blocksRaycasts = activate;
-        group.interactable = activate;
+        if (qm.CompleteQuest(questSO))
+        {
+            RefreshQuestList();
+            var remaining = qm.GetActiveQuests();
+            if (remaining.Count > 0)
+                HandleQuestClicked(remaining[0]);
+            else if (noAvailableQuestSO != null)
+                HandleQuestClicked(noAvailableQuestSO);
+        }
     }
 
     public void RefreshQuestList()
     {
-        if (newQuestManager == null || questLogSlots == null) return;
-        List<QuestSO> activeQuests = newQuestManager.GetActiveQuests();
+        var qm = QuestManager.Instance;
+        if (qm == null || questLogSlots == null) return;
 
+        List<QuestSO> activeQuests = qm.GetActiveQuests();
         for (int i = 0; i < questLogSlots.Length; i++)
         {
             if (questLogSlots[i] == null) continue;
@@ -152,13 +163,35 @@ public class QuestLogUI : MonoBehaviour
         if (questNameText != null) questNameText.text = questSO.questName;
         if (questDescriptionText != null) questDescriptionText.text = questSO.description;
 
-        questTracker = QuestManager.Instance != null
-            ? QuestManager.Instance.GetActiveTracker(questSO.questId)
-            : null;
+        var qm = QuestManager.Instance;
+        questTracker = qm != null ? qm.GetActiveTracker(questSO.questId) : null;
 
         DisplayObjectives();
         DisplayRewards();
+        UpdateActionButtons();
         SetCanvasState(detailsCanvasGroup, true);
+    }
+
+    private void UpdateActionButtons()
+    {
+        var qm = QuestManager.Instance;
+        bool isPlaceholder = questSO == null || questSO == noAvailableQuestSO || questSO.questName == "No Quest Available";
+
+        if (isPlaceholder || qm == null)
+        {
+            SetCanvasState(acceptCanvasGroup, false);
+            SetCanvasState(declineCanvasGroup, false);
+            SetCanvasState(completeCanvasGroup, false);
+            return;
+        }
+
+        bool isAccepted = qm.IsQuestAccepted(questSO);
+        bool isReadyToTurnIn = isAccepted && qm.IsQuestComplete(questSO);
+        bool isHandedIn = qm.IsQuestHandedIn(questSO);
+
+        SetCanvasState(acceptCanvasGroup, isOfferMode && !isAccepted && !isHandedIn);
+        SetCanvasState(declineCanvasGroup, isOfferMode && !isAccepted && !isHandedIn);
+        SetCanvasState(completeCanvasGroup, isReadyToTurnIn);
     }
 
     private void DisplayObjectives()
@@ -166,6 +199,7 @@ public class QuestLogUI : MonoBehaviour
         if (questSO == null || questObjectiveSlots == null || questObjectiveSlots.Length == 0) return;
 
         int slotIndex = 0;
+        var qm = QuestManager.Instance;
 
         if (!string.IsNullOrEmpty(questSO.targetMonsterId) && questSO.requiredAmount > 0)
         {
@@ -183,17 +217,17 @@ public class QuestLogUI : MonoBehaviour
             slotIndex++;
         }
 
-        if (questSO.objectives != null && newQuestManager != null)
+        if (questSO.objectives != null && qm != null)
         {
             for (int i = 0; i < questSO.objectives.Count && slotIndex < questObjectiveSlots.Length; i++)
             {
                 var objective = questSO.objectives[i];
                 if (objective == null) continue;
 
-                newQuestManager.UpdateObjectiveProgress(questSO, objective);
+                qm.UpdateObjectiveProgress(questSO, objective);
 
-                int currentAmount = newQuestManager.GetCurrentAmount(questSO, objective);
-                string progress = newQuestManager.GetProgressText(questSO, objective);
+                int currentAmount = qm.GetCurrentAmount(questSO, objective);
+                string progress = qm.GetProgressText(questSO, objective);
                 bool isComplete = currentAmount >= objective.requiredAmount;
 
                 questObjectiveSlots[slotIndex].gameObject.SetActive(true);
@@ -230,9 +264,34 @@ public class QuestLogUI : MonoBehaviour
         }
     }
 
+    private void OpenQuestCanvas()
+    {
+        if (UIManager.Instance != null)
+            UIManager.Instance.OpenQuestPanelExternal();
+        else
+            SetCanvasState(canvasGroup, true);
+    }
+
+    private void CloseQuestCanvas()
+    {
+        if (UIManager.Instance != null)
+            UIManager.Instance.CloseQuestPanel();
+        else
+            SetCanvasState(canvasGroup, false);
+    }
+
+    private void SetCanvasState(CanvasGroup group, bool activate)
+    {
+        if (group == null) return;
+        group.alpha = activate ? 1 : 0;
+        group.blocksRaycasts = activate;
+        group.interactable = activate;
+    }
+
     public void OnCLoseButtonClicked()
     {
-        SetCanvasState(canvasGroup, false);
+        isOfferMode = false;
+        CloseQuestCanvas();
     }
 
     public void OnDetailCLoseButtonClicked()

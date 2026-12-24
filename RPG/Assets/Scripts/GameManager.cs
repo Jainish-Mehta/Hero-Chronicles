@@ -9,31 +9,33 @@ public class GameManager : MonoBehaviour
     public LocationHistoryTracker LocationHistoryTracker;
     public ExpManager expManager;
     public InventoryManager inventoryManager;
-    public NewQuestManager newQuestManager;
 
     [Header("Persistent Objects")]
     public GameObject[] persistentObjects;
 
     private void Awake()
     {
-        if(Instance != null)
+        if (Instance != null && Instance != this)
         {
             CleanUpAndDestroy();
             return;
         }
-        else
-        {
-            Instance = this;
+
+        Instance = this;
+
+        if (transform.parent == null)
             DontDestroyOnLoad(gameObject);
-            MarkPersistentObjects();
-        }
+
+        MarkPersistentObjects();
     }
 
     private void MarkPersistentObjects()
     {
+        if (persistentObjects == null) return;
+
         foreach (GameObject obj in persistentObjects)
         {
-            if (obj != null)
+            if (obj != null && obj.transform.parent == null)
             {
                 DontDestroyOnLoad(obj);
             }
@@ -42,9 +44,17 @@ public class GameManager : MonoBehaviour
 
     private void CleanUpAndDestroy()
     {
-        foreach (GameObject obj in persistentObjects)
+        if (persistentObjects != null)
         {
-            Destroy(gameObject);
+            foreach (GameObject obj in persistentObjects)
+            {
+                if (obj != null && obj != gameObject && obj.transform.parent == null)
+                {
+                    Destroy(obj);
+                }
+            }
         }
+
+        Destroy(gameObject);
     }
 }

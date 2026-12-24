@@ -18,7 +18,7 @@ MonoBehaviour:
   description: Collect 2 Steak and Bone
   targetMonsterId: 
   requiredAmount: 0
-  expReward: 0
+  expReward: 15
   rewardItems:
   - item: {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
     amount: 2

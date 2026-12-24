@@ -15,11 +15,11 @@ MonoBehaviour:
   dialogueLines:
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Sure that can i do for you
-  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
+  - actor: {fileID: 11400000, guid: 18d8dea1088e4f44982f8f12d778c748, type: 2}
     text: Oh,Thankyou Traveller
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: No Need for thankyou, but what will i get for completing the quest
-  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
+  - actor: {fileID: 11400000, guid: 18d8dea1088e4f44982f8f12d778c748, type: 2}
     text: I will give you 3 meat steaks.
   dialogueOptions: []
   requiredActors: []
@@ -30,7 +30,7 @@ MonoBehaviour:
   requiredQuestId: Fetch Item Prelude
   stringQuestRequirementState: 2
   priority: 5
-  questSOToTrigger: {fileID: 11400000, guid: a39633ec0b589c644aee3b663d218c1a, type: 2}
+  questSOToTrigger: {fileID: 11400000, guid: d0daaadd565bb0e4db910077353a7113, type: 2}
   soTriggerState: 1
   questIdToTrigger: 
   stringTriggerState: 0

@@ -1,5 +1,6 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class NPC_Talk : MonoBehaviour
@@ -12,14 +13,17 @@ public class NPC_Talk : MonoBehaviour
     public List<DialogueSO> Conversations = new List<DialogueSO>();
     public DialogueSO currentConversation;
 
+    private bool playerInRange;
+
+    public void SetPlayerInRange(bool inRange)
+    {
+        playerInRange = inRange;
+    }
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
-    }
-
-    private void Start()
-    {
         QuestEvents.OnQuestAccepted += OnQuestAccepted_RemoveOfferings;
     }
 
@@ -34,55 +38,74 @@ public class NPC_Talk : MonoBehaviour
         {
             rb.bodyType = RigidbodyType2D.Kinematic;
             rb.linearVelocity = Vector2.zero;
-            if (animator != null) animator.Play("NPC_Idle");
-            if (interactionAnimator != null) interactionAnimator.Play("Open");
         }
+
+        if (animator != null && animator.isActiveAndEnabled && animator.gameObject.activeInHierarchy)
+            animator.Play("NPC_Idle");
+
+        if (interactionAnimator != null && interactionAnimator.isActiveAndEnabled && interactionAnimator.gameObject.activeInHierarchy)
+            interactionAnimator.Play("Open");
     }
 
     private void OnDisable()
     {
-        if (interactionAnimator != null) interactionAnimator.Play("Close");
+        if (interactionAnimator != null && interactionAnimator.isActiveAndEnabled && interactionAnimator.gameObject.activeInHierarchy)
+            interactionAnimator.Play("Close");
+
         if (rb != null) rb.bodyType = RigidbodyType2D.Dynamic;
     }
 
     private void Update()
     {
-        var dialogueManager = GameManager.Instance.DialogueManager;
+        if (!playerInRange) return;
+
+        var dialogueManager = GameManager.Instance != null ? GameManager.Instance.DialogueManager : null;
+        if (dialogueManager == null) return;
 
 #if UNITY_EDITOR || UNITY_STANDALONE
-    if (Keyboard.current.fKey.wasPressedThisFrame)
-        TryTalk();
+        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
+            TryTalk();
 
-    if (Mouse.current.leftButton.wasPressedThisFrame)
-    {
-        // If dialogue is active, advance it
-        if (dialogueManager.isDialogueActive)
-            dialogueManager.NextDialogue();
-        else
-            CheckTap(Mouse.current.position.ReadValue());
-    }
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            if (dialogueManager.isDialogueActive)
+            {
+                if (!dialogueManager.AreChoicesVisible)
+                    dialogueManager.NextDialogue();
+            }
+            else if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())
+            {
+                CheckTap(Mouse.current.position.ReadValue());
+            }
+        }
 #endif
 
 #if UNITY_ANDROID || UNITY_IOS
-    if (Touchscreen.current != null &&
-        Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
-    {
-        Vector2 touchPos = Touchscreen.current.primaryTouch.position.ReadValue();
-        
-        // If dialogue is active, advance it
-        if (dialogueManager.isDialogueActive)
-            dialogueManager.NextDialogue();
-        else
-            CheckTap(touchPos);
-    }
+        if (Touchscreen.current != null &&
+            Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            Vector2 touchPos = Touchscreen.current.primaryTouch.position.ReadValue();
+            int touchId = Touchscreen.current.primaryTouch.touchId.ReadValue();
+
+            if (dialogueManager.isDialogueActive)
+            {
+                if (!dialogueManager.AreChoicesVisible)
+                    dialogueManager.NextDialogue();
+            }
+            else if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject(touchId))
+            {
+                CheckTap(touchPos);
+            }
+        }
 #endif
     }
 
-
-
     private void CheckTap(Vector2 screenPos)
     {
-        Vector2 worldPos = Camera.main.ScreenToWorldPoint(screenPos);
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        Vector2 worldPos = cam.ScreenToWorldPoint(screenPos);
         Collider2D[] hits = Physics2D.OverlapPointAll(worldPos);
 
         foreach (var hit in hits)
@@ -97,11 +120,15 @@ public class NPC_Talk : MonoBehaviour
 
     public void TryTalk()
     {
-        var dialogueManager = GameManager.Instance.DialogueManager;
+        if (!playerInRange) return;
+
+        var dialogueManager = GameManager.Instance != null ? GameManager.Instance.DialogueManager : null;
+        if (dialogueManager == null) return;
 
         if (dialogueManager.isDialogueActive)
         {
-            dialogueManager.NextDialogue();
+            if (!dialogueManager.AreChoicesVisible)
+                dialogueManager.NextDialogue();
             return;
         }
 
@@ -109,27 +136,24 @@ public class NPC_Talk : MonoBehaviour
             return;
 
         CheckForNewConversation();
-
         if (currentConversation == null)
             return;
 
-        if (currentConversation.requiredQuestSO != null &&
-            currentConversation.soQuestRequirementState == QuestState.Completed)
-        {
-            QuestManager.Instance.TryHandInQuest(
-                currentConversation.requiredQuestSO,
-                transform.position
-            );
-        }
-
-        currentConversation.ExecuteQuestTriggers();
         dialogueManager.StartDialogue(currentConversation);
     }
 
     private void CheckForNewConversation()
     {
         currentConversation = null;
-        Conversations.Sort((a, b) => b.priority.CompareTo(a.priority));
+        if (Conversations == null || Conversations.Count == 0) return;
+
+        Conversations.Sort((a, b) =>
+        {
+            int pa = a != null ? a.priority : int.MinValue;
+            int pb = b != null ? b.priority : int.MinValue;
+            return pb.CompareTo(pa);
+        });
+
         foreach (var convo in Conversations)
         {
             if (convo != null && convo.isConditionMet())
@@ -142,7 +166,7 @@ public class NPC_Talk : MonoBehaviour
 
     private void OnQuestAccepted_RemoveOfferings(QuestSO acceptedQuest)
     {
-        if (Conversations == null) return;
+        if (Conversations == null || acceptedQuest == null) return;
         Conversations.RemoveAll(convo => convo != null && convo.questSOToTrigger == acceptedQuest);
     }
 }

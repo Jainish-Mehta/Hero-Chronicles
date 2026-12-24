@@ -15,11 +15,11 @@ MonoBehaviour:
   dialogueLines:
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Are you Mr. Rio?
-  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+  - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
     text: Yes
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Mr. Shin sent me here.
-  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+  - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
     text: Then i will tell you route to remaining Island, but before that can you
       do a task for me?
   dialogueOptions:

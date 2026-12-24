@@ -24,9 +24,7 @@ public class SceneChanger : MonoBehaviour
     {
         if (fadeController == null)
         {
-            // FindFirstObjectByType is Unity 6 / 2023+. 
-            // If on older Unity, use FindObjectOfType<FadeInOut>()
-            fadeController = FindFirstObjectByType<FadeInOut>();
+            fadeController = FindAnyObjectByType<FadeInOut>();
         }
     }
 

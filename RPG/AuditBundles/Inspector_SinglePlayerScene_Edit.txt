@@ -48,7 +48,7 @@
       m_OcclusionCulling: true
       m_StereoConvergence: 10
       m_StereoSeparation: 0.022
-  [2] AudioListener [DISABLED]
+  [2] AudioListener
   [3] CinemachineBrain
       ShowDebugText: false
       ShowCameraFrustum: true
@@ -1016,7 +1016,6 @@
       LocationHistoryTracker: DialogueCanvas (LocationHistoryTracker)
       expManager: ExpCanvas (ExpManager)
       inventoryManager: Inventory Canvas (InventoryManager)
-      newQuestManager: QuestCanvas (NewQuestManager)
       persistentObjects: [Array Count=8]
         size: 8
         data: BlueWarrior (GameObject)
@@ -1074,9 +1073,9 @@
       menuToggleImage: ButtonImage (Image)
       openSprite: Regular_08_0 (Sprite)
       closeSprite: Regular_09_0 (Sprite)
-      mobileControls: None
-      characterSwitchHud: None
-      inventoryHud: None
+      mobileControls: MobileControls (GameObject)
+      characterSwitchHud: Character Switch (GameObject)
+      inventoryHud: Inventory Canvas (GameObject)
 
 [#0029] ===Camera===/MANAGER FOLDER/UIManager/StatsCanvas
   Active: ON | Tag: Untagged | Layer: UI | SiblingIndex: 0
@@ -1124,7 +1123,7 @@
       damage: 1
       baseDamage: 10
       bonusDamage: 0
-      damageLimit: 10
+      damageLimit: 999
       weaponRange: 1
       knockbackForce: 15
       knockbackTime: 0.15
@@ -1133,8 +1132,8 @@
       baseSpeed: 5
       bonusSpeed: 0
       speedLimit: 10
-      maxHealth: 1
-      currentHealth: 1
+      maxHealth: 20
+      currentHealth: 20
 
 [#0030] ===Camera===/MANAGER FOLDER/UIManager/StatsCanvas/StatsPanel
   Active: ON | Tag: Untagged | Layer: UI | SiblingIndex: 0
@@ -7653,9 +7652,7 @@
       m_IgnoreReversedGraphics: true
       m_BlockingObjects: None
       m_BlockingMask: Everything (-1)
-  [4] NewQuestManager
-      rewardHandler: QuestManager (QuestRewardHandler)
-  [5] CanvasGroup
+  [4] CanvasGroup
       m_Alpha: 0
       m_Interactable: false
       m_BlocksRaycasts: false
@@ -10068,7 +10065,6 @@
       m_BlocksRaycasts: true
       m_IgnoreParentGroups: false
   [4] QuestLogUI
-      newQuestManager: QuestCanvas (NewQuestManager)
       questNameText: QuestName (TextMeshProUGUI)
       questDescriptionText: QuestDescription (TextMeshProUGUI)
       questObjectiveSlots: [Array Count=3]
@@ -31446,13 +31442,16 @@
           m_Calls: [Array Count=0]
             size: 0
   [4] InfoButton
-      infoCanvas: None
+      infoCanvas: InfoPanel (CanvasGroup)
       closeButton: InfoButton (Button)
       itemSO: None
-      itemName: None
-      itemDescription: None
-      itemBuffs: [Array Count=0]
-        size: 0
+      itemName: Name (TextMeshProUGUI)
+      itemDescription: DescriptionText (TextMeshProUGUI)
+      itemBuffs: [Array Count=3]
+        size: 3
+        data: BuffText (TextMeshProUGUI)
+        data: BuffText (1) (TextMeshProUGUI)
+        data: BuffText (2) (TextMeshProUGUI)
 
 [#0630] SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (5)
   Active: ON | Tag: Untagged | Layer: UI | SiblingIndex: 5
@@ -31862,13 +31861,16 @@
           m_Calls: [Array Count=0]
             size: 0
   [4] InfoButton
-      infoCanvas: None
+      infoCanvas: InfoPanel (CanvasGroup)
       closeButton: InfoButton (Button)
       itemSO: None
-      itemName: None
-      itemDescription: None
-      itemBuffs: [Array Count=0]
-        size: 0
+      itemName: Name (TextMeshProUGUI)
+      itemDescription: DescriptionText (TextMeshProUGUI)
+      itemBuffs: [Array Count=3]
+        size: 3
+        data: BuffText (TextMeshProUGUI)
+        data: BuffText (1) (TextMeshProUGUI)
+        data: BuffText (2) (TextMeshProUGUI)
 
 [#0637] SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (6)
   Active: ON | Tag: Untagged | Layer: UI | SiblingIndex: 6
@@ -32278,13 +32280,16 @@
           m_Calls: [Array Count=0]
             size: 0
   [4] InfoButton
-      infoCanvas: None
+      infoCanvas: InfoPanel (CanvasGroup)
       closeButton: InfoButton (Button)
       itemSO: None
-      itemName: None
-      itemDescription: None
-      itemBuffs: [Array Count=0]
-        size: 0
+      itemName: Name (TextMeshProUGUI)
+      itemDescription: DescriptionText (TextMeshProUGUI)
+      itemBuffs: [Array Count=3]
+        size: 3
+        data: BuffText (TextMeshProUGUI)
+        data: BuffText (1) (TextMeshProUGUI)
+        data: BuffText (2) (TextMeshProUGUI)
 
 [#0644] SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (7)
   Active: ON | Tag: Untagged | Layer: UI | SiblingIndex: 7
@@ -32694,13 +32699,16 @@
           m_Calls: [Array Count=0]
             size: 0
   [4] InfoButton
-      infoCanvas: None
+      infoCanvas: InfoPanel (CanvasGroup)
       closeButton: InfoButton (Button)
       itemSO: None
-      itemName: None
-      itemDescription: None
-      itemBuffs: [Array Count=0]
-        size: 0
+      itemName: Name (TextMeshProUGUI)
+      itemDescription: DescriptionText (TextMeshProUGUI)
+      itemBuffs: [Array Count=3]
+        size: 3
+        data: BuffText (TextMeshProUGUI)
+        data: BuffText (1) (TextMeshProUGUI)
+        data: BuffText (2) (TextMeshProUGUI)
 
 [#0651] SCENE FOLDER/Shop Canvas/ShopPanel/InfoPanel
   Active: ON | Tag: Untagged | Layer: UI | SiblingIndex: 2
@@ -34175,16 +34183,7 @@
       m_SpriteSortPoint: Center
       m_BlendShapeWeights: [Array Count=0]
         size: 0
-  [2] ShopInteraction [DISABLED]
-      shopButtonCanvas: ShopButtonCanvas (CanvasGroup)
-      shopManager: None
-      shopItems: [Array Count=0]
-        size: 0
-      shopWeapons: [Array Count=0]
-        size: 0
-      shopArmours: [Array Count=0]
-        size: 0
-  [3] PolygonCollider2D
+  [2] PolygonCollider2D
       IsTrigger: False | Offset: (0, 0)
 
 [#0690] SCENE FOLDER/Terrain/SHOPs/Shop/ShopButtonCanvas
@@ -34666,16 +34665,7 @@
       m_SpriteSortPoint: Center
       m_BlendShapeWeights: [Array Count=0]
         size: 0
-  [2] ShopInteraction [DISABLED]
-      shopButtonCanvas: ShopButtonCanvas (CanvasGroup)
-      shopManager: None
-      shopItems: [Array Count=0]
-        size: 0
-      shopWeapons: [Array Count=0]
-        size: 0
-      shopArmours: [Array Count=0]
-        size: 0
-  [3] PolygonCollider2D
+  [2] PolygonCollider2D
       IsTrigger: False | Offset: (0, 0)
 
 [#0698] SCENE FOLDER/Terrain/SHOPs/Shop (1)/ShopButtonCanvas

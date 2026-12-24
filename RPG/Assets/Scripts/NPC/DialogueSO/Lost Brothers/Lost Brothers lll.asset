@@ -27,8 +27,8 @@ MonoBehaviour:
   requiredActors: []
   requiredLocations: []
   requiredItems: []
-  requiredQuestSO: {fileID: 0}
-  soQuestRequirementState: 0
+  requiredQuestSO: {fileID: 11400000, guid: 9357230d033723145948a2b1632dc666, type: 2}
+  soQuestRequirementState: 2
   requiredQuestId: RedFound
   stringQuestRequirementState: 2
   priority: 10

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Greetings
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
-  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
+  - actor: {fileID: 11400000, guid: 18d8dea1088e4f44982f8f12d778c748, type: 2}
     text: Hello
   dialogueOptions: []
   requiredActors: []

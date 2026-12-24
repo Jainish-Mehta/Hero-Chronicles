@@ -34,7 +34,7 @@ public class DialogueSO : ScriptableObject
     public string questIdToTrigger;
     public QuestState stringTriggerState;
 
-    public bool isConditionMet()
+    public bool isConditionMet(string pendingQuestId = null, QuestState pendingState = QuestState.NotStarted)
     {
         if (requiredActors != null && requiredActors.Length > 0)
         {
@@ -68,23 +68,23 @@ public class DialogueSO : ScriptableObject
 
         if (requiredQuestSO != null)
         {
-            if (QuestManager.Instance == null)
+            var qm = QuestManager.Instance;
+            if (qm == null)
             {
                 Debug.LogWarning("QuestManager instance missing!");
                 return false;
             }
 
-            var newQM = GameManager.Instance?.newQuestManager;
-            QuestState currentState = QuestManager.Instance.GetQuestState(requiredQuestSO.questId);
-            bool acceptedInNew = newQM != null && newQM.IsQuestAccepted(requiredQuestSO);
-            bool readyToTurnIn = newQM != null && newQM.IsQuestComplete(requiredQuestSO);
-            bool handedIn = newQM != null && newQM.GetCompleteQuest(requiredQuestSO);
+            QuestState currentState = qm.GetQuestState(requiredQuestSO.questId);
+            bool accepted = qm.IsQuestAccepted(requiredQuestSO);
+            bool readyToTurnIn = qm.IsQuestComplete(requiredQuestSO);
+            bool handedIn = qm.IsQuestHandedIn(requiredQuestSO);
 
             bool matches = soQuestRequirementState switch
             {
-                QuestState.NotStarted => currentState == QuestState.NotStarted && !acceptedInNew && !handedIn,
-                QuestState.InProgress => (currentState == QuestState.InProgress || acceptedInNew) && !handedIn,
-                QuestState.Completed => currentState == QuestState.Completed || readyToTurnIn || handedIn,
+                QuestState.NotStarted => currentState == QuestState.NotStarted && !accepted && !handedIn,
+                QuestState.InProgress => accepted && !readyToTurnIn && !handedIn,
+                QuestState.Completed => readyToTurnIn || handedIn,
                 _ => false
             };
 
@@ -93,35 +93,38 @@ public class DialogueSO : ScriptableObject
 
         if (!string.IsNullOrEmpty(requiredQuestId))
         {
-            if (QuestManager.Instance == null)
+            var qm = QuestManager.Instance;
+            if (qm == null)
             {
                 Debug.LogWarning("QuestManager instance missing!");
                 return false;
             }
 
-            if (QuestManager.Instance.GetQuestState(requiredQuestId) != stringQuestRequirementState)
+            bool matchedByPending = !string.IsNullOrEmpty(pendingQuestId) &&
+                                    requiredQuestId == pendingQuestId &&
+                                    pendingState == stringQuestRequirementState;
+
+            if (!matchedByPending && qm.GetQuestState(requiredQuestId) != stringQuestRequirementState)
                 return false;
         }
 
         return true;
     }
 
-    public void ExecuteQuestTriggers()
+    public void ExecuteQuestTriggers(bool includeQuestSO = true)
     {
-        if (QuestManager.Instance == null) return;
+        var qm = QuestManager.Instance;
+        if (qm == null) return;
 
-        if (questSOToTrigger != null)
+        if (includeQuestSO && questSOToTrigger != null)
         {
-            QuestManager.Instance.SetQuestState(questSOToTrigger, soTriggerState);
-            if (soTriggerState == QuestState.InProgress && GameManager.Instance?.newQuestManager != null)
-                GameManager.Instance.newQuestManager.AcceptQuest(questSOToTrigger);
-
+            qm.SetQuestState(questSOToTrigger, soTriggerState);
             Debug.Log($"Triggered SO Quest: {questSOToTrigger.questId} to {soTriggerState}");
         }
 
         if (!string.IsNullOrEmpty(questIdToTrigger))
         {
-            QuestManager.Instance.SetQuestState(questIdToTrigger, stringTriggerState);
+            qm.SetQuestState(questIdToTrigger, stringTriggerState);
             Debug.Log($"Triggered String Quest: {questIdToTrigger} to {stringTriggerState}");
         }
     }

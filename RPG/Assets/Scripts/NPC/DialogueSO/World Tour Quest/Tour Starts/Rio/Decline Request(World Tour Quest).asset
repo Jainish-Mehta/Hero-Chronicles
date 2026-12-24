@@ -15,13 +15,13 @@ MonoBehaviour:
   dialogueLines:
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Not Now
-  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+  - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
     text: Sad to hear that anyways for your route go to Mountain Land (South of Enemy
       Base) then to Floating Island (SE of Mountain Land), and from there go West
       You will reach to Ship Harbour.
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: ok
-  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+  - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
     text: Then meet with Mr. Alec to complete Quest.
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Thankyou for information.
@@ -36,5 +36,5 @@ MonoBehaviour:
   priority: 0
   questSOToTrigger: {fileID: 0}
   soTriggerState: 0
-  questIdToTrigger: Meeting with Rio
-  stringTriggerState: 0
+  questIdToTrigger: Meeting with Rio ll
+  stringTriggerState: 2

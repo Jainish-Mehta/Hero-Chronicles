@@ -15,11 +15,11 @@ MonoBehaviour:
   dialogueLines:
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Sure.
-  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+  - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
     text: Can you defeat all the Mosters in this vicinity?
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Don't worry i will do it.
-  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+  - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
     text: Then meet me again after that.
   dialogueOptions: []
   requiredActors: []

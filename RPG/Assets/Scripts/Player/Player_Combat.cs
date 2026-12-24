@@ -1,6 +1,6 @@
-using UnityEngine;
 using System.Collections.Generic;
 using Unity.Netcode;
+using UnityEngine;
 
 public class Player_Combat : NetworkBehaviour
 {
@@ -45,7 +45,7 @@ public class Player_Combat : NetworkBehaviour
         }
     }
 
-    // Called by Animation Event on the 'Visuals' child via CombatAnimationBridge
+    // Called by Animation Event
     public void DealDamage()
     {
         if (!HasLocalControl) return;
@@ -65,6 +65,7 @@ public class Player_Combat : NetworkBehaviour
 
             foreach (Collider2D targetCollider in hitTargets)
             {
+                if (targetCollider.isTrigger) continue;
                 if (targetCollider.gameObject == Player) continue;
 
                 EnemyHealth eHealth = targetCollider.GetComponentInParent<EnemyHealth>();
@@ -86,6 +87,8 @@ public class Player_Combat : NetworkBehaviour
 
         foreach (Collider2D targetCollider in hitTargets)
         {
+            if (targetCollider.isTrigger) continue;
+
             if (targetCollider.TryGetComponent<NetworkObject>(out NetworkObject targetNetObj))
             {
                 ulong targetId = targetNetObj.NetworkObjectId;

@@ -30,7 +30,7 @@ MonoBehaviour:
   requiredQuestId: LostBrothers
   stringQuestRequirementState: 0
   priority: 1
-  questSOToTrigger: {fileID: 0}
-  soTriggerState: 0
-  questIdToTrigger: LostBrothers
+  questSOToTrigger: {fileID: 11400000, guid: 9357230d033723145948a2b1632dc666, type: 2}
+  soTriggerState: 1
+  questIdToTrigger: 
   stringTriggerState: 1

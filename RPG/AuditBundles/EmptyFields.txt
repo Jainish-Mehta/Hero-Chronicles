@@ -5,10 +5,6 @@
     - equipment: NULL
     - visualsChild: NULL
     - playerSpear: NULL
-===Camera===/MANAGER FOLDER/UIManager [ON] -> UIManager
-    - mobileControls: NULL
-    - characterSwitchHud: NULL
-    - inventoryHud: NULL
 ===Camera===/MANAGER FOLDER/UIManager/SkillCanvas/SkillPanel/SkillButtonBlue (9) [ON] -> SkillSlot
     - prerequisiteSkillsSlots: EMPTY_ARRAY [0]
 ===Camera===/MANAGER FOLDER/UIManager/SkillCanvas/SkillPanel/CombatTree/CombatPanel/SkillButtonBlue [ON] -> SkillSlot
@@ -49,46 +45,20 @@
 SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (4) [ON] -> ShopSlot
     - itemSO: NULL
 SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (4)/InfoButton [ON] -> InfoButton
-    - infoCanvas: NULL
     - itemSO: NULL
-    - itemName: NULL
-    - itemDescription: NULL
-    - itemBuffs: EMPTY_ARRAY [0]
 SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (5) [ON] -> ShopSlot
     - itemSO: NULL
 SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (5)/InfoButton [ON] -> InfoButton
-    - infoCanvas: NULL
     - itemSO: NULL
-    - itemName: NULL
-    - itemDescription: NULL
-    - itemBuffs: EMPTY_ARRAY [0]
 SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (6) [ON] -> ShopSlot
     - itemSO: NULL
 SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (6)/InfoButton [ON] -> InfoButton
-    - infoCanvas: NULL
     - itemSO: NULL
-    - itemName: NULL
-    - itemDescription: NULL
-    - itemBuffs: EMPTY_ARRAY [0]
 SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (7) [ON] -> ShopSlot
     - itemSO: NULL
 SCENE FOLDER/Shop Canvas/ShopPanel/ItemPanel/ShopSlots (7)/InfoButton [ON] -> InfoButton
-    - infoCanvas: NULL
     - itemSO: NULL
-    - itemName: NULL
-    - itemDescription: NULL
-    - itemBuffs: EMPTY_ARRAY [0]
-SCENE FOLDER/Terrain/SHOPs/Shop/House1 1_0 [ON] -> ShopInteraction
-    - shopManager: NULL
-    - shopItems: EMPTY_ARRAY [0]
-    - shopWeapons: EMPTY_ARRAY [0]
-    - shopArmours: EMPTY_ARRAY [0]
-SCENE FOLDER/Terrain/SHOPs/Shop (1)/House1 1_0 [ON] -> ShopInteraction
-    - shopManager: NULL
-    - shopItems: EMPTY_ARRAY [0]
-    - shopWeapons: EMPTY_ARRAY [0]
-    - shopArmours: EMPTY_ARRAY [0]
 SCENE FOLDER/QuestBoard [ON] -> QuestBoard
     - questToTurnIn: NULL
 
-Total empty references / null array elements found: 58
+Total empty references / null array elements found: 31

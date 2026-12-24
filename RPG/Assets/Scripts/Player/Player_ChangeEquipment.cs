@@ -4,14 +4,38 @@ using UnityEngine.InputSystem;
 public class Player_ChangeEquipment : MonoBehaviour
 {
     public enum WeaponType { Sword, Bow, Spear }
-    public WeaponType currentWeapon;
+    public WeaponType currentWeapon = WeaponType.Sword;
 
     public Player_Combat combat;
     public Player_Bow bow;
     public Player_Spear spear;
     public Animator animator;
 
-    void Update()
+    private void Awake()
+    {
+        if (combat == null) combat = GetComponent<Player_Combat>();
+        if (bow == null) bow = GetComponent<Player_Bow>();
+        if (spear == null) spear = GetComponent<Player_Spear>();
+        if (animator == null) animator = GetComponent<Animator>();
+    }
+
+    private void Start()
+    {
+        switch (currentWeapon)
+        {
+            case WeaponType.Bow:
+                EquipBow();
+                break;
+            case WeaponType.Spear:
+                EquipSpear();
+                break;
+            default:
+                EquipSword();
+                break;
+        }
+    }
+
+    private void Update()
     {
         if (Keyboard.current == null) return;
 
@@ -23,20 +47,27 @@ public class Player_ChangeEquipment : MonoBehaviour
             EquipSpear();
     }
 
+    public void EquipSword()
+    {
+        currentWeapon = WeaponType.Sword;
+
+        if (bow != null) bow.enabled = false;
+        if (spear != null) spear.enabled = false;
+        if (combat != null) combat.enabled = true;
+
+        ApplyAnimatorLayers(bowWeight: 0f, spearWeight: 0f);
+        if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1f;
+    }
+
     public void EquipBow()
     {
         currentWeapon = WeaponType.Bow;
 
         if (combat != null) combat.enabled = false;
-        if (bow != null) bow.enabled = true;
         if (spear != null) spear.enabled = false;
+        if (bow != null) bow.enabled = true;
 
-        if (animator != null)
-        {
-            animator.SetLayerWeight(0, 1);
-            animator.SetLayerWeight(1, 1);
-            animator.SetLayerWeight(2, 0);
-        }
+        ApplyAnimatorLayers(bowWeight: 1f, spearWeight: 0f);
     }
 
     public void EquipSpear()
@@ -47,29 +78,15 @@ public class Player_ChangeEquipment : MonoBehaviour
         if (bow != null) bow.enabled = false;
         if (spear != null) spear.enabled = true;
 
-        if (animator != null)
-        {
-            animator.SetLayerWeight(0, 1);
-            animator.SetLayerWeight(1, 0);
-            animator.SetLayerWeight(2, 1);
-        }
+        ApplyAnimatorLayers(bowWeight: 0f, spearWeight: 1f);
         if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1.5f;
     }
 
-    public void EquipSword()
+    private void ApplyAnimatorLayers(float bowWeight, float spearWeight)
     {
-        currentWeapon = WeaponType.Sword;
-
-        if (combat != null) combat.enabled = true;
-        if (bow != null) bow.enabled = false;
-        if (spear != null) spear.enabled = false;
-
-        if (animator != null)
-        {
-            animator.SetLayerWeight(0, 1);
-            animator.SetLayerWeight(1, 0);
-            animator.SetLayerWeight(2, 0);
-        }
-        if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1f;
+        if (animator == null) return;
+        if (animator.layerCount > 0) animator.SetLayerWeight(0, 1f);
+        if (animator.layerCount > 1) animator.SetLayerWeight(1, bowWeight);
+        if (animator.layerCount > 2) animator.SetLayerWeight(2, spearWeight);
     }
 }

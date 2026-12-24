@@ -11,18 +11,18 @@ public class QuestBoard : MonoBehaviour
 
     private void Update()
     {
-        if (questToOffer == null) return;
+        if (!playerInRange) return;
+        if (questToOffer == null && questToTurnIn == null) return;
 
 #if UNITY_EDITOR || UNITY_STANDALONE
-        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame && playerInRange)
+        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
             InteractWithBoard();
         }
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
-            Vector2 clickPos = Mouse.current.position.ReadValue();
-            CheckTap(clickPos);
+            CheckTap(Mouse.current.position.ReadValue());
         }
 #endif
 
@@ -30,8 +30,7 @@ public class QuestBoard : MonoBehaviour
         if (Touchscreen.current != null &&
             Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
         {
-            Vector2 touchPos = Touchscreen.current.primaryTouch.position.ReadValue();
-            CheckTap(touchPos);
+            CheckTap(Touchscreen.current.primaryTouch.position.ReadValue());
         }
 #endif
     }
@@ -43,7 +42,7 @@ public class QuestBoard : MonoBehaviour
         {
             QuestEvents.OnQuestTurnInRequested?.Invoke(questToTurnIn);
         }
-        else
+        else if (questToOffer != null)
         {
             QuestEvents.OnQuestOfferRequested?.Invoke(questToOffer);
         }
@@ -52,35 +51,26 @@ public class QuestBoard : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
-        {
             playerInRange = true;
-        }
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
-        {
             playerInRange = false;
-        }
     }
 
     private void CheckTap(Vector2 screenPos)
     {
-        Vector3 worldPos = Camera.main.ScreenToWorldPoint(screenPos);
-        Vector2 worldPoint2D = new Vector2(worldPos.x, worldPos.y);
+        Camera cam = Camera.main;
+        if (cam == null) return;
 
-        RaycastHit2D hit = Physics2D.Raycast(worldPoint2D, Vector2.zero);
+        Vector3 worldPos = cam.ScreenToWorldPoint(screenPos);
+        RaycastHit2D hit = Physics2D.Raycast(new Vector2(worldPos.x, worldPos.y), Vector2.zero);
 
         if (hit.collider != null && hit.collider.gameObject == gameObject)
         {
-            if (playerInRange)
-            {
-                InteractWithBoard();
-                questCanvas.alpha = 1;
-                questCanvas.interactable = true;
-                questCanvas.blocksRaycasts = true;
-            }
+            InteractWithBoard();
         }
     }
 }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Collect some materials
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
-  - actor: {fileID: 11400000, guid: a5782a36d7e812848bb87f91cfaaccfb, type: 2}
+  - actor: {fileID: 11400000, guid: 18d8dea1088e4f44982f8f12d778c748, type: 2}
     text: Collect a steak and bone from monster
   dialogueOptions: []
   requiredActors: []
@@ -25,6 +25,6 @@ MonoBehaviour:
   stringQuestRequirementState: 2
   priority: 5
   questSOToTrigger: {fileID: 11400000, guid: a39633ec0b589c644aee3b663d218c1a, type: 2}
-  soTriggerState: 0
+  soTriggerState: 1
   questIdToTrigger: 
   stringTriggerState: 0
