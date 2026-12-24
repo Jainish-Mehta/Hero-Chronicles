@@ -1,197 +1,205 @@
 {
   "context": {
-    "projectPath": "C:/Dungeon/RPG/Packages",
-    "unityVersion": "6000.2.8f1"
+    "projectPath": "C:/Games/Dungeon/RPG/Packages",
+    "unityVersion": "6000.5.1f1"
   },
   "inputs": [
-    "C:\\Dungeon\\RPG\\Packages\\manifest.json",
-    "C:\\Dungeon\\RPG\\Packages\\packages-lock.json",
-    "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\BuiltInPackagesCombined.sha1"
+    "C:\\Games\\Dungeon\\RPG\\Packages\\manifest.json",
+    "C:\\Games\\Dungeon\\RPG\\Packages\\packages-lock.json",
+    "C:\\Program Files\\Unity\\Hub\\Editor\\6000.5.1f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\BuiltInPackagesCombined.sha1"
   ],
   "outputs": {
-    "com.unity.cinemachine@3.1.4": {
+    "com.unity.cinemachine@3.1.8": {
       "name": "com.unity.cinemachine",
       "displayName": "Cinemachine",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.cinemachine@b66fdb7cd1f2",
-      "fingerprint": "b66fdb7cd1f2f796860f420c11c2033b2262c986",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.cinemachine@f2cd014d716e",
+      "fingerprint": "f2cd014d716eebd6e03224b6a85bf8934df09d5f",
       "editorCompatibility": "2022.3.0a1",
-      "version": "3.1.4",
+      "version": "3.1.8",
       "source": "registry",
       "testable": false
     },
-    "com.unity.collab-proxy@2.9.3": {
+    "com.unity.collab-proxy@2.12.4": {
       "name": "com.unity.collab-proxy",
       "displayName": "Unity Version Control",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.collab-proxy@ab839cc7d2ad",
-      "fingerprint": "ab839cc7d2adf143e5378baf46edc31cbc5d84f7",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.collab-proxy@0b1559bcd34e",
+      "fingerprint": "0b1559bcd34e3fee21f770e54e68e58e80eae214",
       "editorCompatibility": "2021.3.0f1",
-      "version": "2.9.3",
+      "version": "2.12.4",
       "source": "registry",
       "testable": false
     },
-    "com.unity.feature.2d@2.0.1": {
+    "com.unity.feature.2d@2.0.2": {
       "name": "com.unity.feature.2d",
       "displayName": "2D",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.feature.2d@dd1ea8910f12",
-      "fingerprint": "dd1ea8910f12f021c166e8d0d78de44f1390ff6b",
-      "version": "2.0.1",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.feature.2d@11724ae7e5b5",
+      "fingerprint": "11724ae7e5b5e94c46d262628a511d368b4c2106",
+      "version": "2.0.2",
       "source": "builtin",
       "testable": false
     },
     "com.unity.ide.rider@3.0.38": {
       "name": "com.unity.ide.rider",
       "displayName": "JetBrains Rider Editor",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ide.rider@1f60b3138684",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ide.rider@1f60b3138684",
       "fingerprint": "1f60b3138684c97af67aa8d911b1632ba916d29d",
       "editorCompatibility": "2021.3.0a1",
       "version": "3.0.38",
       "source": "registry",
       "testable": false
     },
-    "com.unity.ide.visualstudio@2.0.25": {
+    "com.unity.ide.visualstudio@2.0.26": {
       "name": "com.unity.ide.visualstudio",
       "displayName": "Visual Studio Editor",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ide.visualstudio@74aa435fc4bb",
-      "fingerprint": "74aa435fc4bb41890f400130ec80f271d1292fd4",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ide.visualstudio@a99d56dec63f",
+      "fingerprint": "a99d56dec63ffb3a911a5a9bce9b77ba862a601c",
       "editorCompatibility": "2021.3.0a1",
-      "version": "2.0.25",
+      "version": "2.0.26",
       "source": "registry",
       "testable": false
     },
-    "com.unity.inputsystem@1.14.2": {
+    "com.unity.inputsystem@1.19.0": {
       "name": "com.unity.inputsystem",
       "displayName": "Input System",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.inputsystem@be6c4fd0abf5",
-      "fingerprint": "be6c4fd0abf5b9b45f956b97294032a67f3c2f4d",
-      "editorCompatibility": "2021.3.0a1",
-      "version": "1.14.2",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.inputsystem@21a28c3a6c83",
+      "fingerprint": "21a28c3a6c83903a93cf15d7d0714b773c50fdf6",
+      "editorCompatibility": "2022.3.0a1",
+      "version": "1.19.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.multiplayer.center@1.0.0": {
+    "com.unity.multiplayer.center@1.0.1": {
       "name": "com.unity.multiplayer.center",
       "displayName": "Multiplayer Center",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.center@f3fb577b3546",
-      "fingerprint": "f3fb577b3546594b97b8cc34307cd621f60f1c73",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.center@b860850997d0",
+      "fingerprint": "b860850997d026668b04ee7b71cb731ee193804c",
       "editorCompatibility": "6000.0.0a1",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "builtin",
       "testable": false
     },
     "com.unity.multiplayer.center.quickstart@1.1.1": {
       "name": "com.unity.multiplayer.center.quickstart",
       "displayName": "Multiplayer Center Quickstart Content",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.center.quickstart@c025a98340af",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.center.quickstart@c025a98340af",
       "fingerprint": "c025a98340af17fb6db2aabcadb3326858de7c55",
       "editorCompatibility": "6000.0.19f1",
       "version": "1.1.1",
       "source": "registry",
       "testable": false
     },
-    "com.unity.multiplayer.playmode@1.6.3": {
+    "com.unity.multiplayer.playmode@2.0.2": {
       "name": "com.unity.multiplayer.playmode",
       "displayName": "Multiplayer Play Mode",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.playmode@d6d235962e24",
-      "fingerprint": "d6d235962e243af2e7374705e464b28ccc2f845e",
-      "editorCompatibility": "6000.0.48f1",
-      "version": "1.6.3",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.playmode@d8888f6ed6aa",
+      "fingerprint": "d8888f6ed6aabc52ac3ec88961782ef040f2392e",
+      "editorCompatibility": "6000.3.0b10",
+      "version": "2.0.2",
       "source": "registry",
       "testable": false
     },
-    "com.unity.multiplayer.tools@2.2.7": {
+    "com.unity.multiplayer.tools@2.2.8": {
       "name": "com.unity.multiplayer.tools",
       "displayName": "Multiplayer Tools",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.tools@a1cbe02da79e",
-      "fingerprint": "a1cbe02da79e7d733049e6ff5d4a3d05187e7ffa",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.tools@acc3b25185bb",
+      "fingerprint": "acc3b25185bbd5d2a4ae1619a4a7904ccaa25b9a",
       "editorCompatibility": "6000.0.0a1",
-      "version": "2.2.7",
+      "version": "2.2.8",
       "source": "registry",
       "testable": false
     },
     "com.unity.multiplayer.widgets@1.0.5": {
       "name": "com.unity.multiplayer.widgets",
       "displayName": "Multiplayer Widgets",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.widgets@5e458f651b7a",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.multiplayer.widgets@5e458f651b7a",
       "fingerprint": "5e458f651b7ad24dc29cd34ba8e1dc8d2268c306",
       "editorCompatibility": "6000.0.0a1",
       "version": "1.0.5",
       "source": "registry",
       "testable": false
     },
-    "com.unity.netcode.gameobjects@2.8.1": {
+    "com.unity.netcode.gameobjects@2.12.0": {
       "name": "com.unity.netcode.gameobjects",
       "displayName": "Netcode for GameObjects",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.netcode.gameobjects@0ad4bf5f3728",
-      "fingerprint": "0ad4bf5f372854b91e143428e9781baaeab3ba3e",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.netcode.gameobjects@aaabf07f880c",
+      "fingerprint": "aaabf07f880c2d07e93ef29184f38a82b48770f6",
       "editorCompatibility": "6000.0.0a1",
-      "version": "2.8.1",
+      "version": "2.12.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.services.multiplayer@2.1.0": {
+    "com.unity.services.multiplayer@2.1.3": {
       "name": "com.unity.services.multiplayer",
       "displayName": "Multiplayer Services",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.multiplayer@e2d0b771122b",
-      "fingerprint": "e2d0b771122bde3ad2964417888b543e43048de6",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.multiplayer@01ce6abde85b",
+      "fingerprint": "01ce6abde85b9dd6aa366b43bbaaee1e84b2a188",
       "editorCompatibility": "2022.3.0a1",
-      "version": "2.1.0",
+      "version": "2.1.3",
       "source": "registry",
       "testable": false
     },
-    "com.unity.services.vivox@16.9.0": {
+    "com.unity.services.vivox@16.10.0": {
       "name": "com.unity.services.vivox",
       "displayName": "Vivox",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.vivox@50e29f26efd1",
-      "fingerprint": "50e29f26efd1639ac37894abfddc13179e813825",
-      "editorCompatibility": "2021.3.0a1",
-      "version": "16.9.0",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.vivox@d706006248ef",
+      "fingerprint": "d706006248efa80ade544acd8b7547a92bbb3879",
+      "editorCompatibility": "2022.3.0a1",
+      "version": "16.10.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.test-framework@1.6.0": {
+    "com.unity.test-framework@1.7.0": {
       "name": "com.unity.test-framework",
       "displayName": "Test Framework",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.test-framework@d97b7cd61ded",
-      "fingerprint": "d97b7cd61dedd05f0fbaa425a40bd39d098f5cfc",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.test-framework@f3e6c9a02477",
+      "fingerprint": "f3e6c9a02477a9c34f2866d2cfbd3c2f80dd43f7",
       "editorCompatibility": "6000.0.44f1",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "source": "builtin",
       "testable": false
     },
-    "com.unity.timeline@1.8.9": {
+    "com.unity.timeline@1.8.12": {
       "name": "com.unity.timeline",
       "displayName": "Timeline",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.timeline@6b9e48457ddb",
-      "fingerprint": "6b9e48457ddb4f64813d77fd77efc79a8f3102ae",
-      "editorCompatibility": "2021.3.0a1",
-      "version": "1.8.9",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.timeline@8cd8509afae5",
+      "fingerprint": "8cd8509afae5d2655af4657a214db1b563c28425",
+      "editorCompatibility": "2022.3.0a1",
+      "version": "1.8.12",
       "source": "registry",
       "testable": false
     },
-    "com.unity.ugui@2.0.0": {
+    "com.unity.ugui@2.5.0": {
       "name": "com.unity.ugui",
-      "displayName": "Unity UI",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ugui@8d7885e629a4",
-      "fingerprint": "8d7885e629a4b7f3e0da1fac0e11357570b62bfe",
-      "editorCompatibility": "2019.2.0a1",
-      "version": "2.0.0",
+      "displayName": "uGUI",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ugui@4f9b15fd1386",
+      "fingerprint": "4f9b15fd13868276678fd95a5e0f7c029c70616a",
+      "editorCompatibility": "6000.5.0a1",
+      "version": "2.5.0",
       "source": "builtin",
       "testable": false
     },
-    "com.unity.visualscripting@1.9.9": {
+    "com.unity.visualscripting@1.9.11": {
       "name": "com.unity.visualscripting",
       "displayName": "Visual Scripting",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.visualscripting@191c0d7e3b69",
-      "fingerprint": "191c0d7e3b69bc0df1b6fed3a997c4c3a765ef6a",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.visualscripting@8bed5ad90189",
+      "fingerprint": "8bed5ad901895f10b7d0e524c4738cab14cef692",
       "editorCompatibility": "2021.3.0a1",
-      "version": "1.9.9",
+      "version": "1.9.11",
       "source": "registry",
       "testable": false
     },
     "com.unity.modules.accessibility@1.0.0": {
       "name": "com.unity.modules.accessibility",
       "displayName": "Accessibility",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.accessibility",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.accessibility",
+      "version": "1.0.0",
+      "source": "builtin",
+      "testable": false
+    },
+    "com.unity.modules.adaptiveperformance@1.0.0": {
+      "name": "com.unity.modules.adaptiveperformance",
+      "displayName": "Adaptive Performance",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.adaptiveperformance",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -199,7 +207,7 @@
     "com.unity.modules.ai@1.0.0": {
       "name": "com.unity.modules.ai",
       "displayName": "AI",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.ai",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.ai",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -207,7 +215,7 @@
     "com.unity.modules.androidjni@1.0.0": {
       "name": "com.unity.modules.androidjni",
       "displayName": "Android JNI",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.androidjni",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.androidjni",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -215,7 +223,7 @@
     "com.unity.modules.animation@1.0.0": {
       "name": "com.unity.modules.animation",
       "displayName": "Animation",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.animation",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.animation",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -223,7 +231,7 @@
     "com.unity.modules.assetbundle@1.0.0": {
       "name": "com.unity.modules.assetbundle",
       "displayName": "Asset Bundle",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.assetbundle",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.assetbundle",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -231,7 +239,7 @@
     "com.unity.modules.audio@1.0.0": {
       "name": "com.unity.modules.audio",
       "displayName": "Audio",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.audio",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.audio",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -239,7 +247,7 @@
     "com.unity.modules.cloth@1.0.0": {
       "name": "com.unity.modules.cloth",
       "displayName": "Cloth",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.cloth",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.cloth",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -247,7 +255,7 @@
     "com.unity.modules.director@1.0.0": {
       "name": "com.unity.modules.director",
       "displayName": "Director",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.director",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.director",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -255,7 +263,7 @@
     "com.unity.modules.imageconversion@1.0.0": {
       "name": "com.unity.modules.imageconversion",
       "displayName": "Image Conversion",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.imageconversion",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.imageconversion",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -263,7 +271,7 @@
     "com.unity.modules.imgui@1.0.0": {
       "name": "com.unity.modules.imgui",
       "displayName": "IMGUI",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.imgui",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.imgui",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -271,7 +279,7 @@
     "com.unity.modules.jsonserialize@1.0.0": {
       "name": "com.unity.modules.jsonserialize",
       "displayName": "JSONSerialize",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.jsonserialize",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.jsonserialize",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -279,7 +287,7 @@
     "com.unity.modules.particlesystem@1.0.0": {
       "name": "com.unity.modules.particlesystem",
       "displayName": "Particle System",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.particlesystem",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.particlesystem",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -287,7 +295,7 @@
     "com.unity.modules.physics@1.0.0": {
       "name": "com.unity.modules.physics",
       "displayName": "Physics",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.physics",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.physics",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -295,7 +303,15 @@
     "com.unity.modules.physics2d@1.0.0": {
       "name": "com.unity.modules.physics2d",
       "displayName": "Physics 2D",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.physics2d",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.physics2d",
+      "version": "1.0.0",
+      "source": "builtin",
+      "testable": false
+    },
+    "com.unity.modules.physicscore2d@1.0.0": {
+      "name": "com.unity.modules.physicscore2d",
+      "displayName": "Physics Core 2D",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.physicscore2d",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -303,7 +319,7 @@
     "com.unity.modules.screencapture@1.0.0": {
       "name": "com.unity.modules.screencapture",
       "displayName": "Screen Capture",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.screencapture",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.screencapture",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -311,7 +327,7 @@
     "com.unity.modules.terrain@1.0.0": {
       "name": "com.unity.modules.terrain",
       "displayName": "Terrain",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.terrain",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.terrain",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -319,7 +335,7 @@
     "com.unity.modules.terrainphysics@1.0.0": {
       "name": "com.unity.modules.terrainphysics",
       "displayName": "Terrain Physics",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.terrainphysics",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.terrainphysics",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -327,7 +343,7 @@
     "com.unity.modules.tilemap@1.0.0": {
       "name": "com.unity.modules.tilemap",
       "displayName": "Tilemap",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.tilemap",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.tilemap",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -335,7 +351,7 @@
     "com.unity.modules.ui@1.0.0": {
       "name": "com.unity.modules.ui",
       "displayName": "UI",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.ui",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.ui",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -343,7 +359,7 @@
     "com.unity.modules.uielements@1.0.0": {
       "name": "com.unity.modules.uielements",
       "displayName": "UIElements",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.uielements",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.uielements",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -351,7 +367,8 @@
     "com.unity.modules.uielementsnative@1.0.0": {
       "name": "com.unity.modules.uielementsnative",
       "displayName": "",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.uielementsnative",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.uielementsnative@c659ecd5b192",
+      "fingerprint": "c659ecd5b192688e90d47f5251cfc632fca49747",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -359,7 +376,7 @@
     "com.unity.modules.umbra@1.0.0": {
       "name": "com.unity.modules.umbra",
       "displayName": "Umbra",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.umbra",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.umbra",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -367,7 +384,7 @@
     "com.unity.modules.unityanalytics@1.0.0": {
       "name": "com.unity.modules.unityanalytics",
       "displayName": "Unity Analytics",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.unityanalytics",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.unityanalytics",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -375,7 +392,7 @@
     "com.unity.modules.unitywebrequest@1.0.0": {
       "name": "com.unity.modules.unitywebrequest",
       "displayName": "Unity Web Request",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.unitywebrequest",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.unitywebrequest",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -383,7 +400,7 @@
     "com.unity.modules.unitywebrequestassetbundle@1.0.0": {
       "name": "com.unity.modules.unitywebrequestassetbundle",
       "displayName": "Unity Web Request Asset Bundle",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.unitywebrequestassetbundle",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.unitywebrequestassetbundle",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -391,7 +408,7 @@
     "com.unity.modules.unitywebrequestaudio@1.0.0": {
       "name": "com.unity.modules.unitywebrequestaudio",
       "displayName": "Unity Web Request Audio",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.unitywebrequestaudio",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.unitywebrequestaudio",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -399,7 +416,7 @@
     "com.unity.modules.unitywebrequesttexture@1.0.0": {
       "name": "com.unity.modules.unitywebrequesttexture",
       "displayName": "Unity Web Request Texture",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.unitywebrequesttexture",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.unitywebrequesttexture",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -407,7 +424,15 @@
     "com.unity.modules.unitywebrequestwww@1.0.0": {
       "name": "com.unity.modules.unitywebrequestwww",
       "displayName": "Unity Web Request WWW",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.unitywebrequestwww",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.unitywebrequestwww",
+      "version": "1.0.0",
+      "source": "builtin",
+      "testable": false
+    },
+    "com.unity.modules.vectorgraphics@1.0.0": {
+      "name": "com.unity.modules.vectorgraphics",
+      "displayName": "Vector Graphics",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.vectorgraphics",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -415,7 +440,7 @@
     "com.unity.modules.vehicles@1.0.0": {
       "name": "com.unity.modules.vehicles",
       "displayName": "Vehicles",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.vehicles",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.vehicles",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -423,15 +448,7 @@
     "com.unity.modules.video@1.0.0": {
       "name": "com.unity.modules.video",
       "displayName": "Video",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.video",
-      "version": "1.0.0",
-      "source": "builtin",
-      "testable": false
-    },
-    "com.unity.modules.vr@1.0.0": {
-      "name": "com.unity.modules.vr",
-      "displayName": "VR",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.vr",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.video",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -439,7 +456,7 @@
     "com.unity.modules.wind@1.0.0": {
       "name": "com.unity.modules.wind",
       "displayName": "Wind",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.wind",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.wind",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -447,7 +464,7 @@
     "com.unity.modules.xr@1.0.0": {
       "name": "com.unity.modules.xr",
       "displayName": "XR",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.xr",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.xr",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -455,7 +472,7 @@
     "com.unity.modules.subsystems@1.0.0": {
       "name": "com.unity.modules.subsystems",
       "displayName": "Subsystems",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.subsystems",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.subsystems",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
@@ -463,268 +480,277 @@
     "com.unity.modules.hierarchycore@1.0.0": {
       "name": "com.unity.modules.hierarchycore",
       "displayName": "Hierarchy Core",
-      "resolvedPath": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.2.8f1\\Editor\\Data\\Resources\\PackageManager\\BuiltInPackages\\com.unity.modules.hierarchycore",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.modules.hierarchycore",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
     },
-    "com.unity.ext.nunit@2.0.5": {
+    "com.unity.ext.nunit@2.1.0": {
       "name": "com.unity.ext.nunit",
       "displayName": "Custom NUnit",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ext.nunit@031a54704bff",
-      "fingerprint": "031a54704bffe39e6a0324909f8eaa4565bdebf2",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.ext.nunit@44f7d31723bd",
+      "fingerprint": "44f7d31723bdd3bc52a37606118a195329e01928",
       "editorCompatibility": "2019.4.0a1",
-      "version": "2.0.5",
+      "version": "2.1.0",
       "source": "builtin",
       "testable": false
     },
-    "com.unity.settings-manager@2.1.0": {
-      "name": "com.unity.settings-manager",
-      "displayName": "Settings Manager",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.settings-manager@41738c275190",
-      "fingerprint": "41738c27519039c335849eb78949382f4d7a3544",
-      "editorCompatibility": "2022.3.0a1",
-      "version": "2.1.0",
-      "source": "registry",
-      "testable": false
-    },
-    "com.unity.nuget.newtonsoft-json@3.2.1": {
-      "name": "com.unity.nuget.newtonsoft-json",
-      "displayName": "Newtonsoft Json",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.nuget.newtonsoft-json@74deb55db2a0",
-      "fingerprint": "74deb55db2a0c29ddfda576608bcb86abbd13ee6",
-      "editorCompatibility": "2018.4.0a1",
-      "version": "3.2.1",
-      "source": "registry",
-      "testable": false
-    },
-    "com.unity.transport@2.6.0": {
-      "name": "com.unity.transport",
-      "displayName": "Unity Transport",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.transport@6e74a0e6481d",
-      "fingerprint": "6e74a0e6481d0f4d298b271a4172b7d880d164e1",
-      "editorCompatibility": "2022.3.0a1",
-      "version": "2.6.0",
-      "source": "registry",
-      "testable": false
-    },
-    "com.unity.collections@2.5.7": {
-      "name": "com.unity.collections",
-      "displayName": "Collections",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.collections@d49facba0036",
-      "fingerprint": "d49facba0036aa0e1508296262f9d93b44d1ab3b",
-      "editorCompatibility": "2022.3.20f1",
-      "version": "2.5.7",
-      "source": "registry",
-      "testable": false
-    },
-    "com.unity.services.qos@1.3.0": {
-      "name": "com.unity.services.qos",
-      "displayName": "QoS",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.qos@f4a3648d24d3",
-      "fingerprint": "f4a3648d24d3f9ad047b1fae557532df86bb9d11",
-      "editorCompatibility": "2020.3.0a1",
-      "version": "1.3.0",
-      "source": "registry",
-      "testable": false
-    },
-    "com.unity.services.core@1.15.1": {
+    "com.unity.services.core@1.18.0": {
       "name": "com.unity.services.core",
       "displayName": "Services Core",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.core@874e9d230d57",
-      "fingerprint": "874e9d230d570aadc14c743a9bbdbbfdd89037d3",
-      "editorCompatibility": "2021.3.0a1",
-      "version": "1.15.1",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.core@3464cb68d709",
+      "fingerprint": "3464cb68d7096e9749b8bf60588cfe0568b643fc",
+      "editorCompatibility": "2022.3.0a1",
+      "version": "1.18.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.services.wire@1.4.0": {
+    "com.unity.settings-manager@2.1.1": {
+      "name": "com.unity.settings-manager",
+      "displayName": "Settings Manager",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.settings-manager@0b8638c5ce86",
+      "fingerprint": "0b8638c5ce86009d785da17b17aaf629047f64ce",
+      "editorCompatibility": "2022.3.0a1",
+      "version": "2.1.1",
+      "source": "registry",
+      "testable": false
+    },
+    "com.unity.nuget.newtonsoft-json@3.2.2": {
+      "name": "com.unity.nuget.newtonsoft-json",
+      "displayName": "Newtonsoft Json",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.nuget.newtonsoft-json@4dfd81071c64",
+      "fingerprint": "4dfd81071c6475bb9c114f920bfb4e3fc5e28c6a",
+      "editorCompatibility": "2018.4.0a1",
+      "version": "3.2.2",
+      "source": "registry",
+      "testable": false
+    },
+    "com.unity.transport@6.5.0": {
+      "name": "com.unity.transport",
+      "displayName": "Unity Transport",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.transport@68f8ff7cdc01",
+      "fingerprint": "68f8ff7cdc01de694a3ac5fef14117bfe3284558",
+      "version": "6.5.0",
+      "source": "builtin",
+      "testable": false
+    },
+    "com.unity.collections@6.5.0": {
+      "name": "com.unity.collections",
+      "displayName": "Collections",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.collections@a43cabe808ca",
+      "fingerprint": "a43cabe808ca4c4f0433f6fdfa4d702ccd4f4b6e",
+      "editorCompatibility": "6000.5.0a1",
+      "version": "6.5.0",
+      "source": "builtin",
+      "testable": false
+    },
+    "com.unity.services.qos@1.4.1": {
+      "name": "com.unity.services.qos",
+      "displayName": "QoS",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.qos@03d4b52d4980",
+      "fingerprint": "03d4b52d498041d0dedc2697d693fe564371675c",
+      "editorCompatibility": "2021.3.0a1",
+      "version": "1.4.1",
+      "source": "registry",
+      "testable": false
+    },
+    "com.unity.services.wire@1.4.4": {
       "name": "com.unity.services.wire",
       "displayName": "Wire",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.wire@2d36cce58c62",
-      "fingerprint": "2d36cce58c62ac886c8bb03e9e262a35dcdc4752",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.wire@aba8a6fb1fe2",
+      "fingerprint": "aba8a6fb1fe2ea08b35f2196580d12fa1731380f",
       "editorCompatibility": "2021.3.0a1",
-      "version": "1.4.0",
+      "version": "1.4.4",
       "source": "registry",
       "testable": false
     },
-    "com.unity.services.deployment@1.6.2": {
+    "com.unity.services.deployment@1.7.2": {
       "name": "com.unity.services.deployment",
       "displayName": "Deployment",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.deployment@3b0f19f59670",
-      "fingerprint": "3b0f19f59670cca60eef09acaa44345d7f7208e0",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.deployment@c07c64f9804b",
+      "fingerprint": "c07c64f9804b279384fea9063e46b3247e98d6f0",
       "editorCompatibility": "2021.3.0a1",
-      "version": "1.6.2",
+      "version": "1.7.2",
       "source": "registry",
       "testable": false
     },
-    "com.unity.services.authentication@3.6.0": {
+    "com.unity.services.authentication@3.7.0": {
       "name": "com.unity.services.authentication",
       "displayName": "Authentication",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.authentication@862f5b816622",
-      "fingerprint": "862f5b816622565a7390d220aedd6fffee951028",
-      "editorCompatibility": "2021.3.0a1",
-      "version": "3.6.0",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.authentication@ea91a087a2b7",
+      "fingerprint": "ea91a087a2b77a83539bcae859232bc51a8bb7f9",
+      "editorCompatibility": "2022.3.0a1",
+      "version": "3.7.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.nuget.mono-cecil@1.11.5": {
+    "com.unity.nuget.mono-cecil@1.11.6": {
       "name": "com.unity.nuget.mono-cecil",
       "displayName": "Mono Cecil",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.nuget.mono-cecil@d78732e851eb",
-      "fingerprint": "d78732e851eb42273c8e4d97993d3a94b207e570",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.nuget.mono-cecil@ecb9724e46ff",
+      "fingerprint": "ecb9724e46fff855c46a4f37f0a3377a3cfffc06",
       "editorCompatibility": "2019.4.0a1",
-      "version": "1.11.5",
+      "version": "1.11.6",
       "source": "registry",
       "testable": false
     },
-    "com.unity.burst@1.8.25": {
+    "com.unity.burst@1.8.29": {
       "name": "com.unity.burst",
       "displayName": "Burst",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.burst@1df634d836b8",
-      "fingerprint": "1df634d836b8106f13dc82401a91b336d615a874",
-      "editorCompatibility": "2021.3.0a1",
-      "version": "1.8.25",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.burst@6bb9aca3ef38",
+      "fingerprint": "6bb9aca3ef382e98bd0c1e4ab5fc74380c16095f",
+      "editorCompatibility": "2022.3.0a1",
+      "version": "1.8.29",
       "source": "registry",
       "testable": false
     },
-    "com.unity.mathematics@1.3.2": {
+    "com.unity.mathematics@1.4.0": {
       "name": "com.unity.mathematics",
       "displayName": "Mathematics",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.mathematics@8017b507cc74",
-      "fingerprint": "8017b507cc74bf0a1dd14b18aa860569f807314d",
-      "editorCompatibility": "2021.3.0a1",
-      "version": "1.3.2",
-      "source": "registry",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.mathematics@981956d94fb6",
+      "fingerprint": "981956d94fb67524c64303c45a850c84830359e9",
+      "editorCompatibility": "6000.5.0a1",
+      "version": "1.4.0",
+      "source": "builtin",
       "testable": false
     },
-    "com.unity.profiling.core@1.0.2": {
+    "com.unity.profiling.core@1.0.3": {
       "name": "com.unity.profiling.core",
       "displayName": "Unity Profiling Core API",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.profiling.core@aac7b93912bc",
-      "fingerprint": "aac7b93912bc5df5fe06b04ff1b758493cdc2346",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.profiling.core@8a49f7027d06",
+      "fingerprint": "8a49f7027d0618e2cb86aa9e4ed5fb4392e8121a",
       "editorCompatibility": "2020.1.0a1",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "source": "registry",
       "testable": false
     },
-    "com.unity.2d.animation@12.0.2": {
+    "com.unity.2d.animation@15.1.0": {
       "name": "com.unity.2d.animation",
       "displayName": "2D Animation",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.animation@34e0443c58ed",
-      "fingerprint": "34e0443c58ed65e66d21023245d2862e066ab2e7",
-      "editorCompatibility": "6000.2.0b4",
-      "version": "12.0.2",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.animation@6d5a363ae647",
+      "fingerprint": "6d5a363ae6477c87cd6ddfac24c283f6754eb9de",
+      "editorCompatibility": "6000.5.0a7",
+      "version": "15.1.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.2d.pixel-perfect@5.1.1": {
+    "com.unity.2d.pixel-perfect@6.0.0": {
       "name": "com.unity.2d.pixel-perfect",
       "displayName": "2D Pixel Perfect",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.pixel-perfect@09d99455b901",
-      "fingerprint": "09d99455b9018d7a152bb766d42b2569236a7b4a",
-      "editorCompatibility": "2021.3.0a1",
-      "version": "5.1.1",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.pixel-perfect@a860cb24a0cc",
+      "fingerprint": "a860cb24a0ccd3450cfd7a009b379fa98c353b6f",
+      "editorCompatibility": "6000.5.0a7",
+      "version": "6.0.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.2d.psdimporter@11.0.1": {
+    "com.unity.2d.psdimporter@14.0.3": {
       "name": "com.unity.2d.psdimporter",
       "displayName": "2D PSD Importer",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.psdimporter@0adcab25a8fd",
-      "fingerprint": "0adcab25a8fd3537d5829f344f6e2aa236d0cf8e",
-      "editorCompatibility": "6000.2.0a10",
-      "version": "11.0.1",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.psdimporter@5d82044f9e43",
+      "fingerprint": "5d82044f9e43e924f0dd0e0589c47746a16a4556",
+      "editorCompatibility": "6000.5.0a7",
+      "version": "14.0.3",
       "source": "registry",
       "testable": false
     },
     "com.unity.2d.sprite@1.0.0": {
       "name": "com.unity.2d.sprite",
       "displayName": "2D Sprite",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.sprite@331abd9a1e2f",
-      "fingerprint": "331abd9a1e2ff424a1ef2626e16936071ab7ce3d",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.sprite@053a968eab56",
+      "fingerprint": "053a968eab56ad54f8322d007733b1e173abaae1",
       "editorCompatibility": "2019.2.0a1",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
     },
-    "com.unity.2d.spriteshape@12.0.1": {
+    "com.unity.2d.spriteshape@15.0.3": {
       "name": "com.unity.2d.spriteshape",
       "displayName": "2D SpriteShape",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.spriteshape@1d246726c231",
-      "fingerprint": "1d246726c2316e2e6dd7d2aefba54ec6640affa9",
-      "editorCompatibility": "6000.2.0a10",
-      "version": "12.0.1",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.spriteshape@fcb7ec61a58b",
+      "fingerprint": "fcb7ec61a58bf047ffc3601cbbe5f1f594f3e2d6",
+      "editorCompatibility": "6000.5.0a7",
+      "version": "15.0.3",
       "source": "registry",
       "testable": false
     },
     "com.unity.2d.tilemap@1.0.0": {
       "name": "com.unity.2d.tilemap",
       "displayName": "2D Tilemap Editor",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.tilemap@aa5f5491174d",
-      "fingerprint": "aa5f5491174d692ae7c6327102931ff1f46f7d2a",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.tilemap@be0bacb99591",
+      "fingerprint": "be0bacb99591923cd20bd90d6d492c18f8f3aac5",
       "editorCompatibility": "2019.2.0a1",
       "version": "1.0.0",
       "source": "builtin",
       "testable": false
     },
-    "com.unity.2d.tilemap.extras@5.0.1": {
+    "com.unity.2d.tilemap.extras@8.0.3": {
       "name": "com.unity.2d.tilemap.extras",
       "displayName": "2D Tilemap Extras",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.tilemap.extras@2338d989ff2a",
-      "fingerprint": "2338d989ff2aec99e03da44e42ae2faf1ebc037d",
-      "editorCompatibility": "6000.2.0a10",
-      "version": "5.0.1",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.tilemap.extras@a80140457adc",
+      "fingerprint": "a80140457adc3fbf3c0e1e8b8d92f7cd78462e7c",
+      "editorCompatibility": "6000.5.0a7",
+      "version": "8.0.3",
       "source": "registry",
       "testable": false
     },
-    "com.unity.2d.aseprite@2.0.2": {
+    "com.unity.2d.aseprite@5.0.3": {
       "name": "com.unity.2d.aseprite",
       "displayName": "2D Aseprite Importer",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.aseprite@dca42b450aa1",
-      "fingerprint": "dca42b450aa1933467340cfd7bce324ddf7b06b2",
-      "editorCompatibility": "6000.2.0a10",
-      "version": "2.0.2",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.aseprite@d13865913efa",
+      "fingerprint": "d13865913efa104292f5e3453c0f984432eba86e",
+      "editorCompatibility": "6000.5.0a6",
+      "version": "5.0.3",
       "source": "registry",
       "testable": false
     },
-    "com.unity.splines@2.8.2": {
+    "com.unity.2d.tooling@3.0.1": {
+      "name": "com.unity.2d.tooling",
+      "displayName": "2D Tooling",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.tooling@6f06ffb033c0",
+      "fingerprint": "6f06ffb033c059f5bbe93bd7638e3c7c01327b6a",
+      "editorCompatibility": "6000.5.0a1",
+      "version": "3.0.1",
+      "source": "registry",
+      "testable": false
+    },
+    "com.unity.splines@2.9.0": {
       "name": "com.unity.splines",
       "displayName": "Splines",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.splines@1cb7d86fc7ff",
-      "fingerprint": "1cb7d86fc7ffee63824ca302b2b8982178eeea83",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.splines@e6e1d5900acc",
+      "fingerprint": "e6e1d5900acccddb7bdd2b0c7882b5d9bb14da0c",
       "editorCompatibility": "2022.3.0a1",
-      "version": "2.8.2",
+      "version": "2.9.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.services.deployment.api@1.1.2": {
+    "com.unity.services.deployment.api@1.1.3": {
       "name": "com.unity.services.deployment.api",
       "displayName": "Deployment API",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.deployment.api@3c4a519a9319",
-      "fingerprint": "3c4a519a93193e78e83f6d2fb2dc3f92eb24be4e",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.services.deployment.api@9becf6da0f1a",
+      "fingerprint": "9becf6da0f1ab8679d1ec6f21c02255fb119db4f",
       "editorCompatibility": "2021.3.0a1",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "source": "registry",
       "testable": false
     },
-    "com.unity.test-framework.performance@3.2.0": {
+    "com.unity.test-framework.performance@3.5.0": {
       "name": "com.unity.test-framework.performance",
       "displayName": "Performance testing API",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.test-framework.performance@0840f58e4562",
-      "fingerprint": "0840f58e45624f7677679a0f8b6a5137689e607f",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.test-framework.performance@8b56083ec0f0",
+      "fingerprint": "8b56083ec0f03c33121bea5c806c91b0fa2f2b69",
       "editorCompatibility": "2020.3.0a1",
-      "version": "3.2.0",
+      "version": "3.5.0",
       "source": "registry",
       "testable": false
     },
-    "com.unity.2d.common@11.0.1": {
+    "com.unity.2d.common@14.0.1": {
       "name": "com.unity.2d.common",
       "displayName": "2D Common",
-      "resolvedPath": "C:\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.common@dd402daace1b",
-      "fingerprint": "dd402daace1b7dbeb70cb9e7ae044cc4b10f989a",
-      "editorCompatibility": "6000.2.0a9",
-      "version": "11.0.1",
+      "resolvedPath": "C:\\Games\\Dungeon\\RPG\\Library\\PackageCache\\com.unity.2d.common@73badf92ba8b",
+      "fingerprint": "73badf92ba8b0f382c4b25d75c8309bbcde3e333",
+      "editorCompatibility": "6000.5.0a1",
+      "version": "14.0.1",
       "source": "registry",
       "testable": false
     }

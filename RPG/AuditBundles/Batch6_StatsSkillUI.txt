@@ -1,0 +1,619 @@
+﻿
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Stats\ExpManager.cs =====
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine.UI;
+using TMPro;
+using System;
+
+public class ExpManager : MonoBehaviour
+{
+    public int level;
+    public int currentExp;
+    public int expToNextLevel=10;
+    public float expMultiplier=1.05f;
+    public Slider expSlider;
+    public TMP_Text currentLevelText;
+
+    public static event Action<int> OnLevelUp;
+
+    private void Start()
+    {
+        level = 1;
+        currentExp = 0;
+        UpdateExpUI();
+    }
+
+    private void Update()
+    {
+        
+    }
+
+    private void OnEnable()
+    {
+        EnemyHealth.OnMonsterDead += GainExp;
+    }
+
+    private void OnDisable()
+    {
+        EnemyHealth.OnMonsterDead -= GainExp;
+    }
+
+    public void GainExp(string source,int amount)
+    {
+        Debug.Log("Gain " + amount + " Exp from " + source);
+        currentExp += amount;
+        while (currentExp >= expToNextLevel)
+        {
+            LevelUp();
+        }
+        UpdateExpUI();
+    }
+
+    private void LevelUp()
+    {
+        level++;
+        currentExp -= expToNextLevel;
+        expToNextLevel = Mathf.RoundToInt(expToNextLevel * expMultiplier);
+        StatsManager.instance.UpdateDamage(1);
+        StatsManager.instance.UpdateMaxHealth(5);
+        OnLevelUp?.Invoke(1);
+    }
+
+    public void UpdateExpUI()
+    {
+        expSlider.maxValue = expToNextLevel;
+        expSlider.value = currentExp;
+        currentLevelText.text = "Level: " + level.ToString();
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Stats\StatsManager.cs =====
+using UnityEngine;
+using TMPro;
+
+public class StatsManager : MonoBehaviour
+{
+    public static StatsManager instance;
+    public StatsUI statsUI;
+    public TMP_Text healthText;
+
+    [Header("Combat Stats")]
+    // The "damage" variable will now be the CALCULATED result used by the game
+    public int damage;
+    public int baseDamage = 1;      // Permanent wood bonus
+    public int bonusDamage = 0;    // Temporary steak bonus
+    public int damageLimit = 10;
+
+    public float weaponRange;
+    public float knockbackForce;
+    public float knockbackTime;
+    public float stunTime;
+
+    [Header("Movement Stats")]
+    public float speed = 5f;        // The CALCULATED result
+    public float baseSpeed = 5f;   // Permanent wood bonus
+    public float bonusSpeed = 0f;  // Temporary potion bonus
+    public float speedLimit = 10f;
+
+    [Header("Health Stats")]
+    public int maxHealth;
+    public int currentHealth;
+
+    private void Awake()
+    {
+        if (instance == null) instance = this;
+        else Destroy(gameObject);
+    }
+
+    // --- DAMAGE LOGIC ---
+    public void UpdateDamage(int amount, bool isPermanent = true)
+    {
+        if (isPermanent) baseDamage += amount;
+        else bonusDamage += amount;
+
+        // Recalculate and Clamp
+        damage = Mathf.Clamp(baseDamage + bonusDamage, 1, damageLimit);
+
+        if (statsUI != null) statsUI.UpdateAllStats();
+        Debug.Log($"Base Dmg: {baseDamage} | Bonus Dmg: {bonusDamage} | Final: {damage}");
+    }
+
+    // --- SPEED LOGIC ---
+    public void UpdateSpeed(int amount, bool isPermanent = true)
+    {
+        if (isPermanent) baseSpeed += amount;
+        else bonusSpeed += (float)amount;
+
+        // Recalculate and Clamp
+        speed = Mathf.Clamp(baseSpeed + bonusSpeed, 5, speedLimit);
+
+        if (statsUI != null) statsUI.UpdateAllStats();
+        Debug.Log($"Base Spd: {baseSpeed} | Bonus Spd: {bonusSpeed} | Final: {speed}");
+    }
+
+    // --- HEALTH LOGIC ---
+    public void UpdateMaxHealth(int amount)
+    {
+        maxHealth += amount;
+        RefreshHealthUI();
+    }
+
+    public void UpdateHealth(int amount)
+    {
+        currentHealth += amount;
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        RefreshHealthUI();
+    }
+
+    private void RefreshHealthUI()
+    {
+        if (healthText != null)
+            healthText.text = "HP: " + currentHealth + "/" + maxHealth;
+    }
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Stats\StatsUI.cs =====
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine.InputSystem;
+
+public class StatsUI : MonoBehaviour
+{
+    public GameObject[] statsSlots;
+    public CanvasGroup statsCanvas;
+
+    private bool statsOpen = false;
+
+    private void Start()
+    {
+        UpdateAllStats();
+    }
+
+    private void Update()
+    {
+        if(Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            if(statsOpen)
+            {
+                PauseManager.ReleasePause();
+                UpdateAllStats();
+                statsCanvas.alpha = 0;
+                statsCanvas.blocksRaycasts = false;
+                statsOpen = false;
+            }
+            else
+            {
+                PauseManager.RequestPause();
+                UpdateAllStats();
+                statsCanvas.alpha = 1;
+                statsCanvas.blocksRaycasts = true;
+                statsOpen = true;
+            }
+            
+        }
+    }
+
+    public void UpdateDamage()
+    {
+        statsSlots[0].GetComponentInChildren<TMP_Text>().text = "Damage: " + StatsManager.instance.damage.ToString();
+    }
+
+    public void UpdateSpeed()
+    {
+        statsSlots[1].GetComponentInChildren<TMP_Text>().text = "Speed: " + StatsManager.instance.speed.ToString();
+    }
+
+    public void UpdateAllStats()
+    {
+        UpdateDamage();
+        UpdateSpeed();
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\SkillTree\SkillManager.cs =====
+using UnityEngine;
+
+
+public class SkillManager : MonoBehaviour
+{
+    public Player_Combat combat;
+
+    private void OnEnable()
+    {
+        SkillSlot.OnAbilityPointSpent += HandleAbilityPointsSpent;
+    }
+
+    private void OnDisable()
+    {
+        SkillSlot.OnAbilityPointSpent -= HandleAbilityPointsSpent;
+    }
+
+    private void HandleAbilityPointsSpent(SkillSlot slot)
+    {
+        string SkillName = slot.skillSO.skillName;
+
+        switch(SkillName)
+        {
+            case "Max Health Boost":
+                StatsManager.instance.UpdateMaxHealth(1);
+                break;
+
+            case "Sword Slash":
+                combat.enabled = true;
+                break;
+
+            default:
+                Debug.LogWarning("Unhandled skill: " + SkillName);
+                break;  
+        }
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\SkillTree\SkillSlot.cs =====
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System;
+
+public class SkillSlot : MonoBehaviour
+{
+    public List<SkillSlot> prerequisiteSkillsSlots;
+
+    public SkillSO skillSO;
+    public int currentLevel;
+    public bool isUnlocked;
+
+    public Image skillIcon;
+    public Button skillButton;
+
+    public TMP_Text skillLevelText;
+
+    public static event Action<SkillSlot> OnAbilityPointSpent;
+    public static event Action<SkillSlot> OnSkillMaxed;
+
+    private void OnValidate()
+    {
+        if (skillSO != null && skillIcon != null)
+        {
+            UpdateUI();
+        }
+    }
+
+    public void TryUpgradeSkill()
+    {
+        if(isUnlocked && currentLevel < skillSO.maxLevel)
+        {
+            currentLevel++;
+            OnAbilityPointSpent?.Invoke(this);
+
+            if(currentLevel >= skillSO.maxLevel)
+            {
+                OnSkillMaxed?.Invoke(this);
+            }
+
+            UpdateUI();
+        }
+    }
+
+    public bool CanUnlockSkill()
+    {
+        foreach(SkillSlot slot in prerequisiteSkillsSlots)
+        {
+            if(!slot.isUnlocked || slot.currentLevel < slot.skillSO.maxLevel)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public void Unlock()
+    {
+        isUnlocked = true;
+        UpdateUI();
+    }
+
+    private void UpdateUI()
+    {
+        skillIcon.sprite = skillSO.skillIcon;
+        if(isUnlocked)
+        {
+            skillButton.interactable = true;
+            skillLevelText.text = currentLevel.ToString() + "/" + skillSO.maxLevel.ToString();
+            skillIcon.color = Color.white;
+        }
+        else
+        {
+            skillButton.interactable = false;
+            skillLevelText.text = "Locked";
+            skillIcon.color = Color.gray;
+        }
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\SkillTree\SkillSO.cs =====
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "NewSkill", menuName = "SkillTree/Skill")]
+public class SkillSO : ScriptableObject
+{
+    public string skillName;
+    public int maxLevel;
+    public Sprite skillIcon;
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\SkillTree\SkillTreeManager.cs =====
+using UnityEngine;
+using TMPro;
+using System.Collections.Generic;
+using System.Collections;
+using System;
+
+public class SkillTreeManager : MonoBehaviour
+{
+    public SkillSlot[] skillSlots;
+    public TMP_Text pointsText;
+    public int availablePoints;
+
+    private void OnEnable()
+    {
+        SkillSlot.OnAbilityPointSpent += HandleAbilityPointsSpent;
+        SkillSlot.OnSkillMaxed += HandleSkillMaxed;
+        ExpManager.OnLevelUp += UpdateAbilityPoints;
+    }
+
+    private void OnDisable()
+    {
+        SkillSlot.OnAbilityPointSpent -= HandleAbilityPointsSpent;
+        SkillSlot.OnSkillMaxed -= HandleSkillMaxed;
+        ExpManager.OnLevelUp -= UpdateAbilityPoints;
+    }
+
+    private void Start()
+    {
+        foreach(SkillSlot slot in skillSlots)
+        {
+            slot.skillButton.onClick.AddListener(() => CheckAvailablePoints(slot));
+        }
+        UpdateAbilityPoints(0);
+    }
+
+    private void CheckAvailablePoints(SkillSlot skillSlot)
+    {
+        if(availablePoints > 0)
+        {
+            skillSlot.TryUpgradeSkill();
+        }
+    }
+
+    private void HandleAbilityPointsSpent(SkillSlot skillSlot)
+    {
+        if(availablePoints > 0)
+        {
+            UpdateAbilityPoints(-1);
+        }
+    }
+
+    private void HandleSkillMaxed(SkillSlot skillSlot)
+    {
+        foreach (SkillSlot slot in skillSlots)
+        {
+            if (!slot.isUnlocked && slot.CanUnlockSkill())
+            {      
+                slot.Unlock();
+            }
+        }
+    }
+
+    
+
+    public void UpdateAbilityPoints(int points)
+    {
+        availablePoints += points;
+        pointsText.text = "Skill Points: " + availablePoints.ToString();
+    }   
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\SkillTree\ToggleSkillStats.cs =====
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class ToggleSkillStats : MonoBehaviour
+{
+    public  CanvasGroup statsCanvas;
+    private bool statsOpen = false;
+    void Update()
+    {
+        if(Keyboard.current.xKey.wasPressedThisFrame)
+        {
+            if(statsOpen)
+            {
+                PauseManager.ReleasePause();
+                statsCanvas.alpha = 0;
+                statsCanvas.blocksRaycasts = false;
+                statsOpen = false;
+            }
+            else
+            {
+                PauseManager.RequestPause();
+                statsCanvas.alpha = 1;
+                statsCanvas.blocksRaycasts = true;
+                statsOpen = true;
+            }
+
+        }
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\UI\CloseButtonScript.cs =====
+using UnityEngine;
+
+public class CloseButtonScript : MonoBehaviour
+{
+    [SerializeField] private CanvasGroup canvasGroup;
+
+    public void OnCloseButtonClicked()
+    {
+        canvasGroup.alpha = 0;
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\UI\OpenButtonScrpt.cs =====
+using UnityEngine;
+
+public class OpenButtonScrpt : MonoBehaviour
+{
+    [SerializeField] private CanvasGroup canvasGroup;
+
+    public void OnOpenButtonClicked()
+    {
+        canvasGroup.alpha = 1;
+        canvasGroup.interactable = true;
+        canvasGroup.blocksRaycasts = true;
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\UI\ResetUIAlpha.cs =====
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class RestUIAlpha : MonoBehaviour
+{
+    [SerializeField] private CanvasGroup homeCanvas;
+
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "Home Scene" && homeCanvas != null)
+        {
+            homeCanvas.alpha = 1f;
+            homeCanvas.interactable = true;
+            homeCanvas.blocksRaycasts = true;
+        }
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\UI\SimpleJoyStick.cs =====
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class SimpleJoystick : MonoBehaviour, IDragHandler, IPointerDownHandler, IPointerUpHandler
+{
+    public RectTransform joystickBG;      // Background of joystick
+    public RectTransform joystickHandle;  // Handle of joystick
+
+    [HideInInspector] public float Horizontal;
+    [HideInInspector] public float Vertical;
+
+    private float radius;
+
+    private void Start()
+    {
+        if (joystickBG != null)
+            radius = joystickBG.sizeDelta.x / 2;
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        OnDrag(eventData);
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        Vector2 pos;
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(joystickBG, eventData.position, eventData.pressEventCamera, out pos))
+        {
+            pos.x /= radius;
+            pos.y /= radius;
+
+            Vector2 input = new Vector2(pos.x, pos.y);
+            if (input.magnitude > 1) input.Normalize();
+
+            Horizontal = input.x;
+            Vertical = input.y;
+
+            if (joystickHandle != null)
+                joystickHandle.anchoredPosition = new Vector2(Horizontal * radius, Vertical * radius);
+        }
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        Horizontal = 0;
+        Vertical = 0;
+
+        if (joystickHandle != null)
+            joystickHandle.anchoredPosition = Vector2.zero;
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\UI\UIManager.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+
+public class UIManager : MonoBehaviour
+{
+    [SerializeField] private CanvasGroup menuBar;
+    private bool isMenuActive;
+    [SerializeField] private CanvasGroup statsMenu;
+    [SerializeField] private CanvasGroup skillMenu;
+    [SerializeField] private CanvasGroup questMenu;
+
+    [SerializeField] private Image menuToggleImage;
+    [SerializeField] private Sprite openSprite;
+    [SerializeField] private Sprite closeSprite;
+    
+    public void ToggleMenu(CanvasGroup canvasGroup)
+    {
+
+        SetMenuState(statsMenu, false);
+        SetMenuState(skillMenu, false);
+        SetMenuState(questMenu, false);
+
+        SetMenuState(canvasGroup, true);
+    }
+
+    public void ToggleMainMenu()
+    {
+        isMenuActive = !isMenuActive;
+        if (isMenuActive)
+        {
+            Time.timeScale = 0;
+        }
+        else
+        {
+            Time.timeScale = 1;
+        }
+        SetMenuState(menuBar, isMenuActive);
+        menuToggleImage.sprite = isMenuActive ? closeSprite : openSprite;
+
+        SetMenuState(statsMenu, false);
+        SetMenuState(skillMenu, false);
+        SetMenuState(questMenu, false);
+    }
+
+    private void SetMenuState(CanvasGroup canvasGroup, bool isActive)
+    {
+        canvasGroup.alpha = isActive ? 1 : 0;
+        canvasGroup.interactable = isActive;
+        canvasGroup.blocksRaycasts = isActive;
+    }
+}
+

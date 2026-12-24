@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0abded712ad706044a53ef292972edbb, type: 3}
-  m_Name: GameObject Brush
+  m_Name: Game Object Brush
   m_EditorClassIdentifier: Unity.2D.Tilemap.Extras.Editor::UnityEditor.Tilemaps.GameObjectBrush
   m_Cells:
   - m_GameObject: {fileID: 0}

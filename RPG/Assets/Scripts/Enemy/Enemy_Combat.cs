@@ -6,30 +6,60 @@ public class Enemy_Combat : MonoBehaviour
     public float knockbackForce = 5f;
     public float stunTime = 0.2f;
 
+    [Header("Melee Attack Event")]
+    public Transform attackPoint;
+    public float attackRange = 1.5f;
+    public float hitCooldown = 0.6f;
+
+    private float nextHitTime;
+
+    private void Awake()
+    {
+        if (attackPoint == null)
+        {
+            attackPoint = transform.Find("AttackPoint");
+        }
+    }
+
+    // Matches Animation Event 'Attack' on Enemy_Torch_Attack
+    public void Attack()
+    {
+        Vector2 origin = attackPoint != null ? (Vector2)attackPoint.position : (Vector2)transform.position;
+        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, attackRange);
+
+        foreach (Collider2D hit in hits)
+        {
+            if (hit.CompareTag("Player"))
+            {
+                DealHitToPlayer(hit.gameObject);
+                break;
+            }
+        }
+    }
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // 1. Check if we hit the Player
         if (collision.gameObject.CompareTag("Player"))
         {
-            // 2. Get the NEW script name (Player_Movement)
-            Player_Movement playerMove = collision.gameObject.GetComponent<Player_Movement>();
+            DealHitToPlayer(collision.gameObject);
+        }
+    }
 
-            // 3. Get the Health script
-            PlayerHealth health = collision.gameObject.GetComponent<PlayerHealth>();
+    private void DealHitToPlayer(GameObject playerObj)
+    {
+        if (Time.time < nextHitTime) return;
+        nextHitTime = Time.time + hitCooldown;
 
-            // --- DEAL DAMAGE ---
-            if (health != null)
-            {
-                // Convert float damage to int for the Health script
-                health.ChangeHealth(-(int)damage);
-            }
+        PlayerHealth health = playerObj.GetComponent<PlayerHealth>();
+        if (health != null)
+        {
+            health.ChangeHealth(-(int)damage);
+        }
 
-            // --- APPLY KNOCKBACK ---
-            if (playerMove != null)
-            {
-                // Fix: Pass 'transform' (the enemy's position), not the gameObject
-                playerMove.Knockback(transform, knockbackForce, stunTime);
-            }
+        Player_Movement playerMove = playerObj.GetComponent<Player_Movement>();
+        if (playerMove != null)
+        {
+            playerMove.Knockback(transform, knockbackForce, stunTime);
         }
     }
 }

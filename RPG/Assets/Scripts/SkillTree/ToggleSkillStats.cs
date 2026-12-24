@@ -3,27 +3,34 @@ using UnityEngine.InputSystem;
 
 public class ToggleSkillStats : MonoBehaviour
 {
-    public  CanvasGroup statsCanvas;
+    public CanvasGroup statsCanvas;
     private bool statsOpen = false;
-    void Update()
+
+    private void Update()
     {
-        if(Keyboard.current.xKey.wasPressedThisFrame)
+        if (Keyboard.current != null && Keyboard.current.xKey.wasPressedThisFrame)
         {
-            if(statsOpen)
+            if (statsOpen)
             {
                 PauseManager.ReleasePause();
-                statsCanvas.alpha = 0;
-                statsCanvas.blocksRaycasts = false;
-                statsOpen = false;
+                SetCanvasVisible(false);
             }
             else
             {
                 PauseManager.RequestPause();
-                statsCanvas.alpha = 1;
-                statsCanvas.blocksRaycasts = true;
-                statsOpen = true;
+                SetCanvasVisible(true);
             }
-
         }
+    }
+
+    private void SetCanvasVisible(bool visible)
+    {
+        if (statsCanvas != null)
+        {
+            statsCanvas.alpha = visible ? 1 : 0;
+            statsCanvas.interactable = visible;
+            statsCanvas.blocksRaycasts = visible;
+        }
+        statsOpen = visible;
     }
 }

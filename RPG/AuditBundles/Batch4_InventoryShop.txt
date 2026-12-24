@@ -1,0 +1,804 @@
+﻿
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Inventory&Shop\DeleteItem.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+
+public class DeleteItem : MonoBehaviour
+{
+    public Transform player;
+    public Button imageButton;
+    private InventoryManager inventoryManager;
+
+    void Start()
+    {
+        inventoryManager = GetComponentInParent<InventoryManager>();
+        imageButton.onClick.AddListener(OnImageClicked);
+    }
+
+    void OnImageClicked()
+    {
+        InventorySlot slot = GetComponentInParent<InventorySlot>();
+        if (slot != null && inventoryManager != null)
+        {
+            inventoryManager.DropItem(slot,player.position);
+            Debug.Log("Deleted item from slot: " + slot.name);
+        }
+        else
+        {
+            Debug.LogWarning("InventorySlot or InventoryManager not found.");
+        }
+    }
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Inventory&Shop\InventoryManager.cs =====
+using UnityEngine;
+using TMPro;
+using System.Collections;
+
+public class InventoryManager : MonoBehaviour
+{
+    public InventorySlot[] inventorySlots;
+    public UseItem useItem;
+    public int gold;
+    public TMP_Text goldText;
+    public GameObject lootPrefab;
+    public Transform item;
+
+
+    private void Start()
+    {
+        foreach (var slot in inventorySlots)
+        {
+            slot.UpdateUI();
+            goldText.text = gold.ToString();
+        }
+    }
+
+    private void OnEnable()
+    {
+        Loot.OnItemLooted += AddItem;
+    }
+
+    private void OnDisable()
+    {
+        Loot.OnItemLooted -= AddItem;
+    }
+
+    public void AddItem(ItemSO itemSO,int quantity, Vector3 lootPosition)
+    {
+        if (itemSO.isGold)
+        {
+            gold += quantity;
+            goldText.text = gold.ToString();
+            return;
+        }
+
+        foreach (var slot in inventorySlots)
+        {
+            if (slot.itemSO == itemSO && slot.quantity < itemSO.stackLimit)
+            {
+                int spaceLeft = itemSO.stackLimit - slot.quantity;
+                int quantityToAdd = Mathf.Min(spaceLeft, quantity);
+                slot.quantity += quantityToAdd;
+                quantity -= quantityToAdd;
+
+                slot.UpdateUI();
+
+                if (quantity <= 0)
+                {
+                    //sDebug.Log($"Added {quantityToAdd} of {itemSO.itemName} to inventory.");
+                    return;
+                }
+            }
+        }
+
+        foreach (var slot in inventorySlots)
+        {
+            if (slot.itemSO == null)
+            {
+                int quantityToAdd = Mathf.Min(itemSO.stackLimit, quantity);
+                slot.itemSO = itemSO;
+                slot.quantity = quantity;
+                //Debug.Log($"Added {quantity} of {itemSO.itemName} to inventory.");
+                slot.UpdateUI();
+                return;
+            }
+        }
+        
+        if (quantity > 0)
+        {
+            StartCoroutine(DelayedDrop(itemSO, quantity, lootPosition));
+        }
+
+    }
+
+    private IEnumerator DelayedDrop(ItemSO itemSO, int quantity, Vector3 lootPosition)
+    {
+        yield return new WaitForSeconds(0.55f);
+        DropLoot(itemSO, quantity, lootPosition);
+    }
+
+    public void DropItem(InventorySlot slot,Vector3 player)
+    {
+        if(slot.itemSO != null && slot.quantity > 0)
+        {
+            DropLoot(slot.itemSO, 1,player);
+            slot.quantity--;
+            if(slot.quantity <= 0)
+            {
+                slot.itemSO = null;
+                slot.quantity = 0;
+            }
+            slot.UpdateUI();
+        }
+    }
+
+    private void DropLoot(ItemSO itemSO, int quantity, Vector3 lootPosition)
+    {
+        string rootName = "Consumable Items";
+        GameObject rootContainer = GameObject.Find(rootName);
+        if (rootContainer == null) rootContainer = new GameObject(rootName);
+
+        Transform specificFolder = rootContainer.transform.Find(itemSO.itemName);
+        if (specificFolder == null)
+        {
+            GameObject newFolder = new GameObject(itemSO.itemName);
+            newFolder.transform.SetParent(rootContainer.transform);
+            specificFolder = newFolder.transform;
+        }
+
+        GameObject lootObj = Instantiate(lootPrefab, lootPosition, Quaternion.identity, specificFolder);
+        lootObj.name = itemSO.itemName;
+
+        SpriteRenderer lootSR = lootObj.GetComponent<SpriteRenderer>();
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+
+        if (lootSR != null && player != null)
+        {
+            SpriteRenderer playerSR = player.GetComponent<SpriteRenderer>();
+            if (playerSR != null)
+            {
+                lootSR.sortingOrder = playerSR.sortingOrder - 1;
+            }
+        }
+
+        Loot lootScript = lootObj.GetComponent<Loot>();
+        lootScript.Initialize(itemSO, quantity, false);
+    }
+
+    public void UseItem(InventorySlot slot)
+    {
+        if (slot.itemSO == null || slot.quantity <= 0) return;
+        if (slot.itemSO.isUsable)
+        {
+            Debug.Log(slot.itemSO + " Item used");
+            useItem.ApplyItemEffect(slot.itemSO);
+            slot.quantity--;
+            if (slot.quantity <= 0)
+            {
+                float duration = slot.itemSO.duration;
+                slot.itemSO = null;
+                slot.quantity = 0;
+                if (duration <= 0f)
+                {
+                    slot.UpdateUI();
+                }
+            }
+            else
+            {
+                slot.UpdateUI();
+            }
+        }
+        else
+        {
+            Debug.Log($"{slot.itemSO.itemName} is not a usable item!");
+        }
+    }
+
+    public bool HasItem(ItemSO itemSO)
+    {
+        foreach (var slots in inventorySlots)
+        {
+            if(slots.itemSO == itemSO && slots.quantity > 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void RemoveItem(ItemSO itemSO, int quantity)
+    {
+        for (int i = 0; i < inventorySlots.Length; i++)
+        {
+            var slot = inventorySlots[i];
+            if(slot.itemSO  != itemSO)
+            {
+                continue;
+            }
+            if(slot.quantity > quantity)
+            {
+                slot.quantity -= quantity;
+                slot.UpdateUI();
+                quantity = 0;
+            }
+            else
+            {
+                quantity -= slot.quantity;
+                slot.itemSO = null;
+                slot.quantity = 0;
+                slot.UpdateUI();
+            }
+        } 
+    }
+
+
+    public int GetItemQuantity(ItemSO itemSO)
+    {
+        int total = 0;
+        foreach (var slots in inventorySlots)
+        {
+            if (slots.itemSO == itemSO)
+            {
+                total += slots.quantity;
+            }
+        }
+        return total;
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Inventory&Shop\InventorySlot.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using UnityEngine.EventSystems;
+using System.Collections;
+
+public class InventorySlot : MonoBehaviour, IPointerClickHandler
+{
+    public ItemSO itemSO;
+    public int quantity;
+
+    public Image itemImage;
+    public TMP_Text quantityText;
+
+    public InventoryManager inventoryManager;
+    private static ShopManager activeShop;
+
+    [Header("Cooldown Border")]
+    public Image borderImage;
+    private Coroutine borderRoutine;
+
+    private void Start()
+    {
+        inventoryManager = GetComponentInParent<InventoryManager>();
+    }
+
+    private void OnEnable()
+    {
+        ShopManager.OnShopStateChanged += HandleShopStateChanged;
+    }
+
+    private void OnDisable()
+    {
+        ShopManager.OnShopStateChanged -= HandleShopStateChanged;
+    }
+
+    private void HandleShopStateChanged(ShopManager shopManager, bool isActive)
+    {
+        activeShop = isActive ? shopManager : null;
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (quantity > 0)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left)
+            {
+                if (activeShop != null)
+                {
+                    activeShop.SellItem(itemSO);
+                    quantity--;
+                    UpdateUI();
+                }
+                else
+                {
+                 
+
+                    if (itemSO != null && itemSO.isUsable)
+                    {
+                        StartBorderCountdown(itemSO.duration);
+                    }
+
+                    inventoryManager.UseItem(this);
+
+                }
+            }
+        }
+    }
+
+    public void UpdateUI()
+    {
+        if (quantity <= 0)
+        {
+            itemSO = null;
+            quantity = 0;
+        }
+        if (itemSO != null)
+        {
+            itemImage.sprite = itemSO.icon;
+            itemImage.gameObject.SetActive(true);
+            quantityText.text = quantity.ToString();
+        }
+        else
+        {
+            itemImage.gameObject.SetActive(false);
+            quantityText.text = "";
+        }
+    }
+
+    public void StartBorderCountdown(float duration)
+    {
+        
+        if (borderRoutine != null) StopCoroutine(borderRoutine);
+        borderRoutine = StartCoroutine(BorderCountdown(duration));
+    }
+
+    private IEnumerator BorderCountdown(float duration)
+    {
+        
+        borderImage.fillAmount = 1f;
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            borderImage.fillAmount = 1f - (elapsed / duration);
+            yield return null;
+        }
+
+        borderImage.fillAmount = 0f;
+        UpdateUI();
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Inventory&Shop\ItemSO.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+
+[CreateAssetMenu(fileName = "NewItem")]
+public class ItemSO : ScriptableObject
+{
+    public string itemName;
+    [TextArea] public string itemDescription;
+    public Sprite icon;
+
+    public bool isUsable = true;
+    public bool isGold;
+    public int stackLimit = 5;
+
+    [Header("Stats")]
+    public int currentHealth;
+    public int maxHealth;
+    public int speed;
+    public int damage;
+
+    [Header("Temporary Stats")]
+    public float duration;
+
+    // Dictionary for clean stat access
+    public Dictionary<string, int> StatsDict => new Dictionary<string, int>
+    {
+        { "Current Health", currentHealth },
+        { "Max Health", maxHealth },
+        { "Speed", speed },
+        { "Damage", damage }
+    };
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Inventory&Shop\Loot.cs =====
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+using System;
+
+public class Loot : MonoBehaviour
+{
+    public ItemSO itemSO;
+    public SpriteRenderer sr;
+    public Animator animator;
+    public Vector3 lootPosition;
+
+    public bool canBeLooted = true;
+    public int quantity;
+
+    public static event Action<ItemSO, int, Vector3> OnItemLooted;
+
+    void Awake()
+    {
+        lootPosition = transform.position;
+    }
+
+    private void OnValidate()
+    {
+        if (itemSO == null) return;
+
+        UpdateAppearance();
+    }
+
+    public void Initialize(ItemSO itemSO, int quantity,bool lootNow)
+    {
+        transform.position = lootPosition;
+        this.itemSO = itemSO;
+        this.quantity = quantity;
+        canBeLooted = lootNow;
+        UpdateAppearance();
+    }
+
+    private void UpdateAppearance()
+    {
+        if (itemSO != null && sr != null)
+        {
+            sr.sprite = itemSO.icon;
+            this.name = itemSO.itemName;
+
+            SpriteRenderer playerSR = GameObject.FindGameObjectWithTag("Player")?.GetComponent<SpriteRenderer>();
+
+            if (playerSR != null)
+            {
+                sr.sortingOrder = playerSR.sortingOrder - 1;
+            }
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (sr != null)
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+            {
+                SpriteRenderer playerSR = player.GetComponent<SpriteRenderer>();
+                if (playerSR != null)
+                {
+                    sr.sortingOrder = playerSR.sortingOrder - 1;
+                }
+            }
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Player") && canBeLooted)
+        {
+            animator.Play("LootPickUp");
+            OnItemLooted?.Invoke(itemSO, quantity, lootPosition);
+            Destroy(gameObject, 1f);
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Player"))
+        {
+            canBeLooted = true;
+        }
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Inventory&Shop\UseItem.cs =====
+using UnityEngine;
+using System.Collections;
+
+public class UseItem : MonoBehaviour
+{
+    private Coroutine damageTimer;
+    private Coroutine speedTimer;
+
+    public void ApplyItemEffect(ItemSO itemSO)
+    {
+        if (itemSO.currentHealth > 0) StatsManager.instance.UpdateHealth(itemSO.currentHealth);
+        if (itemSO.maxHealth > 0) StatsManager.instance.UpdateMaxHealth(itemSO.maxHealth);
+
+        if (itemSO.damage > 0)
+        {
+            if (itemSO.duration <= 0)
+                StatsManager.instance.UpdateDamage(itemSO.damage, true);
+            else
+                HandleTemporaryDamage(itemSO.damage, itemSO.duration);
+        }
+
+        if (itemSO.speed > 0)
+        {
+            if (itemSO.duration <= 0)
+                StatsManager.instance.UpdateSpeed(itemSO.speed, true);
+            else
+                HandleTemporarySpeed(itemSO.speed, itemSO.duration);
+        }
+    }
+
+    private void HandleTemporaryDamage(int amount, float duration)
+    {
+        StartCoroutine(RemoveDamageAfterDelay(amount, duration));
+    }
+
+    private IEnumerator RemoveDamageAfterDelay(int amount, float duration)
+    {
+        StatsManager.instance.UpdateDamage(amount, false);
+
+        yield return new WaitForSeconds(duration);
+
+        StatsManager.instance.UpdateDamage(-amount, false);
+    }
+
+    private void HandleTemporarySpeed(int amount, float duration)
+    {
+        StartCoroutine(RemoveSpeedAfterDelay(amount, duration));
+    }
+
+    private IEnumerator RemoveSpeedAfterDelay(int amount, float duration)
+    {
+        StatsManager.instance.UpdateSpeed(amount, false);
+        yield return new WaitForSeconds(duration);
+        StatsManager.instance.UpdateSpeed(-amount, false);
+    }
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Inventory&Shop\Shop\ShopManager.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+using System.Collections;
+using TMPro;
+using UnityEngine.UI;
+using System;
+using UnityEngine.EventSystems;
+
+public class ShopManager : MonoBehaviour
+{
+    public static event Action<ShopManager, bool> OnShopStateChanged;
+
+    
+    [SerializeField] private ShopSlot[] shopSlots;
+    [SerializeField] private InventoryManager inventoryManager;
+    public Transform player;
+    public bool isShopOpen=false;
+    public CanvasGroup canvasGroup;
+
+    private void Start()
+    {
+        
+        ToggleShop(isShopOpen);
+    }
+
+    private void Update()
+    {
+        
+    }
+
+    public void ToggleShop(bool isShopOpen)
+    {
+        OnShopStateChanged?.Invoke(this, isShopOpen);
+    }
+
+    public void PopulateShopItems(List<ShopItems> shopItems)
+    {
+        for (int i = 0; i < shopItems.Count && i < shopSlots.Length; i++)
+        {
+            ShopItems shopItem = shopItems[i];
+            shopSlots[i].Initialize(shopItem.itemSO, shopItem.price);
+            shopSlots[i].gameObject.SetActive(true);
+        }
+
+        for (int i = shopItems.Count; i < shopSlots.Length; i++)
+        {
+            shopSlots[i].gameObject.SetActive(false);
+        }
+    }
+
+    public void TryBuyItem(ItemSO itemSO, int price)
+    {
+        if (inventoryManager.gold >= price && itemSO != null)
+        {
+            if (HasSpaceInInventory(itemSO))
+            {
+                inventoryManager.gold -= price;
+                inventoryManager.goldText.text = inventoryManager.gold.ToString();
+                inventoryManager.AddItem(itemSO, 1,player.position);
+                Debug.Log("Purchased " + itemSO.itemName);
+            }
+            else
+            {
+                Debug.Log("Not enough space in inventory!");
+            }
+        }
+        else
+        {
+            Debug.Log("Not enough gold!");
+        }
+    }
+
+    private bool HasSpaceInInventory(ItemSO itemSO)
+    {
+        foreach (var slot in inventoryManager.inventorySlots)
+        {
+            if (slot.itemSO == null)
+            {
+                return true;
+            }
+            else if (slot.itemSO == itemSO && slot.quantity < itemSO.stackLimit)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void SellItem(ItemSO itemSO)
+    {
+        if(itemSO == null)
+            return;
+        foreach(var slot in shopSlots)
+        { 
+            if(slot.itemSO == itemSO)
+            {
+                inventoryManager.gold += slot.price/2;
+                inventoryManager.goldText.text = inventoryManager.gold.ToString();
+                Debug.Log("Sold " + itemSO.itemName);
+                return;
+            }
+        }
+    }
+}
+
+[System.Serializable]
+public class ShopItems
+{
+    public ItemSO itemSO;
+    public int price;
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Inventory&Shop\Shop\ShopSlot.cs =====
+using UnityEngine;
+using System.Collections;
+using TMPro;
+using UnityEngine.UI;
+
+public class ShopSlot : MonoBehaviour
+{
+    public ItemSO itemSO;
+    public TMP_Text itemNameText;
+    public TMP_Text priceText;
+    public Image itemImage;
+
+    [SerializeField] private ShopManager shopManager;
+    public int price;
+
+    public void Initialize(ItemSO newItemSO, int price) 
+    {
+        itemSO = newItemSO;
+        itemImage.sprite = itemSO.icon;
+        itemNameText.text = itemSO.itemName;
+        this.price = price;
+        priceText.text = price.ToString();
+
+    }
+
+    public void OnBuyButtonClicked()
+    {
+        shopManager.TryBuyItem(itemSO, price);
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Interaction\ShopButton.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+
+public class ShopButton : MonoBehaviour
+{
+    public CanvasGroup shopCanvas;
+    public Button shopButton;
+    public ShopManager shopManager;
+
+
+    void Start()
+    {
+        shopButton.onClick.AddListener(OpenShop);
+    }
+
+    private void OpenShop()
+    {
+        PauseManager.RequestPause();
+        shopManager.ToggleShop(true);
+        shopManager.isShopOpen = true;
+        shopCanvas.alpha = 1;
+        shopCanvas.interactable = true;
+        shopCanvas.blocksRaycasts = true;
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Interaction\ShopInteraction.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+
+public class ShopInteraction : MonoBehaviour
+{
+    public static ShopInteraction currentShopInteraction;
+
+    public CanvasGroup shopButtonCanvas;
+    public ShopManager shopManager;
+
+    [SerializeField] public List<ShopItems> shopItems;
+    [SerializeField] public List<ShopItems> shopWeapons;
+    [SerializeField] public List<ShopItems> shopArmours;
+    
+    private void Start()
+    {
+        shopManager.PopulateShopItems(shopItems);
+    }
+
+
+    private void OnCollisionEnter2D(Collision2D other)
+    {
+        if (other.collider.CompareTag("Player"))
+        {
+            currentShopInteraction = this;
+            shopButtonCanvas.alpha = 1;
+            shopButtonCanvas.interactable = true;
+            shopButtonCanvas.blocksRaycasts = true;
+        }
+    }
+
+    private void OnCollisionExit2D(Collision2D other)
+    {
+        if (other.collider.CompareTag("Player"))
+        {
+            currentShopInteraction = null;
+            shopButtonCanvas.alpha = 0;
+            shopButtonCanvas.interactable = false;
+            shopButtonCanvas.blocksRaycasts = false;
+        }
+    }
+
+    public void OpenItemShop()
+    {
+        shopManager.PopulateShopItems(shopItems);
+    }
+
+    public void OpenWeaponShop()
+    {
+        shopManager.PopulateShopItems(shopWeapons);
+    }
+
+    public void OpenArmorShop()
+    {
+        shopManager.PopulateShopItems(shopArmours);
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Interaction\ShopInteractionToggle.cs =====
+using UnityEngine;
+
+public class ShopInteractionToggle : MonoBehaviour
+{
+    public void OpenItemShop()
+    {
+        if (ShopInteraction.currentShopInteraction != null)
+        {
+            ShopInteraction.currentShopInteraction.OpenItemShop();
+        }
+    }
+
+    public void OpenWeaponShop()
+    {
+        if (ShopInteraction.currentShopInteraction != null)
+        {
+            ShopInteraction.currentShopInteraction.OpenWeaponShop();
+        }
+    }
+
+    public void OpenArmorShop()
+    {
+        if (ShopInteraction.currentShopInteraction != null)
+        {
+            ShopInteraction.currentShopInteraction.OpenArmorShop();
+        }
+    }
+}
+

@@ -12,30 +12,61 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Image menuToggleImage;
     [SerializeField] private Sprite openSprite;
     [SerializeField] private Sprite closeSprite;
-    
+
+    [Header("Optional HUD Auto-Hide")]
+    [SerializeField] private GameObject mobileControls;
+
+    private void Awake()
+    {
+        if (mobileControls == null)
+        {
+            mobileControls = GameObject.Find("MobileControls");
+        }
+    }
+
+    private void OnEnable()
+    {
+        PauseManager.OnPauseStateChanged += HandlePauseStateChanged;
+    }
+
+    private void OnDisable()
+    {
+        PauseManager.OnPauseStateChanged -= HandlePauseStateChanged;
+    }
+
+    private void HandlePauseStateChanged(bool isPaused)
+    {
+        if (mobileControls != null)
+        {
+            mobileControls.SetActive(!isPaused);
+        }
+    }
+
     public void ToggleMenu(CanvasGroup canvasGroup)
     {
-
         SetMenuState(statsMenu, false);
         SetMenuState(skillMenu, false);
         SetMenuState(questMenu, false);
 
-        SetMenuState(canvasGroup, true);
+        if (canvasGroup != null)
+        {
+            SetMenuState(canvasGroup, true);
+        }
     }
 
     public void ToggleMainMenu()
     {
         isMenuActive = !isMenuActive;
+
         if (isMenuActive)
-        {
-            Time.timeScale = 0;
-        }
+            PauseManager.RequestPause();
         else
-        {
-            Time.timeScale = 1;
-        }
+            PauseManager.ReleasePause();
+
         SetMenuState(menuBar, isMenuActive);
-        menuToggleImage.sprite = isMenuActive ? closeSprite : openSprite;
+
+        if (menuToggleImage != null)
+            menuToggleImage.sprite = isMenuActive ? closeSprite : openSprite;
 
         SetMenuState(statsMenu, false);
         SetMenuState(skillMenu, false);
@@ -44,6 +75,7 @@ public class UIManager : MonoBehaviour
 
     private void SetMenuState(CanvasGroup canvasGroup, bool isActive)
     {
+        if (canvasGroup == null) return;
         canvasGroup.alpha = isActive ? 1 : 0;
         canvasGroup.interactable = isActive;
         canvasGroup.blocksRaycasts = isActive;

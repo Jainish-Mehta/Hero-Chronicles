@@ -1,5 +1,5 @@
 sceneSetups:
-- path: Assets/Multiplayer/Scene/MultiplayerScene.unity
+- path: Assets/Scenes/SinglePlayerScene.unity
   isLoaded: 1
   isActive: 1
   isSubScene: 0

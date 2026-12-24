@@ -1,6 +1,4 @@
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine.InputSystem;
 
@@ -18,35 +16,43 @@ public class StatsUI : MonoBehaviour
 
     private void Update()
     {
-        if(Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if(statsOpen)
+            if (statsOpen)
             {
                 PauseManager.ReleasePause();
                 UpdateAllStats();
-                statsCanvas.alpha = 0;
-                statsCanvas.blocksRaycasts = false;
-                statsOpen = false;
+                SetStatsVisible(false);
             }
             else
             {
                 PauseManager.RequestPause();
                 UpdateAllStats();
-                statsCanvas.alpha = 1;
-                statsCanvas.blocksRaycasts = true;
-                statsOpen = true;
+                SetStatsVisible(true);
             }
-            
         }
+    }
+
+    private void SetStatsVisible(bool visible)
+    {
+        if (statsCanvas != null)
+        {
+            statsCanvas.alpha = visible ? 1 : 0;
+            statsCanvas.interactable = visible;
+            statsCanvas.blocksRaycasts = visible;
+        }
+        statsOpen = visible;
     }
 
     public void UpdateDamage()
     {
+        if (StatsManager.instance == null || statsSlots == null || statsSlots.Length < 1 || statsSlots[0] == null) return;
         statsSlots[0].GetComponentInChildren<TMP_Text>().text = "Damage: " + StatsManager.instance.damage.ToString();
     }
 
     public void UpdateSpeed()
     {
+        if (StatsManager.instance == null || statsSlots == null || statsSlots.Length < 2 || statsSlots[1] == null) return;
         statsSlots[1].GetComponentInChildren<TMP_Text>().text = "Speed: " + StatsManager.instance.speed.ToString();
     }
 

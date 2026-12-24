@@ -1,0 +1,1047 @@
+﻿
+===== ClientNetworkTransform.cs =====
+using Unity.Netcode.Components;
+using UnityEngine;
+
+// This forces the transform to listen to the CLIENT (Owner), not the Server.
+[DisallowMultipleComponent]
+public class ClientNetworkTransform : NetworkTransform
+{
+    // This function tells Netcode: "Do not let the Server control this object's position."
+    // "Let the Owner (the Player) control it instead."
+    protected override bool OnIsServerAuthoritative()
+    {
+        return false;
+    }
+}
+===== CombatAnimationBridge.cs =====
+using UnityEngine;
+
+public class CombatAnimationBridge : MonoBehaviour
+{
+    private Player_Combat combatScript;
+
+    private void Awake()
+    {
+        // Look for Player_Combat on the parent (Root) object
+        combatScript = GetComponentInParent<Player_Combat>();
+    }
+
+    // This matches the name of your Animation Event
+    public void DealDamage()
+    {
+        if (combatScript != null)
+        {
+            combatScript.DealDamage();
+        }
+    }
+
+    // This matches the name of your end-of-animation event
+    public void FinishAttack()
+    {
+        if (combatScript != null)
+        {
+            combatScript.FinishAttack();
+        }
+    }
+}
+===== ForceUniqueProfile.cs =====
+using UnityEngine;
+using Unity.Services.Core;
+using Unity.Services.Authentication;
+using System.Threading.Tasks;
+
+public static class ForceUniqueProfile
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static async void ForceUniqueInit()
+    {
+        try
+        {
+            // 1. Create the Unique ID String
+            string profileName = "Player_Main";
+
+#if UNITY_EDITOR
+                if (Application.dataPath.Contains("Clone")) 
+                {
+                    profileName = "Player_Clone"; 
+                }
+#endif
+
+            profileName += "_" + UnityEngine.Random.Range(1000, 9999);
+
+            // 2. Initialize Services with this Profile
+            // (This locks the ID before the Widgets wake up)
+            var options = new InitializationOptions();
+            options.SetProfile(profileName);
+
+            await UnityServices.InitializeAsync(options);
+
+            // 3. Clear the Old Token (The "Amnesia" Fix)
+            if (AuthenticationService.Instance.IsSignedIn)
+            {
+                AuthenticationService.Instance.SignOut();
+            }
+            AuthenticationService.Instance.ClearSessionToken();
+
+            Debug.Log($"[GOD MODE] ID Set to: {profileName}. Waiting for Widgets to Login...");
+
+            // --- STOP HERE ---
+            // We do NOT call SignInAnonymouslyAsync().
+            // The Default Widgets will wake up, see the services are ready, 
+            // and perform the login using the profile we just set.
+        }
+        catch (System.Exception ex)
+        {
+            // If it says "Already Initialized", that is fine, it means we were too slow 
+            // but the widgets likely picked up the right profile anyway.
+            Debug.LogWarning($"[GOD MODE] Status: {ex.Message}");
+        }
+    }
+}
+===== JoinByCode.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using Unity.Services.Multiplayer;
+using Unity.Netcode; // Needed to start the game client
+
+public class JoinByCode : MonoBehaviour
+{
+    [Header("UI References")]
+    public TMP_InputField codeInputField;
+    public Button joinButton;
+
+    void Start()
+    {
+        // 1. Setup Input Listener (Enable button only when text exists)
+        if (codeInputField != null)
+        {
+            codeInputField.onValueChanged.AddListener(OnCodeChanged);
+        }
+
+        // 2. Setup Button Listener
+        if (joinButton != null)
+        {
+            joinButton.onClick.AddListener(OnJoinClicked);
+            joinButton.interactable = false; // Start disabled
+        }
+    }
+
+    private void OnCodeChanged(string code)
+    {
+        if (joinButton != null)
+        {
+            // Enable button only if code is long enough (usually 6 chars)
+            joinButton.interactable = code.Length >= 1;
+        }
+    }
+
+    public async void OnJoinClicked()
+    {
+        if (codeInputField == null) return;
+        string code = codeInputField.text.Trim();
+
+        if (string.IsNullOrEmpty(code)) return;
+        if (joinButton != null) joinButton.interactable = false;
+
+        try
+        {
+            Debug.Log($"Attempting to join with code: {code}...");
+
+            // FIX: You must capture the result of the join task into the 'session' variable
+            var session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
+
+            // Now 'session' exists and we can grab the Name
+            string roomName = session.Name;
+            Debug.Log($"Joined Room: {roomName}");
+
+            if (NetworkManager.Singleton != null)
+            {
+                NetworkManager.Singleton.StartClient();
+
+                if (LobbyUIManager.Instance != null)
+                {
+                    // We pass the roomName we just grabbed above
+                    LobbyUIManager.Instance.SetRoomInfo(roomName, code);
+                }
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"Join Failed: {ex.Message}");
+            if (joinButton != null) joinButton.interactable = true;
+        }
+    }
+}
+===== LobbyProbe.cs =====
+using UnityEngine;
+using Unity.Services.Multiplayer;
+using System.Collections;
+
+public class LobbyProbe : MonoBehaviour
+{
+    // This script checks for rooms every 3 seconds automatically.
+
+    IEnumerator Start()
+    {
+        // Wait for login to finish
+        yield return new WaitForSeconds(2f);
+
+        while (true)
+        {
+            if (Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
+            {
+                CheckForRooms();
+            }
+            yield return new WaitForSeconds(3f); // Check every 3 seconds
+        }
+    }
+
+    async void CheckForRooms()
+    {
+        try
+        {
+            var options = new QuerySessionsOptions();
+            var results = await MultiplayerService.Instance.QuerySessionsAsync(options);
+
+            Debug.Log($"[PROBE] Cloud contains {results.Sessions.Count} rooms.");
+
+            foreach (var session in results.Sessions)
+            {
+                Debug.Log($"   -> Room: '{session.Name}' | Slots: {session.AvailableSlots} | ID: {session.Id}");
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning($"[PROBE] Search Error: {e.Message}");
+        }
+    }
+}
+===== LobbyUIManager.cs =====
+using UnityEngine;
+using TMPro;
+using Unity.Netcode;
+using System.Collections;
+using Unity.Collections;
+
+public class LobbyUIManager : NetworkBehaviour
+{
+    public static LobbyUIManager Instance;
+
+    [Header("Main Containers")]
+    public GameObject wholeLobbyMenu; // Parent of all buttons, BG, and panels
+    public GameObject roomHUDPanel;   // The In-Game HUD
+
+    [Header("UI Elements")]
+    public TMP_Text roomNameLabel;
+
+    [Header("Host Only UI")]
+    [Tooltip("Drag buttons like 'Start Game' here so Clients can't see them.")]
+    public GameObject[] hostOnlyElements;
+
+    [Header("References")]
+    public ModeSelector modeSelector;
+
+    private bool _isGameActive = false;
+
+    // Distributive Variable: Everyone reads, only Host writes.
+    private NetworkVariable<FixedString64Bytes> networkDisplayInfo = new NetworkVariable<FixedString64Bytes>(
+        "",
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
+    private void Awake()
+    {
+        if (Instance == null) Instance = this;
+    }
+
+    void Start()
+    {
+        // Initial local reset before any networking starts
+        ResetToMenu();
+        StartCoroutine(WatchNetworkState());
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        Debug.Log($"[LobbySync] {gameObject.name} Spawned. IsServer: {IsServer}, IsOwner: {IsOwner}");
+
+        // --- DISABLE HOST-ONLY UI FOR CLIENTS ---
+        if (!IsServer)
+        {
+            foreach (GameObject element in hostOnlyElements)
+            {
+                if (element != null) element.SetActive(false);
+            }
+        }
+
+        // --- SUBSCRIBE TO DISTRIBUTIVE UPDATES ---
+        networkDisplayInfo.OnValueChanged += OnInfoChanged;
+
+        // Force an immediate update if the Host already set the code
+        if (!string.IsNullOrEmpty(networkDisplayInfo.Value.ToString()))
+        {
+            UpdateLabel(networkDisplayInfo.Value.ToString());
+        }
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        if (networkDisplayInfo != null)
+            networkDisplayInfo.OnValueChanged -= OnInfoChanged;
+    }
+
+    private void OnInfoChanged(FixedString64Bytes previous, FixedString64Bytes current)
+    {
+        UpdateLabel(current.ToString());
+    }
+
+    private void UpdateLabel(string text)
+    {
+        if (roomNameLabel != null && !string.IsNullOrEmpty(text))
+        {
+            roomNameLabel.text = text;
+            Debug.Log($"[UI Sync] UI Text updated to: {text}");
+        }
+    }
+
+    IEnumerator WatchNetworkState()
+    {
+        while (true)
+        {
+            // Check if we are live on the network
+            bool connected = NetworkManager.Singleton != null &&
+                            (NetworkManager.Singleton.IsClient || NetworkManager.Singleton.IsServer);
+
+            if (connected && !_isGameActive)
+            {
+                _isGameActive = true;
+                EnterGameUI();
+            }
+            else if (!connected && _isGameActive)
+            {
+                _isGameActive = false;
+                ResetToMenu();
+            }
+            yield return new WaitForSeconds(0.5f);
+        }
+    }
+
+    private void EnterGameUI()
+    {
+        if (wholeLobbyMenu != null) wholeLobbyMenu.SetActive(false);
+        if (roomHUDPanel != null) roomHUDPanel.SetActive(true);
+    }
+
+    private void ResetToMenu()
+    {
+        if (wholeLobbyMenu != null) wholeLobbyMenu.SetActive(true);
+        if (roomHUDPanel != null) roomHUDPanel.SetActive(false);
+        if (modeSelector != null) modeSelector.OnBackClicked();
+    }
+
+    // Call this from your Session Creation script
+    public void SetRoomInfo(string roomName, string joinCode)
+    {
+        string combined = $"Room: {roomName}\nCode: {joinCode}";
+
+        if (IsServer)
+        {
+            // Update the variable for anyone joining later
+            networkDisplayInfo.Value = combined;
+            // Force an immediate update for anyone already in
+            SetRoomInfoClientRpc(combined);
+        }
+        else
+        {
+            UpdateLabel(combined);
+        }
+    }
+
+    [ClientRpc]
+    private void SetRoomInfoClientRpc(string info)
+    {
+        // Mirror the Host's room info on all client screens
+        if (!IsServer)
+        {
+            UpdateLabel(info);
+        }
+    }
+}
+===== ModeSelection.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class ModeSelector : MonoBehaviour
+{
+    [Header("Main Selection UI")]
+    public GameObject selectionCanvas; // The container for Host/Join/Code buttons
+
+    [Header("Sub-Panels")]
+    public GameObject createPanel;
+    public GameObject listPanel;
+    public GameObject useCodePanel;
+    public GameObject codeButton;
+
+    [Header("Background Elements")]
+    public GameObject listBackground; // Your background image
+
+    public TMP_Text USE;
+    public TMP_Text Back;
+
+    [Header("Logic Components to Freeze")]
+    [Tooltip("Drag the specific scripts (MobileCreateSession, etc.) here.")]
+    public MonoBehaviour hostLogicScript;
+    public MonoBehaviour listLogicScript;
+    public MonoBehaviour codeLogicScript;
+
+    [Header("Main Buttons")]
+    public Button hostModeButton;
+    public Button joinModeButton;
+    public Button useCodeButton;
+
+    private void Start()
+    {
+        // Force everything to a clean state at the start
+        OnBackClicked();
+
+        // Setup Button Listeners
+        if (hostModeButton != null) hostModeButton.onClick.AddListener(OnHostClicked);
+        if (joinModeButton != null) joinModeButton.onClick.AddListener(OnJoinClicked);
+        if (useCodeButton != null) useCodeButton.onClick.AddListener(OnUseCodeClicked);
+    }
+
+    public void OnHostClicked()
+    {
+        // 1. Hide the main menu buttons
+        selectionCanvas?.SetActive(false);
+
+        // 2. Hide the background and Join UI elements explicitly
+        listBackground?.SetActive(false);
+        listPanel?.SetActive(false); // Add this to ensure Join list is gone
+        useCodePanel?.SetActive(false); // Add this to ensure Code entry is gone
+        codeButton?.SetActive(false);
+
+        // 3. Show ONLY the host/create panel
+        ShowOnlyPanel(createPanel);
+
+        // 4. Kill the logic for searching for rooms
+        ToggleLogic(true, false, false);
+    }
+
+    public void OnJoinClicked()
+    {
+        // Change: Instead of hiding the whole selection UI, 
+        // we keep it active so the "Use Code" button is still reachable.
+        // Or, if you want it to look like a separate page, use the logic below:
+
+        selectionCanvas?.SetActive(false);
+        listBackground?.SetActive(true);
+        codeButton?.SetActive(true);
+        USE.gameObject.SetActive(true);
+        Back.gameObject.SetActive(false);
+        ShowOnlyPanel(listPanel);
+
+        // This ensures the List Logic is running so it can find rooms
+        ToggleLogic(false, true, true);
+    }
+
+    public void OnUseCodeClicked()
+    {
+        // Toggle Logic
+        if (useCodePanel != null && useCodePanel.activeSelf)
+        {
+            OnJoinClicked();
+            return;
+        }
+
+        selectionCanvas?.SetActive(false); // Hide buttons so the Input Field is clear
+        listBackground?.SetActive(false);
+        ShowOnlyPanel(useCodePanel);
+        ToggleLogic(false, false, true);
+        Back.gameObject.SetActive(true);
+        USE.gameObject.SetActive(false);
+    }
+
+    public void OnBackClicked()
+    {
+        // Disable all multiplayer logic so they don't run in the background
+        ToggleLogic(false, false, false);
+
+        // Reset UI visibility
+        if (createPanel != null) createPanel.SetActive(false);
+        if (listPanel != null) listPanel.SetActive(false);
+        if (useCodePanel != null) useCodePanel.SetActive(false);
+        if (listBackground != null) listBackground.SetActive(false);
+
+        if (selectionCanvas != null) selectionCanvas.SetActive(true);
+    }
+
+    private void ShowOnlyPanel(GameObject panelToShow)
+    {
+        if (createPanel != null) createPanel.SetActive(panelToShow == createPanel);
+        if (listPanel != null) listPanel.SetActive(panelToShow == listPanel);
+        if (useCodePanel != null) useCodePanel.SetActive(panelToShow == useCodePanel);
+    }
+
+    private void ToggleLogic(bool host, bool list, bool code)
+    {
+        //if (hostLogicScript != null) hostLogicScript.enabled = host;
+        if (listLogicScript != null) listLogicScript.enabled = list;
+        if (codeLogicScript != null) codeLogicScript.enabled = code;
+    }
+}
+===== NewCreateSession.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using Unity.Services.Multiplayer;
+using UnityEngine.InputSystem;
+using Unity.Netcode; // Required to start the host
+
+public class MobileCreateSession : MonoBehaviour
+{
+    [Header("Main UI (To Hide)")]
+    public GameObject createSessionPanel; // The hosting sub-panel
+    public TMP_InputField sessionNameInput;
+    public Button createButton;
+
+    [Header("HUD (To Show)")]
+    public GameObject roomHUDPanel;
+    public TMP_Text roomNameLabel;
+
+    void Start()
+    {
+        // Setup Listeners
+        if (sessionNameInput != null)
+        {
+            sessionNameInput.onEndEdit.AddListener(OnInputSubmit);
+            sessionNameInput.onValueChanged.AddListener(OnInputValueChanged);
+        }
+
+        if (createButton != null)
+        {
+            createButton.onClick.AddListener(CreateSession);
+            createButton.interactable = false;
+        }
+
+        // Initialize state
+        if (roomHUDPanel != null) roomHUDPanel.SetActive(false);
+        if (createSessionPanel != null) createSessionPanel.SetActive(true);
+    }
+
+    private void OnInputSubmit(string value)
+    {
+        bool shouldSubmit = false;
+
+        // Handle PC Enter Key
+        if (Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame))
+            shouldSubmit = true;
+
+        // Handle Mobile Submission
+        if (Application.isMobilePlatform || TouchScreenKeyboard.isSupported)
+            shouldSubmit = true;
+
+        if (shouldSubmit && !string.IsNullOrEmpty(value))
+            CreateSession();
+    }
+
+    private void OnInputValueChanged(string value)
+    {
+        if (createButton != null)
+            createButton.interactable = !string.IsNullOrEmpty(value);
+    }
+
+    public async void CreateSession()
+    {
+        if (sessionNameInput == null) return;
+        string roomName = sessionNameInput.text.Trim();
+        if (string.IsNullOrEmpty(roomName)) return;
+
+        // Prevent double-clicking
+        if (createButton != null) createButton.interactable = false;
+
+        try
+        {
+            Debug.Log($"Attempting to create session: {roomName}...");
+
+            var options = new SessionOptions
+            {
+                Name = roomName,
+                MaxPlayers = 16,
+                IsPrivate = false
+            }.WithRelayNetwork();
+
+            // 1. Create the Session via Unity Services
+            var session = await MultiplayerService.Instance.CreateSessionAsync(options);
+
+            string joinCode = session.Code;
+            Debug.Log($"Session '{roomName}' Created! Join Code: {joinCode}");
+
+            // 2. IMPORTANT: Start the Netcode Host
+            // Without this, players can't actually connect to your player object
+            if (NetworkManager.Singleton != null)
+            {
+                NetworkManager.Singleton.StartHost();
+            }
+
+            // 3. UI SWITCH LOGIC
+            // We hide this specific sub-panel. 
+            // Note: LobbyUIManager will handle hiding the Background/Selection buttons automatically.
+            if (createSessionPanel != null) createSessionPanel.SetActive(false);
+            if (roomHUDPanel != null) roomHUDPanel.SetActive(true);
+
+            // 4. DISPLAY Name and Code in HUD
+            if (roomNameLabel != null)
+            {
+                roomNameLabel.text = $"Room: {roomName}\nCode: {joinCode}";
+            }
+
+            // 5. Update the Global UI Manager
+            if (LobbyUIManager.Instance != null)
+            {
+                LobbyUIManager.Instance.SetRoomInfo(roomName, joinCode);
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"Session Creation Failed: {ex.Message}");
+            // Re-enable button so user can try again or fix the name
+            if (createButton != null) createButton.interactable = true;
+        }
+    }
+}
+===== PlayerControls.cs =====
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Unity.Netcode;
+using Unity.Cinemachine; // If error, try: Unity.Cinemachine
+
+public class PlayerController : NetworkBehaviour
+{
+    private Camera _mainCamera;
+
+    public Rigidbody2D rb;
+    public int facingDirection = 1;
+    public Animator animator;
+
+    private bool isKnockback;
+    public bool isShooting;
+
+    public Transform AttackPoint;
+
+    // We only focus on Combat (Sword) now
+    public Player_Combat playerCombat;
+    public Player_Spear playerSpear;
+    public SimpleJoystick joystick;
+    public Player_ChangeEquipment equipment;
+
+    private Vector2 moveInput;
+    private float moveSpeed = 5f;
+
+    private void Awake()
+    {
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        _mainCamera = UnityEngine.Camera.main;
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        if (IsOwner)
+        {
+            var virtualCam = FindFirstObjectByType<CinemachineCamera>(); // Or CinemachineCamera for Unity 6
+            if (virtualCam != null)
+            {
+                virtualCam.Follow = this.transform;
+            }
+        }
+    }
+
+    private void Update()
+    {
+        if (!IsOwner) return;
+        if (!gameObject.activeInHierarchy) return;
+
+        // --- ATTACK INPUTS (Keyboard) ---
+        if (Keyboard.current != null)
+        {
+            // Just Sword Attack
+            if (Keyboard.current.spaceKey.wasPressedThisFrame && playerCombat.enabled)
+            {
+                playerCombat.Attack();
+            }
+
+            // --- COMMENTED OUT SPEAR/OTHER INPUTS ---
+            /*
+            if (Keyboard.current.kKey.wasPressedThisFrame && playerSpear.enabled)
+            {
+                playerSpear.Spearing();
+            }
+            */
+        }
+
+        // --- MOVEMENT INPUTS ---
+        float x = 0;
+        float y = 0;
+
+        if (joystick != null && (joystick.Horizontal != 0 || joystick.Vertical != 0))
+        {
+            x = joystick.Horizontal;
+            y = joystick.Vertical;
+        }
+        else if (Keyboard.current != null)
+        {
+            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) x -= 1;
+            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) x += 1;
+            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) y -= 1;
+            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) y += 1;
+        }
+
+        moveInput = new Vector2(x, y).normalized;
+    }
+
+    void FixedUpdate()
+    {
+        if (!IsOwner) return;
+        if (!gameObject.activeInHierarchy) return;
+
+        if (isShooting)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+        else if (!isKnockback)
+        {
+            float horizontal = moveInput.x;
+            float vertical = moveInput.y;
+
+            if ((horizontal > 0 && transform.localScale.x < 0) || (horizontal < 0 && transform.localScale.x > 0))
+            {
+                Flip();
+            }
+
+            if (animator != null)
+            {
+                animator.SetFloat("horizontal", Mathf.Abs(horizontal));
+                animator.SetFloat("vertical", Mathf.Abs(vertical));
+            }
+
+            rb.linearVelocity = new Vector2(horizontal * moveSpeed, vertical * moveSpeed);
+        }
+    }
+
+    void Flip()
+    {
+        facingDirection *= -1;
+        transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
+    }
+
+    // --- MOBILE BUTTON LOGIC (FORCED TO SWORD) ---
+    public void AttackButton()
+    {
+        if (!IsOwner) return;
+
+        // Directly call Sword Attack
+        if (playerCombat != null && playerCombat.enabled)
+        {
+            playerCombat.Attack();
+        }
+
+        /* --- COMMENTED OUT EQUIPMENT SWITCHING ---
+        switch (equipment.currentWeapon)
+        {
+            case Player_ChangeEquipment.WeaponType.Sword: equipment.combat.Attack(); break;
+            case Player_ChangeEquipment.WeaponType.Bow: equipment.bow.StartShoot(); break;
+            case Player_ChangeEquipment.WeaponType.Spear: equipment.spear.Attack(); break;
+        }
+        */
+    }
+
+    // --- NETWORKED KNOCKBACK ---
+    public void KnockbackFromNetwork(Vector3 attackerPos, float force, float stunTime)
+    {
+        if (!IsOwner) return;
+        isKnockback = true;
+        Vector2 direction = (transform.position - attackerPos).normalized;
+        rb.linearVelocity = direction * force;
+        StartCoroutine(KnockbackCounter(stunTime));
+    }
+
+    IEnumerator KnockbackCounter(float duration)
+    {
+        if (!gameObject.activeInHierarchy) yield break;
+        yield return new WaitForSeconds(duration);
+        rb.linearVelocity = Vector2.zero;
+        isKnockback = false;
+    }
+}
+===== Player_SortingSync.cs =====
+using UnityEngine;
+using Unity.Netcode;
+
+public class Player_SortingSync : NetworkBehaviour
+{
+    private SpriteRenderer sr;
+
+    [Header("Hierarchy References")]
+    [Tooltip("Drag the child object containing your SpriteRenderer here.")]
+    public Transform visualsChild;
+
+    public NetworkVariable<int> netSortingOrder = new NetworkVariable<int>(
+        9,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
+    private void Awake()
+    {
+        // 1. Try to find the SpriteRenderer on the visualsChild if assigned
+        if (visualsChild != null)
+        {
+            sr = visualsChild.GetComponent<SpriteRenderer>();
+        }
+
+        // 2. Fallback: Search all children if visualsChild wasn't assigned
+        if (sr == null)
+        {
+            sr = GetComponentInChildren<SpriteRenderer>();
+        }
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        netSortingOrder.OnValueChanged += OnOrderChanged;
+        UpdateSprite(netSortingOrder.Value);
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        netSortingOrder.OnValueChanged -= OnOrderChanged;
+    }
+
+    private void OnOrderChanged(int previousValue, int newValue)
+    {
+        UpdateSprite(newValue);
+    }
+
+    private void UpdateSprite(int order)
+    {
+        // Ensure we have the reference, specifically looking at the child
+        if (sr == null && visualsChild != null) sr = visualsChild.GetComponent<SpriteRenderer>();
+
+        if (sr != null)
+        {
+            sr.sortingOrder = order;
+            Debug.Log($"[Sync] Updated {name} Visuals Sorting Order to {order}");
+        }
+    }
+
+    public void SetSortingOrder(int newOrder)
+    {
+        if (IsServer)
+        {
+            if (netSortingOrder.Value != newOrder)
+            {
+                netSortingOrder.Value = newOrder;
+            }
+        }
+        else if (IsOwner)
+        {
+            RequestOrderChangeRpc(newOrder);
+        }
+    }
+
+    [Rpc(SendTo.Server)]
+    private void RequestOrderChangeRpc(int newOrder)
+    {
+        netSortingOrder.Value = newOrder;
+    }
+}
+===== Player_StartupIgnore.cs =====
+using UnityEngine;
+using Unity.Netcode;
+
+public class Player_StartupIgnore : NetworkBehaviour
+{
+    // Tags allow us to find the walls without dragging them 100 times
+    public string boundaryTag = "Boundary";
+
+    public override void OnNetworkSpawn()
+    {
+        if (!IsOwner) return;
+
+        Collider2D[] myColliders = GetComponents<Collider2D>();
+        GameObject[] walls = GameObject.FindGameObjectsWithTag(boundaryTag);
+
+        foreach (Collider2D myCol in myColliders)
+        {
+            if (myCol.isTrigger) continue; // Don't worry about attack triggers
+
+            foreach (GameObject wall in walls)
+            {
+                Collider2D wallCol = wall.GetComponent<Collider2D>();
+                if (wallCol == null) wallCol = wall.GetComponent<CompositeCollider2D>();
+
+                if (wallCol != null)
+                {
+                    // TRUE = IGNORE (Walk through wall)
+                    Physics2D.IgnoreCollision(myCol, wallCol, true);
+                }
+            }
+        }
+    }
+}
+===== RoomListItem.cs =====
+using UnityEngine;
+using TMPro;
+using UnityEngine.UI;
+
+public class RoomListItem : MonoBehaviour
+{
+    [Header("UI Components")]
+    public TMP_Text roomNameText;    // Drag "Name Text" here
+    public TMP_Text playerCountText; // Drag "Count Text" here
+    public Button joinButton;        // Drag the "Join Button" here
+
+    // The Manager calls this function to fill in the data
+    public void Setup(string name, int currentPlayers, int maxPlayers, System.Action onJoinClick)
+    {
+        // 1. Fill Text
+        if (roomNameText != null)
+            roomNameText.text = name;
+
+        if (playerCountText != null)
+            playerCountText.text = $"{currentPlayers}/{maxPlayers}";
+
+        // 2. Setup Button Click
+        if (joinButton != null)
+        {
+            joinButton.onClick.RemoveAllListeners();
+            joinButton.onClick.AddListener(() => onJoinClick());
+        }
+    }
+}
+===== SafeLobbyList.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using Unity.Services.Multiplayer;
+using Unity.Services.Core;
+using Unity.Services.Authentication;
+using System.Collections.Generic;
+using Unity.Netcode;
+
+public class SafeLobbyList : MonoBehaviour
+{
+    [Header("UI References")]
+    public Transform contentParent;
+    public GameObject roomButtonPrefab;
+    public Button refreshButton;
+
+    private async void Start()
+    {
+        try
+        {
+            var initOptions = new InitializationOptions();
+            // Unique profile for ParrelSync clones
+            string profileName = "Player_" + UnityEngine.Random.Range(1, 10000);
+            initOptions.SetProfile(profileName);
+
+            if (UnityServices.State == ServicesInitializationState.Uninitialized)
+            {
+                await UnityServices.InitializeAsync(initOptions);
+            }
+
+            if (!AuthenticationService.Instance.IsSignedIn)
+            {
+                await AuthenticationService.Instance.SignInAnonymouslyAsync();
+                Debug.Log($"Client Signed in as: {AuthenticationService.Instance.PlayerId}");
+            }
+
+            if (refreshButton != null)
+                refreshButton.onClick.AddListener(RefreshList);
+
+            if (AuthenticationService.Instance.IsSignedIn)
+            {
+                RefreshList();
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning($"Initialization/Login Error: {ex.Message}");
+        }
+    }
+
+    public async void RefreshList()
+    {
+        if (!UnityServices.State.Equals(ServicesInitializationState.Initialized) ||
+            !AuthenticationService.Instance.IsSignedIn)
+        {
+            Debug.LogWarning("Cannot refresh list: You are not logged in yet.");
+            return;
+        }
+
+        // Clear old buttons
+        foreach (Transform child in contentParent)
+        {
+            Destroy(child.gameObject);
+        }
+
+        try
+        {
+            var options = new QuerySessionsOptions();
+            var queryResult = await MultiplayerService.Instance.QuerySessionsAsync(options);
+
+            foreach (var session in queryResult.Sessions)
+            {
+                GameObject newBtn = Instantiate(roomButtonPrefab, contentParent);
+                var itemScript = newBtn.GetComponent<RoomListItem>();
+
+                if (itemScript != null)
+                {
+                    string sessionId = session.Id;
+                    string sessionName = session.Name; // Capture the name
+                    int currentPlayers = session.MaxPlayers - session.AvailableSlots;
+
+                    itemScript.Setup(
+                        sessionName,
+                        currentPlayers,
+                        session.MaxPlayers,
+                        () => JoinGame(sessionId, sessionName) // Pass name to Join
+                    );
+                }
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning($"Failed to load list: {ex.Message}");
+        }
+    }
+
+    private async void JoinGame(string sessionId, string sessionName)
+    {
+        try
+        {
+            await MultiplayerService.Instance.JoinSessionByIdAsync(sessionId);
+
+            if (NetworkManager.Singleton != null)
+            {
+                NetworkManager.Singleton.StartClient();
+
+                // PUSH INFO TO HUD: This makes the LobbyUIManager hide the menu
+                if (LobbyUIManager.Instance != null)
+                {
+                    LobbyUIManager.Instance.SetRoomInfo(sessionName, "Lobby List");
+                }
+            }
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"Join Failed: {ex.Message}");
+            RefreshList();
+        }
+    }
+}

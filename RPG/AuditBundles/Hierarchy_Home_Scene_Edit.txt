@@ -1,0 +1,43 @@
+﻿===== HIERARCHY: Home Scene (EDIT MODE) =====
+
+- Main Camera [ON] (Tag:MainCamera, Layer:Default) | Camera, AudioListener[OFF]
+- Home [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, SceneChanger, CanvasGroup, RestUIAlpha, BGMManager, AudioSource, AudioListener
+  - BG-Image [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - GameType [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+      - Image [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+        - Welcome [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - Backing [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, GridLayoutGroup[OFF]
+        - Single Player [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - Single Player Text [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - Multiplayer [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - Multiplayer Text [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - Settings [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+        - Settings Icon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - SidePanel [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+      - Image [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+  - MessageCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CloseButtonScript, CanvasGroup
+    - BG-Image [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+      - Messsage Box [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - Button [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+        - Image [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+  - Settings Canvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup, CloseButtonScript, OpenButtonScrpt
+    - BG-Image [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+      - Backing [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+        - Close Button [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - Image [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+        - Settings Text [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - Functions [ON] (Tag:Untagged, Layer:UI) | RectTransform, GridLayoutGroup
+          - Function Bg [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Image [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Function Text [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - +Volume Button [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+              - + [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - -Volume Button [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+              - - [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Mute [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+              - mute  [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+        - Save [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - Text (TMP) [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+- Fade [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
+  - BlackImg [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Animator, FadeInOut
+- EventSystem [ON] (Tag:Untagged, Layer:Default) | EventSystem, InputSystemUIInputModule

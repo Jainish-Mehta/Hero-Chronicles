@@ -13,6 +13,8 @@ public class Player_ChangeEquipment : MonoBehaviour
 
     void Update()
     {
+        if (Keyboard.current == null) return;
+
         if (Keyboard.current.digit1Key.wasPressedThisFrame)
             EquipSword();
         if (Keyboard.current.digit2Key.wasPressedThisFrame)
@@ -25,40 +27,49 @@ public class Player_ChangeEquipment : MonoBehaviour
     {
         currentWeapon = WeaponType.Bow;
 
-        combat.enabled = false;
-        bow.enabled = true;
-        spear.enabled = false;
+        if (combat != null) combat.enabled = false;
+        if (bow != null) bow.enabled = true;
+        if (spear != null) spear.enabled = false;
 
-        animator.SetLayerWeight(0, 1); // Base locomotion ON
-        animator.SetLayerWeight(1, 1); // Bow layer ON
-        animator.SetLayerWeight(2, 0); // Spear layer OFF
+        if (animator != null)
+        {
+            animator.SetLayerWeight(0, 1);
+            animator.SetLayerWeight(1, 1);
+            animator.SetLayerWeight(2, 0);
+        }
     }
 
     public void EquipSpear()
     {
         currentWeapon = WeaponType.Spear;
 
-        combat.enabled = false;
-        bow.enabled = false;
-        spear.enabled = true;
+        if (combat != null) combat.enabled = false;
+        if (bow != null) bow.enabled = false;
+        if (spear != null) spear.enabled = true;
 
-        animator.SetLayerWeight(0, 1);
-        animator.SetLayerWeight(1, 0);
-        animator.SetLayerWeight(2, 1);
-        StatsManager.instance.weaponRange = 1.5f;
+        if (animator != null)
+        {
+            animator.SetLayerWeight(0, 1);
+            animator.SetLayerWeight(1, 0);
+            animator.SetLayerWeight(2, 1);
+        }
+        if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1.5f;
     }
 
     public void EquipSword()
     {
         currentWeapon = WeaponType.Sword;
 
-        combat.enabled = true;
-        bow.enabled = false;
-        spear.enabled = false;
+        if (combat != null) combat.enabled = true;
+        if (bow != null) bow.enabled = false;
+        if (spear != null) spear.enabled = false;
 
-        animator.SetLayerWeight(0, 1);
-        animator.SetLayerWeight(1, 0);
-        animator.SetLayerWeight(2, 0);
-        StatsManager.instance.weaponRange = 1f;
+        if (animator != null)
+        {
+            animator.SetLayerWeight(0, 1);
+            animator.SetLayerWeight(1, 0);
+            animator.SetLayerWeight(2, 0);
+        }
+        if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1f;
     }
 }

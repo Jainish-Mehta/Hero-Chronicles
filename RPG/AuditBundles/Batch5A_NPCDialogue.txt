@@ -1,0 +1,925 @@
+﻿
+===== C:\Games\Dungeon\RPG\Assets\Scripts\Dialogue\DialogueNextPage.cs =====
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using System.Collections.Generic;
+
+public class DialogueNextPage : MonoBehaviour
+{
+    public TextMeshProUGUI dialogueText;
+    public int currentPage = 1;
+    private CanvasGroup dialogueCanvas;
+
+    private void Start()
+    {
+        dialogueCanvas = dialogueText.GetComponentInParent<CanvasGroup>();
+        if (dialogueCanvas == null)
+        {
+            Debug.LogError("CanvasGroup not found in parent hierarchy.");
+        }
+    }
+
+    void Update()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            if (IsPointerOverText())
+            {
+                dialogueText.ForceMeshUpdate();
+                int totalPages = dialogueText.textInfo.pageCount;
+
+                if (currentPage < totalPages)
+                {
+                    currentPage++;
+                    dialogueText.pageToDisplay = currentPage;
+                }
+                else
+                {
+                    dialogueCanvas.alpha = 0;
+                    currentPage = 1;
+                    dialogueText.pageToDisplay = currentPage;
+                    dialogueCanvas.interactable = false;
+                    dialogueCanvas.blocksRaycasts = false;
+                }
+            }
+        }
+    }
+
+    bool IsPointerOverText()
+    {
+        PointerEventData pointerData = new PointerEventData(EventSystem.current)
+        {
+            position = Input.mousePosition
+        };
+
+        List<RaycastResult> results = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(pointerData, results);
+
+        foreach (RaycastResult result in results)
+        {
+            if (result.gameObject == dialogueText.gameObject)
+                return true;
+        }
+
+        return false;
+    }
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\ActorSO.cs =====
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "ActorSO", menuName = "Dialogue/NPC")]
+public class ActorSO : ScriptableObject
+{
+    public string actorName;
+    public Sprite portrait;
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\DialogueSO.cs =====
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "DialogueSO", menuName = "Dialogue/DialogueNode")]
+public class DialogueSO : ScriptableObject
+{
+    public DialogueLine[] dialogueLines;
+    public DialogueOption[] dialogueOptions;
+
+    [Header("Conditional Requirements (Optional)")]
+    public ActorSO[] requiredActors;
+    public LocationSO[] requiredLocations;
+    public ItemSO[] requiredItems;
+
+    [Space(10)]
+    [Header("Quest SO Requirement")]
+    public QuestSO requiredQuestSO;
+    public QuestState soQuestRequirementState = QuestState.NotStarted;
+
+    [Space(5)]
+    [Header("Quest String ID Requirement")]
+    public string requiredQuestId;
+    public QuestState stringQuestRequirementState = QuestState.NotStarted;
+
+    [Space(10)]
+    public int priority;
+
+    [Header("Quest Trigger (Optional)")]
+    [Tooltip("Trigger a state change using a Scriptable Object reference")]
+    public QuestSO questSOToTrigger;
+    public QuestState soTriggerState;
+
+    [Space(5)]
+    [Tooltip("Trigger a state change using a manual string ID")]
+    public string questIdToTrigger;
+    public QuestState stringTriggerState;
+
+    public bool isConditionMet()
+    {
+        if (requiredActors != null && requiredActors.Length > 0)
+        {
+            if (GameManager.Instance.DialogueHistoryTracker == null) return false;
+            foreach (var actor in requiredActors)
+            {
+                if (actor != null && !GameManager.Instance.DialogueHistoryTracker.HasSpokenWith(actor))
+                    return false;
+            }
+        }
+
+        if (requiredLocations != null && requiredLocations.Length > 0)
+        {
+            if (GameManager.Instance.LocationHistoryTracker == null) return false;
+            foreach (var location in requiredLocations)
+            {
+                if (location != null && !GameManager.Instance.LocationHistoryTracker.HasVisited(location))
+                    return false;
+            }
+        }
+
+        if (requiredItems != null && requiredItems.Length > 0)
+        {
+            foreach (var item in requiredItems)
+            {
+                if (item != null && !GameManager.Instance.inventoryManager.HasItem(item))
+                    return false;
+            }
+        }
+
+        if (requiredQuestSO != null) 
+        { 
+            if (QuestManager.Instance == null) 
+            { 
+                Debug.LogWarning("QuestManager instance missing!"); 
+                return false; 
+            } 
+            bool stateMatches = QuestManager.Instance.GetQuestState(requiredQuestSO.questId) == soQuestRequirementState; 
+            bool isComplete = GameManager.Instance.newQuestManager.IsQuestComplete(requiredQuestSO); 
+            if (!stateMatches && !isComplete) 
+            { 
+                Debug.Log("Quest did not complete in either system"); 
+                return false; 
+            } 
+        }
+
+
+        if (!string.IsNullOrEmpty(requiredQuestId))
+        {
+            if (QuestManager.Instance == null)
+            {
+                Debug.LogWarning("QuestManager instance missing!");
+                return false;
+            }
+
+            if (QuestManager.Instance.GetQuestState(requiredQuestId) != stringQuestRequirementState)
+                return false;
+        }
+
+        return true;
+    }
+
+    public void ExecuteQuestTriggers()
+    {
+        if (QuestManager.Instance == null) return;
+
+        if (questSOToTrigger != null)
+        {
+            QuestManager.Instance.SetQuestState(questSOToTrigger.questId, soTriggerState);
+            Debug.Log($"Triggered SO Quest: {questSOToTrigger.questId} to {soTriggerState}");
+        }
+
+        if (!string.IsNullOrEmpty(questIdToTrigger))
+        {
+            QuestManager.Instance.SetQuestState(questIdToTrigger, stringTriggerState);
+            Debug.Log($"Triggered String Quest: {questIdToTrigger} to {stringTriggerState}");
+        }
+    }
+}
+
+[System.Serializable]
+public class DialogueLine
+{
+    public ActorSO actor;
+    [TextArea(3, 5)] public string text;
+}
+
+[System.Serializable]
+public class DialogueOption
+{
+    public string optionText;
+    public DialogueSO nextDialogue;
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\NPC.cs =====
+using UnityEngine;
+using System.Collections;
+
+public class NPC : MonoBehaviour
+{
+    public enum NPCState
+    {
+        Default,
+        Idle,
+        Mover,
+        Wanderer,
+        Talker
+    }
+    public NPCState currentState = NPCState.Mover;
+    private NPCState defaultState;
+
+    public NPC_Movement npcMovement;
+    public NPC_Talk npcTalk;
+    public NPC_Wanderer npcWanderer;
+
+    public Animator animator;
+
+
+    void Start()
+    {
+        defaultState = currentState;
+        SwitchState(currentState);
+    }
+
+    public void SwitchState(NPCState newState)
+    {
+        currentState = newState;
+
+        npcMovement.enabled = newState == NPCState.Mover;
+        npcWanderer.enabled = newState == NPCState.Wanderer;
+        npcTalk.enabled = newState == NPCState.Talker;
+
+        if (newState == NPCState.Idle || newState == NPCState.Talker)
+        {
+            animator.Play("NPC_Idle");
+        }
+        else
+        {
+            if (gameObject.activeSelf == false)
+            {
+                return;
+            }
+            StartCoroutine(Walk());
+        }
+    }
+
+    IEnumerator Walk()
+    {
+        yield return new WaitForSeconds(1);
+        animator.Play("NPC_Walk");
+    }
+
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            SwitchState(NPCState.Talker);
+            npcMovement.isPaused = true;
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            SwitchState(defaultState);
+            npcMovement.isPaused = false;
+        }
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\NPC_Movement.cs =====
+using System.Collections;
+using UnityEngine;
+
+public class NPC_Movement : MonoBehaviour
+{
+    public Vector2[] patrolPoints;
+    public Vector2 target;
+
+    public float speed = 2f;
+    public float pauseDuration = 1f;
+    public float facingDirection = 1;
+    private int currentPointIndex = 0;
+
+    public bool isPaused =false;
+
+    private Rigidbody2D rb;
+    private Animator animator;
+
+    private void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        animator = GetComponentInChildren<Animator>();
+        StartCoroutine(SetPatrolIndex());
+    }
+
+    void Update()
+    {
+        if(isPaused)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+        Vector2 direction = (Vector3)target - transform.position;
+        if(direction.x < 0 && transform.localScale.x > 0 || direction.x > 0 && transform.localScale.x < 0)
+        {
+            transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
+        }
+        rb.linearVelocity = direction.normalized * speed;
+
+        if(Vector2.Distance(transform.position, target) < 0.1f)
+        {
+            StartCoroutine(SetPatrolIndex());
+        }
+    }
+
+    IEnumerator SetPatrolIndex()
+    {
+        isPaused = true;
+        animator.Play("NPC_Idle");
+        yield return new WaitForSeconds(pauseDuration);
+        currentPointIndex = (currentPointIndex + 1)%patrolPoints.Length;
+        target = patrolPoints[currentPointIndex];
+        if (!enabled)
+            yield break;
+        isPaused = false;
+        animator.Play("NPC_Walk");
+    }
+
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\NPC_Talk.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.InputSystem;
+
+public class NPC_Talk : MonoBehaviour
+{
+    private Rigidbody2D rb;
+    private Animator animator;
+    public Animator interactionAnimator;
+
+    [Header("Dialogue Setup")]
+    public List<DialogueSO> Conversations = new List<DialogueSO>();
+    public DialogueSO currentConversation;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        animator = GetComponentInChildren<Animator>();
+    }
+
+    private void Start()
+    {
+        QuestEvents.OnQuestAccepted += OnQuestAccepted_RemoveOfferings;
+    }
+
+    private void OnDestroy()
+    {
+        QuestEvents.OnQuestAccepted -= OnQuestAccepted_RemoveOfferings;
+    }
+
+    private void OnEnable()
+    {
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.linearVelocity = Vector2.zero;
+            if (animator != null) animator.Play("NPC_Idle");
+            if (interactionAnimator != null) interactionAnimator.Play("Open");
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (interactionAnimator != null) interactionAnimator.Play("Close");
+        if (rb != null) rb.bodyType = RigidbodyType2D.Dynamic;
+    }
+
+    private void Update()
+    {
+        var dialogueManager = GameManager.Instance.DialogueManager;
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+    if (Keyboard.current.fKey.wasPressedThisFrame)
+        TryTalk();
+
+    if (Mouse.current.leftButton.wasPressedThisFrame)
+    {
+        // If dialogue is active, advance it
+        if (dialogueManager.isDialogueActive)
+            dialogueManager.NextDialogue();
+        else
+            CheckTap(Mouse.current.position.ReadValue());
+    }
+#endif
+
+#if UNITY_ANDROID || UNITY_IOS
+    if (Touchscreen.current != null &&
+        Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+    {
+        Vector2 touchPos = Touchscreen.current.primaryTouch.position.ReadValue();
+        
+        // If dialogue is active, advance it
+        if (dialogueManager.isDialogueActive)
+            dialogueManager.NextDialogue();
+        else
+            CheckTap(touchPos);
+    }
+#endif
+    }
+
+
+
+    private void CheckTap(Vector2 screenPos)
+    {
+        Vector2 worldPos = Camera.main.ScreenToWorldPoint(screenPos);
+        Collider2D[] hits = Physics2D.OverlapPointAll(worldPos);
+
+        foreach (var hit in hits)
+        {
+            if (hit.gameObject == gameObject)
+            {
+                TryTalk();
+                break;
+            }
+        }
+    }
+
+    public void TryTalk()
+    {
+        var dialogueManager = GameManager.Instance.DialogueManager;
+
+        if (dialogueManager.isDialogueActive)
+        {
+            dialogueManager.NextDialogue();
+            return;
+        }
+
+        if (!dialogueManager.CanStartDialogue())
+            return;
+
+        CheckForNewConversation();
+
+        if (currentConversation == null)
+            return;
+
+        if (currentConversation.requiredQuestSO != null &&
+            currentConversation.soQuestRequirementState == QuestState.Completed)
+        {
+            QuestManager.Instance.TryHandInQuest(
+                currentConversation.requiredQuestSO,
+                transform.position
+            );
+        }
+
+        currentConversation.ExecuteQuestTriggers();
+        dialogueManager.StartDialogue(currentConversation);
+    }
+
+    private void CheckForNewConversation()
+    {
+        currentConversation = null;
+        Conversations.Sort((a, b) => b.priority.CompareTo(a.priority));
+        foreach (var convo in Conversations)
+        {
+            if (convo != null && convo.isConditionMet())
+            {
+                currentConversation = convo;
+                break;
+            }
+        }
+    }
+
+    private void OnQuestAccepted_RemoveOfferings(QuestSO acceptedQuest)
+    {
+        if (Conversations == null) return;
+        Conversations.RemoveAll(convo => convo != null && convo.questSOToTrigger == acceptedQuest);
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\NPC_Wanderer.cs =====
+using UnityEngine;
+using System.Collections;
+using System.Collections.Generic;
+
+public class NPC_Wanderer : MonoBehaviour
+{
+    [Header("Wandering Area")]
+    public float wanderHeight = 5f;
+    public float wanderWidth = 5f;
+    public float speed = 2f;
+    public float waitTime = 1f;
+
+    private bool isPaused;
+
+    public Vector2 startPosition;
+    public Vector2 target;
+
+    private Rigidbody2D rb;
+    private Animator animator;
+
+    public float stuckThreshold = 2f;
+    public float minMoveDistance = 0.05f;
+    private float stuckTimer = 0f;
+    private Vector2 lastPosition;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        animator = GetComponentInChildren<Animator>();
+    }
+
+    private void OnEnable()
+    {
+        StartCoroutine(PauseAndPickNewTarget());
+        lastPosition = transform.position;
+    }
+
+    private void Update()
+    {
+        if (isPaused)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+        if (Vector2.Distance(transform.position, target) < 0.1f)
+        {
+            StartCoroutine(PauseAndPickNewTarget());
+            return;
+        }
+        Move();
+        CheckIfStuck();
+    }
+
+    private void Move()
+    {
+        Vector2 direction = target - (Vector2)transform.position;
+        if (direction.x < 0 && transform.localScale.x > 0 || direction.x > 0 && transform.localScale.x < 0)
+        {
+            transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
+        }
+        rb.linearVelocity = direction.normalized * speed;
+    }
+
+    private void CheckIfStuck()
+    {
+        float distanceMoved = Vector2.Distance(transform.position, lastPosition);
+
+        if (distanceMoved < minMoveDistance)
+        {
+            stuckTimer += Time.deltaTime;
+            if (stuckTimer >= stuckThreshold)
+            {
+                StartCoroutine(PauseAndPickNewTarget());
+                stuckTimer = 0f;
+            }
+        }
+        else
+        {
+            stuckTimer = 0f;
+        }
+
+        lastPosition = transform.position;
+    }
+
+    IEnumerator PauseAndPickNewTarget()
+    {
+        isPaused = true;
+        animator.Play("NPC_Idle");
+        rb.linearVelocity = Vector2.zero;
+        yield return new WaitForSeconds(waitTime);
+        target = GetRandomTarget();
+        isPaused = false;
+        animator.Play("NPC_Walk");
+    }
+
+    public void OnCollision2D(Collision2D collision)
+    {
+        if(!enabled) return;
+        StartCoroutine(PauseAndPickNewTarget());
+    }
+
+    private Vector2 GetRandomTarget()
+    {
+        float halfwidth = wanderWidth / 2f;
+        float halfheight = wanderHeight / 2f;
+        int edge = Random.Range(0, 4);
+        return edge switch
+        {
+            0 => new Vector2(startPosition.x - halfwidth, Random.Range(startPosition.y - halfheight, startPosition.y + halfheight)), // Left
+            1 => new Vector2(startPosition.x + halfwidth, Random.Range(startPosition.y - halfheight, startPosition.y + halfheight)), // Right
+            2 => new Vector2(Random.Range(startPosition.x - halfwidth, startPosition.x + halfwidth), startPosition.y + halfheight), // Top
+            3 => new Vector2(Random.Range(startPosition.x - halfwidth, startPosition.x + halfwidth), startPosition.y - halfheight), // Bottom
+            _ => startPosition,
+        };
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.blue;
+        Gizmos.DrawWireCube(startPosition, new Vector3(wanderWidth, wanderHeight, 0));
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\DialogueScripts\DialogueHistoryTracker.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+using System.Collections;
+
+public class DialogueHistoryTracker : MonoBehaviour
+{
+    private readonly HashSet<ActorSO> spokenNPCs = new HashSet<ActorSO>();
+
+
+    public void RecordNPC(ActorSO npc)
+    {
+        if (!spokenNPCs.Contains(npc))
+        {
+            spokenNPCs.Add(npc);
+            //Debug.Log($"Recorded NPC: {npc.actorName}");
+        }
+    }
+
+    public bool HasSpokenWith(ActorSO actorSO)
+    {
+        return spokenNPCs.Contains(actorSO);
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\DialogueScripts\DialogueManager.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+public class DialogueManager : MonoBehaviour
+{
+    [Header("UI References")]
+    public Image insideImage;
+    public TMP_Text actorName;
+    public TMP_Text dialogueText;
+    public Button[] choiceButtons;
+    public CanvasGroup dialogueCanvas;
+
+    private DialogueSO currentDialogue;
+    private int dialogueIndex;
+    public bool isDialogueActive;
+
+    private float lastDialogueEndTime;
+    private float dialogueCooldown = 0.1f;
+
+    private void Awake()
+    {
+        dialogueCanvas.alpha = 0;
+        dialogueCanvas.interactable = false;
+        dialogueCanvas.blocksRaycasts = false;
+
+        ClearChoices();
+    }
+
+    private void Update()
+    {
+        if (isDialogueActive && Keyboard.current.fKey.wasPressedThisFrame)
+        {
+            foreach (var button in choiceButtons)
+            {
+                if (button.gameObject.activeSelf && button.GetComponentInChildren<TMP_Text>().text == "End")
+                {
+                    button.onClick.Invoke();
+                    break;
+                }
+            }
+        }
+    }
+
+    public bool CanStartDialogue()
+    {
+        return Time.unscaledTime - lastDialogueEndTime >= dialogueCooldown;
+    }
+
+    public void StartDialogue(DialogueSO dialogue)
+    {
+        if (dialogue == null)
+        {
+            Debug.LogWarning("StartDialogue called with null DialogueSO!");
+            return;
+        }
+
+        currentDialogue = dialogue;
+        dialogueIndex = 0;
+        isDialogueActive = true;
+        
+        TriggerQuestStates();
+
+        ShowDialogue();
+    }
+
+    private void TriggerQuestStates()
+    {
+        if (QuestManager.Instance == null) return;
+
+        if (currentDialogue.questSOToTrigger != null)
+        {
+            QuestManager.Instance.SetQuestState(currentDialogue.questSOToTrigger, currentDialogue.soTriggerState);
+        }
+
+        if (!string.IsNullOrEmpty(currentDialogue.questIdToTrigger))
+        {
+            QuestManager.Instance.SetQuestState(currentDialogue.questIdToTrigger, currentDialogue.stringTriggerState);
+        }
+    }
+
+    public void NextDialogue()
+    {
+        if (!isDialogueActive || currentDialogue == null || currentDialogue.dialogueLines == null)
+        {
+            Debug.LogWarning("NextDialogue called but dialogue not ready!");
+            return;
+        }
+
+        if (dialogueIndex < currentDialogue.dialogueLines.Length)
+        {
+            ShowDialogue();
+        }
+        else
+        {
+            ShowChoices();
+        }
+    }
+
+    private void ShowDialogue()
+    {
+        if (currentDialogue == null || currentDialogue.dialogueLines == null || dialogueIndex >= currentDialogue.dialogueLines.Length)
+        {
+            return;
+        }
+
+        DialogueLine line = currentDialogue.dialogueLines[dialogueIndex];
+
+        if (line.actor != null)
+        {
+            if (GameManager.Instance.DialogueHistoryTracker != null)
+                GameManager.Instance.DialogueHistoryTracker.RecordNPC(line.actor);
+
+            insideImage.sprite = line.actor.portrait;
+            actorName.text = line.actor.actorName;
+        }
+        else
+        {
+            actorName.text = "Unknown";
+        }
+
+        dialogueText.text = line.text;
+        dialogueIndex++;
+
+        dialogueCanvas.alpha = 1;
+        dialogueCanvas.interactable = true;
+        dialogueCanvas.blocksRaycasts = true;
+    }
+
+    private void ShowChoices()
+    {
+        ClearChoices();
+
+        if (currentDialogue.dialogueOptions != null && currentDialogue.dialogueOptions.Length > 0)
+        {
+            for (int i = 0; i < currentDialogue.dialogueOptions.Length && i < choiceButtons.Length; i++)
+            {
+                var option = currentDialogue.dialogueOptions[i];
+                var localOption = option;
+
+                bool meetsRequirements = localOption.nextDialogue == null || localOption.nextDialogue.isConditionMet();
+
+                if (meetsRequirements)
+                {
+                    choiceButtons[i].GetComponentInChildren<TMP_Text>().text = localOption.optionText;
+                    choiceButtons[i].gameObject.SetActive(true);
+
+                    choiceButtons[i].onClick.AddListener(() =>
+                    {
+                        ChooseOption(localOption.nextDialogue);
+                    });
+                }
+                else
+                {
+                    choiceButtons[i].gameObject.SetActive(false);
+                }
+            }
+
+            if (choiceButtons[0].gameObject.activeSelf)
+                EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
+        }
+        else
+        {
+            if(currentDialogue.requiredQuestSO != null && GameManager.Instance.newQuestManager.IsQuestComplete(currentDialogue.requiredQuestSO))
+            {
+                QuestEvents.OnQuestTurnInRequested?.Invoke(currentDialogue.requiredQuestSO);
+                EndDialogue();
+            }
+
+            else if (currentDialogue.questSOToTrigger != null)
+            {
+                EndDialogue();
+                QuestEvents.OnQuestOfferRequested?.Invoke(currentDialogue.questSOToTrigger);
+            }
+            else
+            {
+                choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
+                choiceButtons[0].onClick.AddListener(EndDialogue);
+                choiceButtons[0].gameObject.SetActive(true);
+                EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
+                if (choiceButtons[0].gameObject.activeSelf)
+                    EventSystem.current.SetSelectedGameObject(choiceButtons[0].gameObject);
+            }
+
+        }
+    }
+
+    private void ChooseOption(DialogueSO nextDialogue)
+    {
+        ClearChoices();
+        if (nextDialogue != null && nextDialogue != currentDialogue)
+        {
+            StartDialogue(nextDialogue);
+        }
+        else
+        {
+            EndDialogue();
+        }
+    }
+
+    private void EndDialogue()
+    {
+        TriggerQuestStates();
+
+        isDialogueActive = false;
+        dialogueIndex = 0;
+        ClearChoices();
+
+        dialogueCanvas.alpha = 0;
+        dialogueCanvas.interactable = false;
+        dialogueCanvas.blocksRaycasts = false;
+
+        lastDialogueEndTime = Time.unscaledTime;
+    }
+
+    private void ClearChoices()
+    {
+        foreach (var button in choiceButtons)
+        {
+            button.onClick.RemoveAllListeners();
+            button.gameObject.SetActive(false);
+        }
+    }
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\LocationScripts\LocationHistoryTracker.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+using System.Collections;
+
+public class LocationHistoryTracker : MonoBehaviour
+{
+    private readonly HashSet<LocationSO> locationVisited = new HashSet<LocationSO>();
+
+
+    public void RecordLocations(LocationSO locationSO)
+    {
+        if (!locationVisited.Contains(locationSO))
+        {
+            locationVisited.Add(locationSO);
+            //Debug.Log($"Just visited to : {locationSO.displayName}");
+        }
+    }
+
+    public bool HasVisited(LocationSO locationSO)
+    {
+        return locationVisited.Contains(locationSO);
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\LocationScripts\LocationVisitedTrigger.cs =====
+using UnityEngine;
+
+public class LocationVisitedTrigger : MonoBehaviour
+{
+    [SerializeField] private LocationSO locationVisited;
+
+    private void OnTriggerEnter2D(Collider2D collider)
+    {
+        if (collider.CompareTag("Player"))
+        {
+            GameManager.Instance.LocationHistoryTracker.RecordLocations(locationVisited);
+            Destroy(gameObject);
+        }
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\LocationsSOs\LocationSO.cs =====
+using UnityEngine;
+
+[CreateAssetMenu(menuName = "LocationSO")]
+public class LocationSO : ScriptableObject
+{
+    public string locationID;
+    public string displayName;
+}
+

@@ -17,21 +17,46 @@ public class PlayerHealth : NetworkBehaviour
     public int removeCanvasDelay = 3;
     public int maxHealth = 20;
 
-    public NetworkVariable<int> netHealth = new NetworkVariable<int>(20, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public NetworkVariable<int> netHealth = new NetworkVariable<int>(
+        20,
+        NetworkVariableReadPermission.Everyone,
+        NetworkVariableWritePermission.Server
+    );
+
+    private int offlineHealth;
+    private bool isDead;
 
     private Rigidbody2D rb;
     private Collider2D col;
     private SpriteRenderer sr;
-
-    // Cache the movement script so we can disable it
     private Player_Movement moveScript;
+    private Player_Combat combatScript;
+
+    private bool IsOffline => NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening;
+    private bool HasLocalControl => IsOffline || IsOwner;
+
+    public int CurrentHealth => IsOffline ? offlineHealth : netHealth.Value;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
         sr = GetComponent<SpriteRenderer>();
-        moveScript = GetComponent<Player_Movement>(); // Get reference
+        if (sr == null) sr = GetComponentInChildren<SpriteRenderer>();
+        moveScript = GetComponent<Player_Movement>();
+        combatScript = GetComponent<Player_Combat>();
+    }
+
+    private void Start()
+    {
+        if (IsOffline)
+        {
+            offlineHealth = maxHealth;
+            isDead = false;
+            BindLocalReferences();
+            SyncStatsManager(offlineHealth);
+            UpdateUI(offlineHealth);
+        }
     }
 
     public override void OnNetworkSpawn()
@@ -40,36 +65,7 @@ public class PlayerHealth : NetworkBehaviour
 
         if (IsOwner)
         {
-            // 1. Find the Canvas (Make sure name matches Hierarchy)
-            GameObject canvasObj = GameObject.Find("PlayerRespawnCanvas"); // OR "RespawnCanvas"
-            if (canvasObj != null) respawnCanvas = canvasObj.GetComponent<CanvasGroup>();
-
-            // 2. Find the Text
-            GameObject textObj = GameObject.Find("HP_Text");
-            if (textObj != null)
-            {
-                healthText = textObj.GetComponent<TMP_Text>();
-                hpAnim = textObj.GetComponent<Animator>();
-            }
-
-            // 3. Find the Respawn Point
-            GameObject spawnObj = GameObject.Find("PlayerRespawnPoint"); // OR "RespawnPoint"
-            if (spawnObj != null) respawnPoint = spawnObj.transform;
-
-            fadeController = FindFirstObjectByType<FadeInOut>();
-
-            // --- THE FIX: AUTO-LINK BUTTON ---
-            GameObject btnObj = GameObject.Find("RespawnButton");
-            if (btnObj != null)
-            {
-                Button btn = btnObj.GetComponent<Button>();
-                // Remove old clicks to be safe
-                btn.onClick.RemoveAllListeners();
-                // Add the click event via code
-                btn.onClick.AddListener(RespawnPlayer);
-            }
-            // ---------------------------------
-
+            BindLocalReferences();
             UpdateUI(netHealth.Value);
         }
 
@@ -84,12 +80,66 @@ public class PlayerHealth : NetworkBehaviour
         netHealth.OnValueChanged -= OnHealthChanged;
     }
 
+    private void BindLocalReferences()
+    {
+        if (respawnCanvas == null)
+        {
+            GameObject canvasObj = GameObject.Find("PlayerRespawnCanvas") ?? GameObject.Find("PlayerRespanCanvas");
+            if (canvasObj != null) respawnCanvas = canvasObj.GetComponent<CanvasGroup>();
+        }
+
+        if (healthText == null)
+        {
+            if (StatsManager.instance != null && StatsManager.instance.healthText != null)
+            {
+                healthText = StatsManager.instance.healthText;
+            }
+            else
+            {
+                GameObject textObj = GameObject.Find("HP_Text");
+                if (textObj != null) healthText = textObj.GetComponent<TMP_Text>();
+            }
+        }
+
+        if (hpAnim == null && healthText != null)
+        {
+            hpAnim = healthText.GetComponent<Animator>();
+        }
+
+        if (respawnPoint == null)
+        {
+            GameObject spawnObj = GameObject.Find("PlayerRespawnPoint") ?? GameObject.Find("Player Respawn Point");
+            if (spawnObj != null) respawnPoint = spawnObj.transform;
+        }
+
+        if (fadeController == null)
+        {
+            fadeController = FindAnyObjectByType<FadeInOut>();
+        }
+
+        GameObject btnObj = GameObject.Find("RespawnButton") ?? GameObject.Find("Respawn");
+        if (btnObj != null && btnObj.TryGetComponent<Button>(out Button btn))
+        {
+            btn.onClick.RemoveListener(RespawnPlayer);
+            btn.onClick.AddListener(RespawnPlayer);
+        }
+    }
+
+    private void SyncStatsManager(int currentHp)
+    {
+        if (StatsManager.instance != null)
+        {
+            StatsManager.instance.maxHealth = maxHealth;
+            StatsManager.instance.currentHealth = currentHp;
+        }
+    }
+
     private void OnHealthChanged(int previousValue, int newValue)
     {
         if (IsOwner)
         {
             UpdateUI(newValue);
-            if (StatsManager.instance != null) StatsManager.instance.currentHealth = newValue;
+            SyncStatsManager(newValue);
         }
 
         if (newValue <= 0) HandleDeath();
@@ -104,6 +154,19 @@ public class PlayerHealth : NetworkBehaviour
 
     public void ChangeHealth(int amount)
     {
+        if (IsOffline)
+        {
+            if (isDead && amount < 0) return;
+
+            offlineHealth = Mathf.Clamp(offlineHealth + amount, 0, maxHealth);
+            SyncStatsManager(offlineHealth);
+            UpdateUI(offlineHealth);
+
+            if (offlineHealth <= 0) HandleDeath();
+            else ToggleVisuals(true);
+            return;
+        }
+
         if (IsServer)
         {
             ModifyHealth(amount);
@@ -128,8 +191,10 @@ public class PlayerHealth : NetworkBehaviour
 
     private void HandleDeath()
     {
-        ToggleVisuals(false); // Disable movement here
-        if (IsOwner && respawnCanvas != null)
+        isDead = true;
+        ToggleVisuals(false);
+
+        if (HasLocalControl && respawnCanvas != null)
         {
             respawnCanvas.alpha = 1;
             respawnCanvas.blocksRaycasts = true;
@@ -137,33 +202,54 @@ public class PlayerHealth : NetworkBehaviour
         }
     }
 
-    // --- THE FIX IS HERE ---
     private void ToggleVisuals(bool state)
     {
-        // 1. Hide/Show Visuals
         if (sr != null) sr.enabled = state;
         if (col != null) col.enabled = state;
-
-        // 2. Disable/Enable the Movement Script
-        // If state is FALSE (Dead), script is disabled.
-        // If state is TRUE (Alive), script is enabled.
         if (moveScript != null) moveScript.enabled = state;
+        if (combatScript != null) combatScript.enabled = state;
 
-        // 3. Stop momentum if dying
         if (rb != null && !state)
         {
-            rb.linearVelocity = Vector2.zero; // Use 'velocity' for older Unity
+            rb.linearVelocity = Vector2.zero;
             rb.angularVelocity = 0f;
         }
     }
 
     public void RespawnPlayer()
     {
-        if (IsOwner)
+        if (!HasLocalControl) return;
+
+        if (IsOffline)
         {
-            StartCoroutine(RespawnRoutine());
-            RequestRespawnRpc();
+            StartCoroutine(OfflineRespawnRoutine());
+            return;
         }
+
+        StartCoroutine(RespawnRoutine());
+        RequestRespawnRpc();
+    }
+
+    private IEnumerator OfflineRespawnRoutine()
+    {
+        if (fadeController != null) yield return StartCoroutine(fadeController.FadeIn());
+
+        if (respawnPoint != null) transform.position = respawnPoint.position;
+
+        isDead = false;
+        offlineHealth = maxHealth;
+        SyncStatsManager(offlineHealth);
+        ToggleVisuals(true);
+        UpdateUI(offlineHealth);
+
+        if (respawnCanvas != null)
+        {
+            respawnCanvas.alpha = 0;
+            respawnCanvas.blocksRaycasts = false;
+            respawnCanvas.interactable = false;
+        }
+
+        if (fadeController != null) yield return StartCoroutine(fadeController.FadeOut());
     }
 
     [Rpc(SendTo.Server)]

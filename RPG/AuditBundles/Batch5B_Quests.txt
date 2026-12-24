@@ -1,0 +1,809 @@
+﻿
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\QuestManager.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+using System.Linq;
+
+public class QuestManager : MonoBehaviour
+{
+    public static QuestManager Instance;
+    public QuestRewardHandler rewardHandler;
+
+    private Dictionary<string, QuestState> questStates = new Dictionary<string, QuestState>();
+    private Dictionary<string, QuestTracker> activeTrackers = new Dictionary<string, QuestTracker>();
+
+    private HashSet<string> claimedQuests = new HashSet<string>();
+
+    private void Awake()
+    {
+        if (Instance == null) { Instance = this; DontDestroyOnLoad(gameObject); }
+        else { Destroy(gameObject); }
+    }
+
+    private void OnEnable() { EnemyHealth.OnMonsterDead += HandleMonsterDead; }
+    private void OnDisable() { EnemyHealth.OnMonsterDead -= HandleMonsterDead; }
+
+    private void HandleMonsterDead(string monsterId, int expWorth)
+    {
+        if (GameManager.Instance?.expManager != null)
+            GameManager.Instance.expManager.GainExp(monsterId, expWorth);
+
+        foreach (var tracker in activeTrackers.Values.ToList())
+        {
+            if (GetQuestState(tracker.questSO.questId) == QuestState.InProgress && tracker.questSO.targetMonsterId == monsterId)
+            {
+                tracker.RegisterKill(monsterId);
+                if (tracker.IsGoalReached())
+                {
+                    Debug.Log($"<color=green>GOAL REACHED!</color> {tracker.questSO.questName}");
+                    SetQuestState(tracker.questSO.questId, QuestState.Completed);
+                }
+            }
+        }
+    }
+
+    public void TryHandInQuest(QuestSO quest, Vector3 npcPosition)
+    {
+        if (quest == null) return;
+
+        if (claimedQuests.Contains(quest.questId)) return;
+
+        if (GetQuestState(quest.questId) == QuestState.Completed)
+        {
+            claimedQuests.Add(quest.questId);
+
+            /*if (rewardHandler != null)
+                rewardHandler.DropQuestRewards(quest, npcPosition);*/
+
+            if (quest.expReward > 0 && GameManager.Instance?.expManager != null)
+                GameManager.Instance.expManager.GainExp(quest.questName, quest.expReward);
+
+            if (activeTrackers.ContainsKey(quest.questId))
+                activeTrackers.Remove(quest.questId);
+        }
+    }
+
+    public void SetQuestState(QuestSO questSO, QuestState state)
+    {
+        if (questSO == null) return;
+        if (state == QuestState.InProgress && !activeTrackers.ContainsKey(questSO.questId))
+            activeTrackers.Add(questSO.questId, new QuestTracker(questSO));
+
+        SetQuestState(questSO.questId, state);
+    }
+
+    public void SetQuestState(string questId, QuestState state)
+    {
+        if (!string.IsNullOrEmpty(questId)) questStates[questId] = state;
+    }
+
+    public QuestState GetQuestState(string questId) =>
+        questStates.TryGetValue(questId, out var state) ? state : QuestState.NotStarted;
+
+    public QuestState GetQuestState(QuestSO questSO) => GetQuestState(questSO?.questId);
+
+    public QuestTracker GetActiveTracker(string questId)
+    {
+        if (activeTrackers.TryGetValue(questId, out var tracker))
+            return tracker;
+        return null;
+    }
+
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\NewQuestManager.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+
+public class NewQuestManager : MonoBehaviour
+{
+    private Dictionary<QuestSO, Dictionary<OtherObjectives  , int>> questProgress = new();
+    private List<QuestSO> completedQuests = new();
+
+    public QuestRewardHandler rewardHandler;
+
+    private void OnEnable()
+    {
+        QuestEvents.IsQuestComplete += IsQuestComplete;
+    }
+
+    private void OnDisable()
+    {
+        QuestEvents.IsQuestComplete -= IsQuestComplete;
+    }
+
+    public bool IsQuestAccepted(QuestSO questSO)
+    {
+        return questProgress.ContainsKey(questSO);
+    }
+
+    public List<QuestSO> GetActiveQuests()
+    {
+        return new List<QuestSO>(questProgress.Keys);
+    }
+
+    public void AcceptQuest(QuestSO questSO)
+    {
+        questProgress[questSO] = new Dictionary<OtherObjectives, int>();
+
+        foreach (var obj in questSO.objectives)
+        {
+            UpdateObjectiveProgress(questSO, obj);
+        }
+    }
+
+    public bool IsQuestComplete(QuestSO questSO)
+    {
+        if (!questProgress.TryGetValue(questSO, out var progressDict))
+        {
+            return false;
+        }
+
+        foreach (var obj in questSO.objectives)
+        {
+            UpdateObjectiveProgress(questSO, obj);
+        }
+
+        foreach (var obj in questSO.objectives)
+        {
+            if (progressDict[obj]< obj.requiredAmount)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void CompleteQuest(QuestSO questSO)
+    {
+        questProgress.Remove(questSO);
+        completedQuests.Add(questSO);
+        var player = GameObject.FindGameObjectWithTag("Player");
+
+        foreach (var obj in questSO.objectives)
+        {
+            if(obj.TargetItem != null && obj.requiredAmount > 0)
+            {
+                GameManager.Instance.inventoryManager.RemoveItem(obj.TargetItem, obj.requiredAmount);
+            }
+        }
+
+        if (player != null) 
+            rewardHandler.DropQuestRewards(questSO, player.transform.position);
+
+        if (questSO.expReward > 0 && GameManager.Instance?.expManager != null)
+            GameManager.Instance.expManager.GainExp(questSO.questName, questSO.expReward);
+    }
+
+    public bool GetCompleteQuest(QuestSO questSO)
+    {
+        return completedQuests.Contains(questSO);
+    }
+
+    public void UpdateObjectiveProgress(QuestSO questSO,OtherObjectives otherObjectives)
+    {
+        if (!questProgress.ContainsKey(questSO))
+        {
+            return;
+        }
+
+            var progressDictionary = questProgress[questSO];
+            int newAmount = 0;
+
+            if (otherObjectives.TargetItem != null)
+            {
+                newAmount = GameManager.Instance.inventoryManager.GetItemQuantity(otherObjectives.TargetItem);
+            }
+            else if (otherObjectives.TargetLocation != null && GameManager.Instance.LocationHistoryTracker.HasVisited(otherObjectives.TargetLocation))
+            {
+                newAmount = otherObjectives.requiredAmount;
+            }
+            else if(otherObjectives.TargetActor != null && GameManager.Instance.DialogueHistoryTracker.HasSpokenWith(otherObjectives.TargetActor))
+            {
+                newAmount = otherObjectives.requiredAmount;
+            }
+        progressDictionary[otherObjectives]= newAmount;
+    }
+
+    public string GetProgressText(QuestSO questSO, OtherObjectives questObjective)
+    {
+        int currentAmount = GetCurrentAmount(questSO, questObjective);
+        if (currentAmount >= questObjective.requiredAmount)
+        {
+            return "Complete";
+        }
+        else if (questObjective.TargetItem != null)
+        {
+            return $"{currentAmount}/{questObjective.requiredAmount}";
+        }
+        else
+        {
+            return "In Progress";
+        }
+    }
+
+    public int GetCurrentAmount(QuestSO questSO, OtherObjectives otherObjectives)
+    {
+        if (questProgress.TryGetValue(questSO, out var otherObjectivesDictionary))
+        {
+            if (otherObjectivesDictionary.TryGetValue(otherObjectives, out int amount))
+            {
+                return amount;
+            }
+        }
+        return 0;
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestBoard.cs =====
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class QuestBoard : MonoBehaviour
+{
+    [SerializeField] private QuestSO questToOffer;
+    [SerializeField] private QuestSO questToTurnIn;
+    [SerializeField] private CanvasGroup questCanvas;
+
+    private bool playerInRange;
+
+    private void Update()
+    {
+        if (questToOffer == null) return;
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame && playerInRange)
+        {
+            InteractWithBoard();
+        }
+
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            Vector2 clickPos = Mouse.current.position.ReadValue();
+            CheckTap(clickPos);
+        }
+#endif
+
+#if UNITY_ANDROID || UNITY_IOS
+        if (Touchscreen.current != null &&
+            Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            Vector2 touchPos = Touchscreen.current.primaryTouch.position.ReadValue();
+            CheckTap(touchPos);
+        }
+#endif
+    }
+
+    private void InteractWithBoard()
+    {
+        bool canTurnIn = questToTurnIn != null && QuestEvents.IsQuestComplete?.Invoke(questToTurnIn) == true;
+        if (canTurnIn)
+        {
+            QuestEvents.OnQuestTurnInRequested?.Invoke(questToTurnIn);
+        }
+        else
+        {
+            QuestEvents.OnQuestOfferRequested?.Invoke(questToOffer);
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            playerInRange = true;
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            playerInRange = false;
+        }
+    }
+
+    private void CheckTap(Vector2 screenPos)
+    {
+        Vector3 worldPos = Camera.main.ScreenToWorldPoint(screenPos);
+        Vector2 worldPoint2D = new Vector2(worldPos.x, worldPos.y);
+
+        RaycastHit2D hit = Physics2D.Raycast(worldPoint2D, Vector2.zero);
+
+        if (hit.collider != null && hit.collider.gameObject == gameObject)
+        {
+            if (playerInRange)
+            {
+                InteractWithBoard();
+                questCanvas.alpha = 1;
+                questCanvas.interactable = true;
+                questCanvas.blocksRaycasts = true;
+            }
+        }
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestEvents.cs =====
+using UnityEngine;
+using System;
+
+public class QuestEvents : MonoBehaviour
+{
+    public static Action<QuestSO> OnQuestOfferRequested;
+    public static Action<QuestSO> OnQuestTurnInRequested;
+    public static Action<QuestSO> OnQuestAccepted;
+
+    public static Func<QuestSO, bool> IsQuestComplete;
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestLogSlot.cs =====
+using UnityEngine;
+using TMPro;
+
+public class QuestLogSlot : MonoBehaviour
+{
+    [SerializeField] private TMP_Text questNameText;
+    [SerializeField] private TMP_Text questLevelText;
+    
+
+    public QuestSO currentQuest;
+
+    public QuestLogUI questLogUI;
+
+    private void OnValidate()
+    {
+        if (currentQuest != null)
+        {
+            SetQuest(currentQuest);
+        }
+        else
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
+    public void SetQuest(QuestSO questSO)
+    {
+        currentQuest = questSO;
+        questNameText.text = questSO.questName;
+        questLevelText.text ="Lv. "+ questSO.questLevel.ToString();
+        gameObject.SetActive(true);
+    }
+
+    public void ClearSlot()
+    {
+        currentQuest = null;
+        gameObject.SetActive(false);
+    }
+
+    public void OnSlotClicked()
+    {
+        questLogUI.HandleQuestClicked(currentQuest);
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestLogUI.cs =====
+using UnityEngine;
+using TMPro;
+using System.Collections.Generic;
+using System.Linq;
+
+
+public class QuestLogUI : MonoBehaviour
+{
+    [SerializeField] private NewQuestManager newQuestManager;
+    [SerializeField] private TMP_Text questNameText;
+    [SerializeField] private TMP_Text questDescriptionText;
+    [SerializeField] private QuestObjectiveSlot[] questObjectiveSlots;
+    [SerializeField] private QuestRewardSlot[] questRewardSlots;
+
+    private QuestTracker questTracker;
+    private QuestSO questSO;
+
+    [SerializeField] private QuestSO noAvailableQuestSO;
+
+    [SerializeField] private QuestLogSlot[] questLogSlots;
+
+    [SerializeField] private CanvasGroup canvasGroup;
+
+    [SerializeField] private CanvasGroup detailsCanvasGroup;
+
+    [SerializeField] private CanvasGroup acceptCanvasGroup;
+    [SerializeField] private CanvasGroup declineCanvasGroup;
+    [SerializeField] private CanvasGroup completeCanvasGroup;
+
+
+    private void OnEnable()
+    {
+        QuestEvents.OnQuestOfferRequested += ShowQuestOffer;
+        QuestEvents.OnQuestTurnInRequested += ShowQuestTurnIn;
+    }
+
+    private void OnDisable()
+    {
+        QuestEvents.OnQuestOfferRequested -= ShowQuestOffer;
+        QuestEvents.OnQuestTurnInRequested -= ShowQuestTurnIn;
+    }
+
+    public void ShowQuestOffer(QuestSO incomingQuestSO)
+    {
+        if (newQuestManager.IsQuestAccepted(incomingQuestSO) || newQuestManager.GetCompleteQuest(incomingQuestSO))
+        {
+            questSO = noAvailableQuestSO;
+
+            SetCanvasState(acceptCanvasGroup, false);
+            SetCanvasState(declineCanvasGroup, true);
+            SetCanvasState(completeCanvasGroup, false);
+        }
+        else
+        {
+            questSO = incomingQuestSO;
+
+            SetCanvasState(acceptCanvasGroup, true);
+            SetCanvasState(declineCanvasGroup, true);
+            SetCanvasState(completeCanvasGroup, false);
+            if(questSO.questName == "No Quest Available")
+            { 
+                SetCanvasState(acceptCanvasGroup, false);
+                SetCanvasState(declineCanvasGroup, false);
+                SetCanvasState(completeCanvasGroup, false);
+            }
+        }
+
+        HandleQuestClicked(questSO);
+
+        SetCanvasState(canvasGroup, true);
+        
+    }
+
+    public void ShowQuestTurnIn(QuestSO incomingQuestSO)
+    {
+        questSO = incomingQuestSO;
+        HandleQuestClicked(questSO);
+
+
+        //bool QuestComplete =
+        //!string.IsNullOrEmpty(questSO.targetMonsterId) &&
+        //questTracker != null &&
+        //questSO.objectives != null &&
+        //questSO.objectives.Count > 0 &&
+        //questSO.objectives.All(obj => obj.IsComplete);
+
+        SetCanvasState(completeCanvasGroup, true);
+
+        SetCanvasState(acceptCanvasGroup, false);
+        SetCanvasState(declineCanvasGroup, false);
+        SetCanvasState(canvasGroup, true);
+    }
+
+
+    public void OnAcceptQuestClicked()
+    {
+        QuestEvents.OnQuestAccepted?.Invoke(questSO);
+
+        newQuestManager.AcceptQuest(questSO);
+        QuestManager.Instance.SetQuestState(questSO, QuestState.InProgress);
+
+        SetCanvasState(acceptCanvasGroup, false);
+        SetCanvasState(completeCanvasGroup, false);
+        SetCanvasState (declineCanvasGroup, false);
+
+        RefreshQuestList();
+        HandleQuestClicked(noAvailableQuestSO);
+    }
+
+
+    public void OnDeclineQuestClicked()
+    {
+        SetCanvasState(canvasGroup, false);
+    }
+
+    public void OnCompleteQuestClicked()
+    {
+        newQuestManager.CompleteQuest(questSO);
+        RefreshQuestList();
+        HandleQuestClicked(noAvailableQuestSO);
+        SetCanvasState(completeCanvasGroup, false);
+    }
+
+    private void SetCanvasState(CanvasGroup group, bool activate)
+    {
+        group.alpha = activate ? 1 : 0;
+        group.blocksRaycasts = activate;
+        group.interactable = activate;
+    }
+
+    public void RefreshQuestList()
+    {
+        List<QuestSO> activeQuests =  newQuestManager.GetActiveQuests();
+
+        for (int i = 0; i < questLogSlots.Length; i++)
+        {
+            if (i < activeQuests.Count)
+            {
+                questLogSlots[i].SetQuest(activeQuests[i]);
+            }
+            else
+            {
+                questLogSlots[i].ClearSlot();
+            }
+        }
+    }
+
+    public void HandleQuestClicked(QuestSO questSO)
+    {
+        this.questSO = questSO;
+        questNameText.text = questSO.questName;
+        questDescriptionText.text = questSO.description;
+
+        if (QuestManager.Instance != null)
+        {
+            questTracker = QuestManager.Instance.GetActiveTracker(questSO.questId);
+        }
+
+        DisplayObjectives();
+        DisplayRewards();
+        SetCanvasState(detailsCanvasGroup, true);
+    }
+
+    private void DisplayObjectives()
+    {
+        if (questSO == null) return;
+        if (questObjectiveSlots == null || questObjectiveSlots.Length == 0) return;
+
+        int slotIndex = 0;
+
+        if (!string.IsNullOrEmpty(questSO.targetMonsterId))
+        {
+            if (questTracker != null)
+            {
+                int currentAmount = questTracker.GetCurrentAmount();
+                string progress = questTracker.GetProgressText();
+                bool isComplete = questTracker.IsGoalReached();
+
+                questObjectiveSlots[slotIndex].gameObject.SetActive(true);
+                questObjectiveSlots[slotIndex].RefreshObjectives(
+                    $"Defeat {questSO.requiredAmount} {questSO.targetMonsterId}",
+                    progress,
+                    isComplete
+                );
+                slotIndex++;
+            }
+        }
+
+        for (int i = 0; i < questSO.objectives.Count && slotIndex < questObjectiveSlots.Length; i++)
+        {
+            var objective = questSO.objectives[i];
+            if (objective == null) continue;
+            if (newQuestManager == null) return;
+
+            newQuestManager.UpdateObjectiveProgress(questSO, objective);
+
+            int currentAmount = newQuestManager.GetCurrentAmount(questSO, objective);
+            string progress = newQuestManager.GetProgressText(questSO, objective);
+            bool isComplete = currentAmount >= objective.requiredAmount;
+
+            questObjectiveSlots[slotIndex].gameObject.SetActive(true);
+            questObjectiveSlots[slotIndex].RefreshObjectives(objective.description, progress, isComplete);
+            slotIndex++;
+        }
+
+        for (; slotIndex < questObjectiveSlots.Length; slotIndex++)
+        {
+            if (questObjectiveSlots[slotIndex] != null)
+            {
+                questObjectiveSlots[slotIndex].gameObject.SetActive(false);
+            }
+        }
+    }
+
+    private void DisplayRewards()
+    {
+        for (int i = 0; i < questRewardSlots.Length; i++) 
+        {
+            if(i< questSO.rewardItems.Count)
+            {
+                var reward = questSO.rewardItems[i];
+                questRewardSlots[i].DisplayReward(reward.item.icon, reward.amount);
+                questRewardSlots[i].gameObject.SetActive(true);
+            }
+            else
+            {
+                questRewardSlots[i].gameObject.SetActive(false);
+            }
+        }
+    }
+
+    public void OnCLoseButtonClicked()
+    {
+        SetCanvasState(canvasGroup, false);
+    }
+
+    public void OnDetailCLoseButtonClicked()
+    {
+        SetCanvasState(detailsCanvasGroup, false);
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestObjectiveSlot.cs =====
+using UnityEngine;
+using TMPro;
+
+public class QuestObjectiveSlot : MonoBehaviour
+{
+    [SerializeField] private TMP_Text objectiveText;
+    [SerializeField] private TMP_Text trackingText;
+
+    public void RefreshObjectives(string description,string progressText, bool isComplete)
+    {
+        objectiveText.text = description;
+        trackingText.text = progressText;
+
+        Color color = isComplete ? Color.gray : Color.white;
+        objectiveText.color = color;
+        trackingText.color = color;
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestRewardHandler.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+
+public class QuestRewardHandler : MonoBehaviour
+{
+    public GameObject lootPrefab;
+
+    public void DropQuestRewards(QuestSO quest,Vector3 npc)
+    {
+        if (quest.rewardItems == null || quest.rewardItems.Count == 0) return;
+
+        foreach (QuestReward reward in quest.rewardItems)
+        {
+            Vector3 offset = new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0);
+
+            GameObject droppedObj = Instantiate(lootPrefab, npc + offset, Quaternion.identity);
+
+            Loot lootScript = droppedObj.GetComponent<Loot>();
+            if (lootScript != null)
+            {
+                lootScript.Initialize(reward.item, reward.amount,true);
+            }
+        }
+
+        Debug.Log($"Dropped rewards for: {quest.questName}");
+    }
+}
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestRewardSlot.cs =====
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class QuestRewardSlot : MonoBehaviour
+{
+    public Image rewardImage;
+    public TMP_Text rewardText;
+
+    public void DisplayReward(Sprite sprite, int quantity)
+    {
+        rewardImage.sprite = sprite;
+        rewardText.text = quantity.ToString();
+    }
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestSO.cs =====
+using UnityEngine;
+using System.Collections.Generic;
+
+[CreateAssetMenu(fileName = "NewQuest", menuName = "Quests/Quest")]
+public class QuestSO : ScriptableObject
+{
+    public string questId;
+    public string questName;
+    public int questLevel;
+    [TextArea(3, 5)] public string description;
+
+    public string targetMonsterId;
+    public int requiredAmount;
+
+    public int expReward;
+    public List<QuestReward> rewardItems = new List<QuestReward>();
+
+    public List<OtherObjectives> objectives = new List<OtherObjectives>();
+}
+
+[System.Serializable]
+public class OtherObjectives
+{
+    public string description;
+
+    [SerializeField] private Object target;
+
+    public ItemSO TargetItem => target as ItemSO;
+    public ActorSO TargetActor => target as ActorSO;
+    public LocationSO TargetLocation => target as LocationSO;
+
+    public int requiredAmount;
+    public int currentAmount;
+
+    public bool IsComplete => currentAmount >= requiredAmount;
+}
+
+[System.Serializable]
+public class QuestReward
+{
+    public ItemSO item;
+    public int amount = 1;
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestState.cs =====
+public enum QuestState
+{
+    NotStarted,
+    InProgress,
+    Completed
+}
+
+===== C:\Games\Dungeon\RPG\Assets\Scripts\NPC\Quest\QuestTracker.cs =====
+using UnityEngine;
+
+[System.Serializable]
+public class QuestTracker
+{
+
+    public static event System.Action<QuestSO> OnQuestProgressUpdated;
+
+    public QuestSO questSO;
+    public int currentAmount;
+
+    public QuestTracker(QuestSO so)
+    {
+        questSO = so;
+        currentAmount = 0;
+    }
+
+    public void RegisterKill(string monsterId)
+    {
+        if (questSO != null && string.Equals(questSO.targetMonsterId, monsterId, System.StringComparison.OrdinalIgnoreCase))
+        {
+            AddProgress(1);
+        }
+    }
+
+    public bool IsGoalReached()
+    {
+        if (questSO == null) return false;
+        return currentAmount >= questSO.requiredAmount;
+    }
+
+
+    public void AddProgress(int amount)
+    {
+        currentAmount += amount;
+
+        if (currentAmount > questSO.requiredAmount)
+            currentAmount = questSO.requiredAmount;
+
+        Debug.Log($"{questSO.questName} Progress: {currentAmount}/{questSO.requiredAmount}");
+
+        // Notify listeners (like QuestLogUI)
+        OnQuestProgressUpdated?.Invoke(questSO);
+    }
+
+
+    public string GetProgressText()
+    {
+        if (questSO == null) return "No quest assigned";
+
+        if (string.IsNullOrEmpty(questSO.targetMonsterId))
+            return null;
+
+        if (currentAmount >= questSO.requiredAmount)
+            return "Complete";
+
+        return $"{currentAmount}/{questSO.requiredAmount}";
+    }
+
+    public int GetCurrentAmount()
+    {
+        return currentAmount;
+    }
+}

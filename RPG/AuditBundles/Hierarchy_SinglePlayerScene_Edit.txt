@@ -1,0 +1,809 @@
+﻿===== HIERARCHY: SinglePlayerScene (EDIT MODE) =====
+
+- ===Camera=== [ON] (Tag:Untagged, Layer:Default) | PersistentItem
+  - Main Camera [ON] (Tag:MainCamera, Layer:Default) | Camera, AudioListener[OFF], CinemachineBrain
+  - CinemachineCamera [ON] (Tag:Untagged, Layer:Default) | CinemachineCamera, CinemachinePositionComposer, CinemachineConfiner2D
+  - Player [ON] (Tag:Untagged, Layer:Default) | 
+    - BlueWarrior [ON] (Tag:Player, Layer:Player) | SpriteRenderer, CapsuleCollider2D, Rigidbody2D, NetworkObject, Player_Movement, Animator, ClientNetworkTransform, PlayerHealth, Player_Combat
+      - AttackPoint [ON] (Tag:Untagged, Layer:Enemy) | 
+      - LaunchPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HealthCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster
+    - Character Switch [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster
+      - BG [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, GridLayoutGroup
+        - Sword [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - Button Icon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+        - Bow [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - Button Icon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+        - Spear [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - Button Icon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - MobileControls [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster
+      - Joy Stick [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, SimpleJoystick
+        - Joy Stick Handle [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+      - Attack Icon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+        - Attack [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button
+    - Exit Game [ON] (Tag:Untagged, Layer:Default) | ExitGame
+    - Player Respawn Point [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+  - MANAGER FOLDER [ON] (Tag:Untagged, Layer:Default) | 
+    - GameManager [ON] (Tag:Untagged, Layer:Default) | GameManager
+    - QuestManager [ON] (Tag:Untagged, Layer:Default) | QuestManager, QuestRewardHandler
+    - StatsManager [OFF] (Tag:Untagged, Layer:Default) | StatsManager
+    - UIManager [ON] (Tag:Untagged, Layer:Default) | UIManager
+      - StatsCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup, StatsManager
+        - StatsPanel [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, StatsUI
+          - TitleBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - TextPanel [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, GridLayoutGroup
+              - StatsSlot (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - StatsText (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - StatsSlot (2) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - StatsText (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - StatsSlot (3) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - StatsText (1) [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - StatsSlot (4) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - StatsText (1) [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - StatsSlot (5) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - StatsText (1) [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - StatsSlot (6) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - StatsText (1) [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - StatsSlot (7) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - StatsText (1) [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - StatsSlot (8) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - StatsText (1) [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - ExpCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, ExpManager
+        - ExpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - Game UI [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster
+        - Health UI [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - HealthText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI, Animator
+      - SkillCanvas [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup, SkillTreeManager, SkillManager, ToggleSkillStats
+        - SkillPanel [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+          - Image [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+            - SkillsTitle [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - SkillButtonBlue (9) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+            - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+            - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+              - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - CombatTree [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+            - Banner [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+              - CombatTitle [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - CombatPanel [ON] (Tag:Untagged, Layer:Default) | RectTransform, GridLayoutGroup
+              - SkillButtonBlue [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonBlue (1) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonBlue (2) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonBlue (3) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonBlue (4) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonBlue (5) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonBlue (6) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonBlue (7) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonBlue (8) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - MagicTree [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+            - Banner [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+              - MagicTitle [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - MagicPanel [ON] (Tag:Untagged, Layer:Default) | RectTransform, GridLayoutGroup
+              - SkillButtonRed [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonRed (3) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonRed (6) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonRed (1) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonRed (4) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonRed (7) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonRed (2) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonRed (5) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - SkillButtonRed (8) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, SkillSlot, Animator
+                - SkillIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                - LevelBacking [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+                  - LevelText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - SkillPointCounter [ON] (Tag:Untagged, Layer:Default) | RectTransform
+            - CountIcon [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+            - SkillPointCount [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - QuestCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, NewQuestManager, CanvasGroup
+        - QuestDetails [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasGroup
+          - MainPage [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - QuestDetailRibbon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - QuestName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - Backing [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, VerticalLayoutGroup
+            - QuestDescription [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - QuestObjectives [ON] (Tag:Untagged, Layer:UI) | RectTransform, GridLayoutGroup
+              - QuestObjectiveSlot [ON] (Tag:Untagged, Layer:UI) | RectTransform, HorizontalLayoutGroup, QuestObjectiveSlot
+                - ObjectiveText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+                - ObjectiveTrackingText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestObjectiveSlot (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, HorizontalLayoutGroup, QuestObjectiveSlot
+                - ObjectiveText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+                - ObjectiveTrackingText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestObjectiveSlot (2) [ON] (Tag:Untagged, Layer:UI) | RectTransform, HorizontalLayoutGroup, QuestObjectiveSlot
+                - ObjectiveText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+                - ObjectiveTrackingText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - Rewards [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - RewardSlots [ON] (Tag:Untagged, Layer:UI) | RectTransform, GridLayoutGroup
+              - RewardSlot [ON] (Tag:Untagged, Layer:UI) | RectTransform, HorizontalLayoutGroup, QuestRewardSlot
+                - RewardImage [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - RewardAmount [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - RewardSlot (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, HorizontalLayoutGroup, QuestRewardSlot
+                - RewardImage [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - RewardAmount [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - RewardSlot (2) [ON] (Tag:Untagged, Layer:UI) | RectTransform, HorizontalLayoutGroup, QuestRewardSlot
+                - RewardImage [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - RewardAmount [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - RewardSlot (3) [ON] (Tag:Untagged, Layer:UI) | RectTransform, HorizontalLayoutGroup, QuestRewardSlot
+                - RewardImage [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - RewardAmount [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - RewardSlot (4) [ON] (Tag:Untagged, Layer:UI) | RectTransform, HorizontalLayoutGroup, QuestRewardSlot
+                - RewardImage [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+                - RewardAmount [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - RewardHeader [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - Options [ON] (Tag:Untagged, Layer:UI) | RectTransform, RectMask2D
+            - Accept [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, CanvasGroup
+              - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - Decline [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, CanvasGroup
+              - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - Complete [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, CanvasGroup
+              - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - CloseDetailCanvas [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+        - QuestLog [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, CanvasGroup, QuestLogUI
+          - QuestRibbon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - QuestLogText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - QuestSlots [ON] (Tag:Untagged, Layer:UI) | RectTransform, GridLayoutGroup
+            - QuestSLot [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, HorizontalLayoutGroup, QuestLogSlot
+              - QuestSlotText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestLevelText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - QuestSLot (1) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, HorizontalLayoutGroup, QuestLogSlot
+              - QuestSlotText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestLevelText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - QuestSLot (2) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, HorizontalLayoutGroup, QuestLogSlot
+              - QuestSlotText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestLevelText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - QuestSLot (3) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, HorizontalLayoutGroup, QuestLogSlot
+              - QuestSlotText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestLevelText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - QuestSLot (4) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, HorizontalLayoutGroup, QuestLogSlot
+              - QuestSlotText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestLevelText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - QuestSLot (5) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, HorizontalLayoutGroup, QuestLogSlot
+              - QuestSlotText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestLevelText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - QuestSLot (6) [OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, HorizontalLayoutGroup, QuestLogSlot
+              - QuestSlotText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+              - QuestLevelText [PARENT_OFF] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - CloseQuestLogUI [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+            - CloseButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+      - MenuBar [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
+        - Bar [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, GridLayoutGroup
+          - StatsButton [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button
+            - Text (TMP) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - SkillsButton [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button
+            - Text (TMP) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - QuestButton [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button
+            - Text (TMP) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - MenuToggle [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster
+        - Button [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button
+          - ButtonImage [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+      - Inventory Canvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, InventoryManager, UseItem
+        - Gold [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - AmountText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - ItemSlots [ON] (Tag:Untagged, Layer:UI) | RectTransform, GridLayoutGroup
+          - Slot [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, InventorySlot
+            - Border [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Button icon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Item 1 [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - ItemCount [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - DeleteButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, DeleteItem
+              - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - Slot (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, InventorySlot
+            - Border [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Button icon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Item 1 [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - ItemCount [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - DeleteButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, DeleteItem
+              - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - Slot (2) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, InventorySlot
+            - Border [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Button icon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Item 1 [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - ItemCount [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+            - DeleteButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, DeleteItem
+              - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - DialogueCanvas [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, CanvasGroup, GraphicRaycaster, DialogueManager, DialogueHistoryTracker, LocationHistoryTracker
+        - ActorName [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+          - ActorNameText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - DialogueBox [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+          - DialogueText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - NextDialogue [OFF] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, DialogueNextPage
+          - PreviousDialogue [OFF] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button
+        - DialogueImage [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+          - Mask [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, RectMask2D
+            - InsideImage [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image
+        - Choices [ON] (Tag:Untagged, Layer:Default) | RectTransform, GridLayoutGroup
+          - Option [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button
+            - OptionText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - Option (1) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button
+            - OptionText [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+    - PlayerRespanCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
+      - PlayerRespawnImage [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+        - Backing [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - Respawn [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+            - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - Back [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+            - Text (TMP) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+  - Water [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, BoxCollider2D
+  - SceneChanger [ON] (Tag:Untagged, Layer:Default) | SceneChanger
+  - Black (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
+    - BlackImg [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Animator, FadeInOut
+- ENEMY FOLDER [ON] (Tag:Untagged, Layer:Default) | 
+  - Enemies [ON] (Tag:Untagged, Layer:Default) | 
+    - RedGoblin [ON] (Tag:Enemy, Layer:Enemy) | SpriteRenderer, Animator, Rigidbody2D, CapsuleCollider2D, Enemy_Combat, Enemy_Movement, CircleCollider2D, EnemyHealth, Enemy_Knockback, LootTable
+      - AttackPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - DetectionPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HpSliderCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, HpSliderManager
+        - HpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Handle Slide Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Handle [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - RedGoblin (1) [ON] (Tag:Enemy, Layer:Enemy) | SpriteRenderer, Animator, Rigidbody2D, CapsuleCollider2D, Enemy_Combat, Enemy_Movement, CircleCollider2D, EnemyHealth, Enemy_Knockback, LootTable
+      - AttackPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - DetectionPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HpSliderCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, HpSliderManager
+        - HpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Handle Slide Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Handle [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - RedGoblin (2) [ON] (Tag:Enemy, Layer:Enemy) | SpriteRenderer, Animator, Rigidbody2D, CapsuleCollider2D, Enemy_Combat, Enemy_Movement, CircleCollider2D, EnemyHealth, Enemy_Knockback, LootTable
+      - AttackPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - DetectionPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HpSliderCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, HpSliderManager
+        - HpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Handle Slide Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Handle [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - RedGoblin (3) [ON] (Tag:Enemy, Layer:Enemy) | SpriteRenderer, Animator, Rigidbody2D, CapsuleCollider2D, Enemy_Combat, Enemy_Movement, CircleCollider2D, EnemyHealth, Enemy_Knockback, LootTable
+      - AttackPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - DetectionPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HpSliderCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, HpSliderManager
+        - HpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Handle Slide Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Handle [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - RedGoblin (4) [ON] (Tag:Enemy, Layer:Enemy) | SpriteRenderer, Animator, Rigidbody2D, CapsuleCollider2D, Enemy_Combat, Enemy_Movement, CircleCollider2D, EnemyHealth, Enemy_Knockback, LootTable
+      - AttackPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - DetectionPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HpSliderCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, HpSliderManager
+        - HpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Handle Slide Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Handle [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - RedGoblin (5) [ON] (Tag:Enemy, Layer:Enemy) | SpriteRenderer, Animator, Rigidbody2D, CapsuleCollider2D, Enemy_Combat, Enemy_Movement, CircleCollider2D, EnemyHealth, Enemy_Knockback, LootTable
+      - AttackPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - DetectionPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HpSliderCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, HpSliderManager
+        - HpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Handle Slide Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Handle [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - RedGoblin (6) [ON] (Tag:Enemy, Layer:Enemy) | SpriteRenderer, Animator, Rigidbody2D, CapsuleCollider2D, Enemy_Combat, Enemy_Movement, CircleCollider2D, EnemyHealth, Enemy_Knockback, LootTable
+      - AttackPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - DetectionPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HpSliderCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, HpSliderManager
+        - HpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Handle Slide Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Handle [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+    - RedGoblin (7) [ON] (Tag:Enemy, Layer:Enemy) | SpriteRenderer, Animator, Rigidbody2D, CapsuleCollider2D, Enemy_Combat, Enemy_Movement, CircleCollider2D, EnemyHealth, Enemy_Knockback, LootTable
+      - AttackPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - DetectionPoint [ON] (Tag:Untagged, Layer:Player) | 
+      - HpSliderCanvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, HpSliderManager
+        - HpSlider [ON] (Tag:Untagged, Layer:UI) | RectTransform, Slider
+          - Background [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Fill Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Fill [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Handle Slide Area [ON] (Tag:Untagged, Layer:UI) | RectTransform
+            - Handle [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+  - Enemy Respawn Points [ON] (Tag:Untagged, Layer:Default) | 
+    - RespawnPoint [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (1) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (2) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (3) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (4) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (5) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (6) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (7) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (8) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+    - RespawnPoint (9) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer
+  - EnemyRespawnManager [ON] (Tag:Untagged, Layer:Default) | EnemyRespawnManager
+- SCENE FOLDER [ON] (Tag:Untagged, Layer:Default) | 
+  - Consumable Items [ON] (Tag:Untagged, Layer:Default) | 
+    - Wood [ON] (Tag:Untagged, Layer:Default) | 
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Wood [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+    - Bones [ON] (Tag:Untagged, Layer:Default) | 
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Bone [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+    - Steak [ON] (Tag:Untagged, Layer:Default) | 
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Steak [OFF] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+    - Gold [ON] (Tag:Untagged, Layer:Default) | 
+      - Gold Bag [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Gold Bag [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Purse [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+    - Mushroom [ON] (Tag:Untagged, Layer:Default) | 
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Mushroom [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+    - Pumpkin [ON] (Tag:Untagged, Layer:Default) | 
+      - Pumpkin [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Pumpkin [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Pumpkin [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Pumpkin [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Pumpkin [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Pumpkin [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Pumpkin [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+      - Pumpkin [ON] (Tag:Untagged, Layer:Default) | CircleCollider2D, Animator, Loot
+        - Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, YSort[OFF]
+  - Shop Canvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup, ShopManager
+    - ShopPanel [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+      - TopPanel [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, GridLayoutGroup
+        - ShopItemButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - ShopText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - ShopWeaponButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - ShopText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - ShopArmourButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button
+          - ShopText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - ItemPanel [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, GridLayoutGroup
+        - ShopSlots [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, ShopSlot
+          - NameBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - BannerName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - ItemIcon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - ItemCost [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - CostText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - InfoButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, InfoButton
+        - ShopSlots (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, ShopSlot
+          - NameBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - BannerName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - ItemIcon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - ItemCost [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - CostText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - InfoButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, InfoButton
+        - ShopSlots (2) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, ShopSlot
+          - NameBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - BannerName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - ItemIcon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - ItemCost [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - CostText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - InfoButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, InfoButton
+        - ShopSlots (3) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, ShopSlot
+          - NameBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - BannerName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - ItemIcon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - ItemCost [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - CostText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - InfoButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, InfoButton
+        - ShopSlots (4) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, ShopSlot
+          - NameBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - BannerName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - ItemIcon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - ItemCost [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - CostText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - InfoButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, InfoButton
+        - ShopSlots (5) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, ShopSlot
+          - NameBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - BannerName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - ItemIcon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - ItemCost [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - CostText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - InfoButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, InfoButton
+        - ShopSlots (6) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, ShopSlot
+          - NameBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - BannerName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - ItemIcon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - ItemCost [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - CostText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - InfoButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, InfoButton
+        - ShopSlots (7) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, ShopSlot
+          - NameBanner [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - BannerName [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - ItemIcon [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - ItemCost [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - CostText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - InfoButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, InfoButton
+      - InfoPanel [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, CanvasGroup
+        - NameBacking [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - Name [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - Description [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+          - DescriptionText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - StatsBuff [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, GridLayoutGroup
+          - BuffText [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - BuffText (1) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+          - BuffText (2) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - CloseButton(Icon) [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, CloseButton
+      - ShopCloseButton [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Button, CloseButton
+        - Image [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+  - Terrain [ON] (Tag:Untagged, Layer:Default) | Grid
+    - BeachGround [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+    - CollisionLow [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - PermanentCollisionLow [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - CollisionHigh [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D
+      - CollisionHigh (1) [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - NonCollisionHigh [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+      - NonCollisionHigh(1) [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+    - NonCollisionLow [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF], NewElevationEntry, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D
+      - Exits [ON] (Tag:Untagged, Layer:Default) | NewElevationExit, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D
+    - MountainBoundry [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+    - TerrainBoundry [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - Bridge [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+    - Tree&Grass [ON] (Tag:Untagged, Layer:Default) | 
+      - Tree [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - Path [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+    - Teleport [ON] (Tag:Untagged, Layer:Default) | 
+      - TeleportationPoint [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, TeleportPoint, PolygonCollider2D
+      - TeleportationPoint (1) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, TeleportPoint, PolygonCollider2D
+      - TeleportationPoint (2) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, TeleportPoint, PolygonCollider2D
+      - TeleportationPoint (3) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, TeleportPoint, PolygonCollider2D
+      - TeleportationPoint (4) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, TeleportPoint, PolygonCollider2D
+      - Black [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
+        - BlackImg [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image, Animator, FadeInOut
+    - SHOPs [ON] (Tag:Untagged, Layer:Default) | 
+      - Shop [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, ShopInteraction, PolygonCollider2D
+        - House1 1_0 [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, ShopInteraction[OFF], PolygonCollider2D
+        - ShopButtonCanvas [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
+          - ShopButton [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, ShopButton
+            - Text (TMP) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - Canvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster
+          - NameBacking [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Name [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+      - Shop (1) [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, ShopInteraction, PolygonCollider2D
+        - House1 1_0 [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, ShopInteraction[OFF], PolygonCollider2D
+        - ShopButtonCanvas [ON] (Tag:Untagged, Layer:Default) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster, CanvasGroup
+          - ShopButton [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, Image, Button, ShopButton
+            - Text (TMP) [ON] (Tag:Untagged, Layer:Default) | RectTransform, CanvasRenderer, TextMeshProUGUI
+        - Canvas [ON] (Tag:Untagged, Layer:UI) | RectTransform, Canvas, CanvasScaler, GraphicRaycaster
+          - NameBacking [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, Image
+            - Name [ON] (Tag:Untagged, Layer:UI) | RectTransform, CanvasRenderer, TextMeshProUGUI
+    - WaterBoundary [ON] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D, EdgeCollider2D
+  - Islands [ON] (Tag:Untagged, Layer:Default) | 
+    - Island_1 [ON] (Tag:Untagged, Layer:Default) | PolygonCollider2D, LocationVisitedTrigger
+    - Island_2 [ON] (Tag:Untagged, Layer:Default) | PolygonCollider2D, LocationVisitedTrigger
+    - Island_3 [ON] (Tag:Untagged, Layer:Default) | PolygonCollider2D, LocationVisitedTrigger
+    - Island_4 [ON] (Tag:Untagged, Layer:Default) | PolygonCollider2D, LocationVisitedTrigger
+    - Island_5 [ON] (Tag:Untagged, Layer:Default) | PolygonCollider2D, LocationVisitedTrigger
+    - Island_6 [ON] (Tag:Untagged, Layer:Default) | PolygonCollider2D, LocationVisitedTrigger
+    - Island_7 [ON] (Tag:Untagged, Layer:Default) | PolygonCollider2D, LocationVisitedTrigger
+  - QuestBoard [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, BoxCollider2D, CircleCollider2D, QuestBoard
+- ALL NPCs [ON] (Tag:Untagged, Layer:Default) | 
+  - Wanderer NPCs  [ON] (Tag:Untagged, Layer:Default) | 
+    - NPC (1) [ON] (Tag:NPC, Layer:Default) | CircleCollider2D, CapsuleCollider2D, Rigidbody2D, NPC, NPC_Movement[OFF], NPC_Wanderer, NPC_Talk[OFF]
+      - NPC_Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+      - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+  - Colored NPCs [ON] (Tag:Untagged, Layer:Default) | 
+    - WorldTour [ON] (Tag:Untagged, Layer:Default) | 
+      - Alec [ON] (Tag:NPC, Layer:Default) | CapsuleCollider2D, Rigidbody2D, CircleCollider2D, NPC, NPC_Talk[OFF], NPC_Movement[OFF], NPC_Wanderer
+        - BluePawn [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+      - Shin [ON] (Tag:NPC, Layer:Default) | CapsuleCollider2D, Rigidbody2D, CircleCollider2D, NPC, NPC_Movement[OFF], NPC_Wanderer, NPC_Talk[OFF]
+        - PurplePawn [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+      - Rio [ON] (Tag:NPC, Layer:Default) | CircleCollider2D, CapsuleCollider2D, Rigidbody2D, NPC, NPC_Movement[OFF], NPC_Wanderer, NPC_Talk[OFF]
+        - NPC_Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+    - Fetch Item [ON] (Tag:Untagged, Layer:Default) | 
+      - YellowNPC [ON] (Tag:NPC, Layer:Default) | CircleCollider2D, CapsuleCollider2D, Rigidbody2D, NPC, NPC_Movement[OFF], NPC_Wanderer[OFF], NPC_Talk
+        - NPC_Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+    - Collect Some Materials [ON] (Tag:Untagged, Layer:Default) | 
+      - YellowNPC (1) [ON] (Tag:NPC, Layer:Default) | CircleCollider2D, CapsuleCollider2D, Rigidbody2D, NPC, NPC_Movement[OFF], NPC_Wanderer, NPC_Talk[OFF]
+        - NPC_Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+    - Greetings [ON] (Tag:Untagged, Layer:Default) | 
+      - Villager [ON] (Tag:NPC, Layer:Default) | CircleCollider2D, CapsuleCollider2D, Rigidbody2D, NPC, NPC_Movement[OFF], NPC_Wanderer, NPC_Talk[OFF]
+        - NPC_Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+      - Villager 1 [ON] (Tag:NPC, Layer:Default) | CapsuleCollider2D, Rigidbody2D, CircleCollider2D, NPC, NPC_Talk[OFF], NPC_Movement[OFF], NPC_Wanderer
+        - BluePawn [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+      - Villager 2 [ON] (Tag:NPC, Layer:Default) | CircleCollider2D, CapsuleCollider2D, Rigidbody2D, NPC, NPC_Movement[OFF], NPC_Wanderer, NPC_Talk[OFF]
+        - NPC_Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+    - Lost Brothers [ON] (Tag:Untagged, Layer:Default) | 
+      - BlueBob [ON] (Tag:NPC, Layer:Default) | CapsuleCollider2D, Rigidbody2D, CircleCollider2D, NPC, NPC_Talk[OFF], NPC_Movement[OFF], NPC_Wanderer[OFF]
+        - BluePawn [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+      - RedBob [ON] (Tag:NPC, Layer:Default) | CircleCollider2D, CapsuleCollider2D, Rigidbody2D, NPC, NPC_Movement[OFF], NPC_Wanderer[OFF], NPC_Talk[OFF]
+        - NPC_Sprite [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+      - PurpleBob [ON] (Tag:NPC, Layer:Default) | CapsuleCollider2D, Rigidbody2D, CircleCollider2D, NPC, NPC_Movement[OFF], NPC_Wanderer[OFF], NPC_Talk[OFF]
+        - PurplePawn [ON] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+        - InteractIcon [ON] (Tag:Untagged, Layer:Default) | Animator, SpriteRenderer
+- Scene [OFF] (Tag:Untagged, Layer:Default) | 
+  - Grid [PARENT_OFF] (Tag:Untagged, Layer:Obstacle) | Grid
+    - Scene Boundry [PARENT_OFF] (Tag:Untagged, Layer:Obstacle) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - VisibleBoundry [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+  - Grid [PARENT_OFF] (Tag:Untagged, Layer:Default) | Grid
+    - Water Boundary [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D
+  - Water Rock [PARENT_OFF] (Tag:Untagged, Layer:Default) | 
+    - Water rock left [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+    - Water rock left (1) [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+    - Water rock mid [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+    - Water rock mid (1) [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+    - Water rock mid (2) [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+    - Water rock right [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+    - Water rock right (1) [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+    - Square [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+  - Water (1) [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer
+  - Water [PARENT_OFF] (Tag:Untagged, Layer:Default) | SpriteRenderer, Animator
+  - Stones [PARENT_OFF] (Tag:Untagged, Layer:Default) | Grid
+    - Small Decor [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+  - Floors [PARENT_OFF] (Tag:Untagged, Layer:Default) | Grid
+    - BaseGround [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, BoxCollider2D
+    - Collision Low [OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - Lower Floor [PARENT_OFF] (Tag:Untagged, Layer:Default) | 
+      - Collision High Outer [PARENT_OFF] (Tag:Untagged, Layer:Obstacle) | Tilemap, TilemapRenderer, TilemapCollider2D
+      - NonCollision High Outter [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, BoxCollider2D[OFF], BoxCollider2D[OFF]
+      - Entry&Exit Outer [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D, Relay
+      - Tilemap Boundry Outter [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+      - Tilemap Boundry Outter Large [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+      - Decorations First Floor [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+      - Outer line Grass [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+    - Middle Floor [PARENT_OFF] (Tag:Untagged, Layer:Default) | 
+      - Collision High Middle [PARENT_OFF] (Tag:Untagged, Layer:Obstacle) | Tilemap, TilemapRenderer, TilemapCollider2D
+      - NonCollision High Middle [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, BoxCollider2D[OFF], BoxCollider2D[OFF]
+      - Tilemap Boundry Middle [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+      - Entry&Exit Middle [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D, Relay
+      - Decorations Second Floor [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+    - Top floor [PARENT_OFF] (Tag:Untagged, Layer:Default) | 
+      - Collision High Inner [PARENT_OFF] (Tag:Untagged, Layer:Obstacle) | Tilemap, TilemapRenderer, TilemapCollider2D
+      - NonCollision High Inner [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, BoxCollider2D[OFF], BoxCollider2D[OFF]
+      - Entry&Exit Inner [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D, Relay
+      - Tilemap Boundry Inner [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+      - Decorations Third Floor [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, TilemapCollider2D[OFF]
+    - NonCollision Low [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+    - Control Boundry [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer, ElevationController
+  - Trees [PARENT_OFF] (Tag:Untagged, Layer:Default) | Grid
+    - Collision Low [PARENT_OFF] (Tag:Untagged, Layer:Obstacle) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - Collision Middle Floor roots [PARENT_OFF] (Tag:Untagged, Layer:Obstacle) | Tilemap, TilemapRenderer, TilemapCollider2D
+    - NonCollision High [PARENT_OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+    - Tilemap [OFF] (Tag:Untagged, Layer:Default) | Tilemap, TilemapRenderer
+- EventSystem [ON] (Tag:Untagged, Layer:Default) | EventSystem, InputSystemUIInputModule

@@ -15,17 +15,20 @@ public class Player_Combat : NetworkBehaviour
     public float attackCooldown = 1f;
     private float attackCooldownTimer;
 
-    // Stats Retrieval
-    private float GetDamage() => StatsManager.instance != null ? StatsManager.instance.damage : 1;
+    private bool IsOffline => NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening;
+    private bool HasLocalControl => IsOffline || IsOwner;
+
+    private float GetDamage() => StatsManager.instance != null ? StatsManager.instance.damage : 1f;
     private float GetRange() => StatsManager.instance != null ? StatsManager.instance.weaponRange : 0.5f;
     private float GetKnockbackForce() => StatsManager.instance != null ? StatsManager.instance.knockbackForce : 5f;
+    private float GetKnockbackTime() => StatsManager.instance != null ? StatsManager.instance.knockbackTime : 0.2f;
     private float GetStunTime() => StatsManager.instance != null ? StatsManager.instance.stunTime : 0.2f;
 
     private void Update()
     {
-        if (!IsOwner) return;
+        if (!HasLocalControl) return;
 
-        if (attackCooldownTimer > 0)
+        if (attackCooldownTimer > 0f)
         {
             attackCooldownTimer -= Time.deltaTime;
         }
@@ -33,45 +36,63 @@ public class Player_Combat : NetworkBehaviour
 
     public void Attack()
     {
-        if (!IsOwner) return;
+        if (!HasLocalControl) return;
 
-        if (attackCooldownTimer <= 0)
+        if (attackCooldownTimer <= 0f)
         {
-            animator.SetBool("isAttacking", true);
+            if (animator != null) animator.SetBool("isAttacking", true);
             attackCooldownTimer = attackCooldown;
         }
     }
 
-    // Called by Animation Event on the 'Visuals' child via a Bridge script
+    // Called by Animation Event on the 'Visuals' child via CombatAnimationBridge
     public void DealDamage()
     {
-        if (!IsOwner) return;
+        if (!HasLocalControl) return;
 
         if (statsUI != null) statsUI.UpdateDamage();
         if (Player == null || attackPoint == null) return;
 
-        // Detect targets locally for instant feedback
         Collider2D[] hitTargets = Physics2D.OverlapCircleAll(
             attackPoint.position,
             GetRange(),
             targetLayers
         );
 
+        if (IsOffline)
+        {
+            HashSet<EnemyHealth> damagedEnemies = new HashSet<EnemyHealth>();
+
+            foreach (Collider2D targetCollider in hitTargets)
+            {
+                if (targetCollider.gameObject == Player) continue;
+
+                EnemyHealth eHealth = targetCollider.GetComponentInParent<EnemyHealth>();
+                if (eHealth != null && damagedEnemies.Add(eHealth))
+                {
+                    eHealth.changeHealth(-(int)GetDamage());
+
+                    Enemy_Knockback eKnock = eHealth.GetComponent<Enemy_Knockback>();
+                    if (eKnock != null)
+                    {
+                        eKnock.Knockback(transform, GetKnockbackForce(), GetKnockbackTime(), GetStunTime());
+                    }
+                }
+            }
+            return;
+        }
+
         HashSet<ulong> damagedTargetIds = new HashSet<ulong>();
 
         foreach (Collider2D targetCollider in hitTargets)
         {
-            // Get the NetworkObject to identify the target uniquely across the network
             if (targetCollider.TryGetComponent<NetworkObject>(out NetworkObject targetNetObj))
             {
                 ulong targetId = targetNetObj.NetworkObjectId;
 
-                // Prevent hitting yourself or double-hitting the same frame
                 if (targetId == NetworkObjectId) continue;
-                if (damagedTargetIds.Contains(targetId)) continue;
-                damagedTargetIds.Add(targetId);
+                if (!damagedTargetIds.Add(targetId)) continue;
 
-                // IMPORTANT: Tell the Server that we hit someone
                 RequestHitServerRpc(targetId, (int)GetDamage(), GetKnockbackForce(), GetStunTime());
             }
         }
@@ -80,31 +101,26 @@ public class Player_Combat : NetworkBehaviour
     [ServerRpc]
     private void RequestHitServerRpc(ulong targetId, int damage, float kbForce, float stun)
     {
-        // The Server finds the real object using the ID
         if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(targetId, out NetworkObject targetNetObj))
         {
             GameObject target = targetNetObj.gameObject;
 
-            // A. PLAYER TARGET
             if (target.TryGetComponent<PlayerHealth>(out PlayerHealth pHealth))
             {
-                // Server has authority to change health
                 pHealth.ChangeHealth(-damage);
 
                 if (target.TryGetComponent<Player_Movement>(out Player_Movement targetMovement))
                 {
-                    // Apply knockback from the Server
-                    targetMovement.Knockback(this.transform, kbForce, stun);
+                    targetMovement.Knockback(transform, kbForce, stun);
                 }
             }
-            // B. ENEMY TARGET
             else if (target.TryGetComponent<EnemyHealth>(out EnemyHealth eHealth))
             {
                 eHealth.changeHealth(-damage);
 
                 if (target.TryGetComponent<Enemy_Knockback>(out Enemy_Knockback eKnock))
                 {
-                    eKnock.Knockback(this.transform, kbForce, 0.2f, stun);
+                    eKnock.Knockback(transform, kbForce, GetKnockbackTime(), stun);
                 }
             }
         }
@@ -112,7 +128,7 @@ public class Player_Combat : NetworkBehaviour
 
     public void FinishAttack()
     {
-        animator.SetBool("isAttacking", false);
+        if (animator != null) animator.SetBool("isAttacking", false);
     }
 
     private void OnDrawGizmosSelected()

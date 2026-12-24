@@ -33,32 +33,53 @@ public class Player_Movement : NetworkBehaviour
     public Player_Combat playerCombat;
     public Player_Spear playerSpear;
 
+    private Coroutine knockbackRoutine;
+
+    private bool IsOffline => NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening;
+    private bool HasLocalControl => IsOffline || IsOwner;
+
     private void Awake()
     {
         if (rb == null) rb = GetComponent<Rigidbody2D>();
         _mainCamera = Camera.main;
     }
 
+    private void Start()
+    {
+        if (IsOffline)
+        {
+            InitLocalPlayer();
+        }
+    }
+
     public override void OnNetworkSpawn()
     {
         if (IsOwner)
         {
-            var virtualCam = FindFirstObjectByType<CinemachineCamera>();
-            if (virtualCam != null) virtualCam.Follow = this.transform;
-            SetupMobileControls();
+            InitLocalPlayer();
         }
+    }
+
+    private void InitLocalPlayer()
+    {
+        var virtualCam = FindAnyObjectByType<CinemachineCamera>();
+        if (virtualCam != null) virtualCam.Follow = transform;
+        SetupMobileControls();
     }
 
     private void SetupMobileControls()
     {
-        if (joystick == null) joystick = FindFirstObjectByType<SimpleJoystick>();
+        if (joystick == null) joystick = FindAnyObjectByType<SimpleJoystick>();
 
         GameObject attackBtnObj = GameObject.Find("MobileAttackButton");
         if (attackBtnObj != null)
         {
             Button btn = attackBtnObj.GetComponent<Button>();
-            btn.onClick.RemoveAllListeners();
-            btn.onClick.AddListener(AttackButton);
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(AttackButton);
+            }
         }
 
         GameObject hud = GameObject.Find("MobileHUD");
@@ -71,16 +92,23 @@ public class Player_Movement : NetworkBehaviour
 
     private void Update()
     {
-        if (!IsOwner || !gameObject.activeInHierarchy) return;
+        if (!HasLocalControl || !gameObject.activeInHierarchy) return;
 
         HandleInput();
-        MovUpdate();
+        ApplyNetworkedAnimations();
+    }
+
+    private void FixedUpdate()
+    {
+        if (!HasLocalControl || !gameObject.activeInHierarchy) return;
+
+        ApplyMovementPhysics();
     }
 
     private void HandleInput()
     {
-        float x = 0;
-        float y = 0;
+        float x = 0f;
+        float y = 0f;
 
         if (joystick != null && (Mathf.Abs(joystick.Horizontal) > 0.1f || Mathf.Abs(joystick.Vertical) > 0.1f))
         {
@@ -89,13 +117,14 @@ public class Player_Movement : NetworkBehaviour
         }
         else if (Keyboard.current != null)
         {
-            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) x -= 1;
-            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) x += 1;
-            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) y -= 1;
-            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) y += 1;
+            if (Keyboard.current.aKey.isPressed || Keyboard.current.leftArrowKey.isPressed) x -= 1f;
+            if (Keyboard.current.dKey.isPressed || Keyboard.current.rightArrowKey.isPressed) x += 1f;
+            if (Keyboard.current.sKey.isPressed || Keyboard.current.downArrowKey.isPressed) y -= 1f;
+            if (Keyboard.current.wKey.isPressed || Keyboard.current.upArrowKey.isPressed) y += 1f;
         }
 
-        moveInput = new Vector2(x, y).normalized;
+        Vector2 rawInput = new Vector2(x, y);
+        moveInput = rawInput.sqrMagnitude > 1f ? rawInput.normalized : rawInput;
 
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
@@ -103,14 +132,10 @@ public class Player_Movement : NetworkBehaviour
         }
     }
 
-    void MovUpdate()
-    {
-        if (IsOwner) ApplyMovementPhysics();
-        ApplyNetworkedAnimations();
-    }
-
     private void ApplyMovementPhysics()
     {
+        if (rb == null) return;
+
         if (isShooting)
         {
             rb.linearVelocity = Vector2.zero;
@@ -119,23 +144,23 @@ public class Player_Movement : NetworkBehaviour
 
         if (!isKnockback)
         {
-            // Flipping Logic
             if (moveInput.x > 0.1f && facingDirection == -1)
             {
-                FlipServerRpc(1);
+                RequestFlip(1);
             }
             else if (moveInput.x < -0.1f && facingDirection == 1)
             {
-                FlipServerRpc(-1);
+                RequestFlip(-1);
             }
 
-            rb.linearVelocity = moveInput * moveSpeed;
+            float currentSpeed = StatsManager.instance != null ? StatsManager.instance.speed : moveSpeed;
+            rb.linearVelocity = moveInput * currentSpeed;
         }
     }
 
     private void ApplyNetworkedAnimations()
     {
-        if (animator != null)
+        if (animator != null && rb != null)
         {
             Vector2 velocity = rb.linearVelocity;
             float horizontalView = Mathf.Abs(velocity.x) > 0.1f ? Mathf.Abs(velocity.x) : 0f;
@@ -146,42 +171,64 @@ public class Player_Movement : NetworkBehaviour
         }
     }
 
+    private void RequestFlip(int newDirection)
+    {
+        if (IsOffline)
+        {
+            ApplyFlip(newDirection);
+        }
+        else
+        {
+            facingDirection = newDirection;
+            FlipServerRpc(newDirection);
+        }
+    }
+
     [ServerRpc]
-    void FlipServerRpc(int newDirection)
+    private void FlipServerRpc(int newDirection)
     {
         FlipClientRpc(newDirection);
     }
 
     [ClientRpc]
-    void FlipClientRpc(int newDirection)
+    private void FlipClientRpc(int newDirection)
+    {
+        ApplyFlip(newDirection);
+    }
+
+    private void ApplyFlip(int newDirection)
     {
         facingDirection = newDirection;
 
         if (visualsChild != null)
         {
-            // We flip the CHILD visuals. 
-            // The Root (with ClientNetworkTransform) stays at Scale 1.
             float baseScaleX = Mathf.Abs(visualsChild.localScale.x);
             visualsChild.localScale = new Vector3(baseScaleX * newDirection, visualsChild.localScale.y, visualsChild.localScale.z);
+            transform.localScale = Vector3.one;
         }
-
-        // Force Root to stay at 1,1,1 to prevent the Host from broadcasting 'Lerp' data
-        transform.localScale = Vector3.one;
+        else
+        {
+            float baseScaleX = Mathf.Abs(transform.localScale.x);
+            transform.localScale = new Vector3(baseScaleX * newDirection, transform.localScale.y, transform.localScale.z);
+        }
     }
 
     public void AttackButton()
     {
-        if (!IsOwner) return;
+        if (!HasLocalControl) return;
 
         if (equipment != null)
         {
             switch (equipment.currentWeapon)
             {
                 case Player_ChangeEquipment.WeaponType.Sword:
-                    if (playerCombat != null) playerCombat.Attack();
+                    if (playerCombat != null && playerCombat.enabled) playerCombat.Attack();
+                    break;
+                case Player_ChangeEquipment.WeaponType.Bow:
+                    if (equipment.bow != null && equipment.bow.enabled) equipment.bow.StartShoot();
                     break;
                 case Player_ChangeEquipment.WeaponType.Spear:
-                    if (playerSpear != null) playerSpear.Attack();
+                    if (playerSpear != null && playerSpear.enabled) playerSpear.Attack();
                     break;
             }
         }
@@ -193,10 +240,13 @@ public class Player_Movement : NetworkBehaviour
 
     public void Knockback(Transform enemyTransform, float force, float stunTime)
     {
+        if (enemyTransform == null) return;
         Vector2 direction = (transform.position - enemyTransform.position).normalized;
 
-        if (IsServer && !IsOwner) KnockbackClientRpc(direction, force, stunTime);
-        else ApplyKnockbackPhysics(direction, force, stunTime);
+        if (!IsOffline && IsServer && !IsOwner)
+            KnockbackClientRpc(direction, force, stunTime);
+        else
+            ApplyKnockbackPhysics(direction, force, stunTime);
     }
 
     [ClientRpc]
@@ -207,16 +257,19 @@ public class Player_Movement : NetworkBehaviour
 
     private void ApplyKnockbackPhysics(Vector2 direction, float force, float stunTime)
     {
-        if (!gameObject.activeInHierarchy) return;
+        if (!gameObject.activeInHierarchy || rb == null) return;
         isKnockback = true;
         rb.linearVelocity = direction * force;
-        StartCoroutine(KnockbackCounter(stunTime));
+
+        if (knockbackRoutine != null) StopCoroutine(knockbackRoutine);
+        knockbackRoutine = StartCoroutine(KnockbackCounter(stunTime));
     }
 
-    IEnumerator KnockbackCounter(float duration)
+    private IEnumerator KnockbackCounter(float duration)
     {
         yield return new WaitForSeconds(duration);
         if (rb != null) rb.linearVelocity = Vector2.zero;
         isKnockback = false;
+        knockbackRoutine = null;
     }
 }

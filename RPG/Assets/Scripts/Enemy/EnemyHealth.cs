@@ -1,3 +1,4 @@
+// Assets\Scripts\Enemy\EnemyHealth.cs
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
@@ -15,11 +16,15 @@ public class EnemyHealth : MonoBehaviour
     public delegate void MonsterDead(string monsterId, int expWorth);
     public static event MonsterDead OnMonsterDead;
 
-    private void Start() => currentHealth = maxHealth;
+    private bool isDead;
+
+    private void Awake() => currentHealth = maxHealth;
 
     public void changeHealth(int amount)
     {
-        currentHealth += amount;
+        if (isDead) return;
+
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
         if (hpSliderManager != null) hpSliderManager.RefreshSlider(currentHealth);
 
         if (currentHealth <= 0) Die();
@@ -27,6 +32,9 @@ public class EnemyHealth : MonoBehaviour
 
     private void Die()
     {
+        if (isDead) return;
+        isDead = true;
+
         OnMonsterDead?.Invoke(monsterId, expWorth);
 
         LootTable lootTable = GetComponent<LootTable>();
@@ -34,12 +42,8 @@ public class EnemyHealth : MonoBehaviour
         {
             lootTable.SpawnLoot();
         }
-        else
-        {
-            Debug.LogWarning($"Enemy {gameObject.name} died but has no LootTable component!");
-        }
 
-        EnemyRespawnManager respawnManager = FindFirstObjectByType<EnemyRespawnManager>();
+        EnemyRespawnManager respawnManager = FindAnyObjectByType<EnemyRespawnManager>();
         if (respawnManager != null)
         {
             respawnManager.RespawnEnemy();
