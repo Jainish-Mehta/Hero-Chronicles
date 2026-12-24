@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using TMPro;
 
@@ -7,12 +8,14 @@ public class StatsManager : MonoBehaviour
     public StatsUI statsUI;
     public TMP_Text healthText;
 
+    public static event Action<int> OnMaxHealthChanged;
+    public static event Action<int> OnHealthChanged;
+
     [Header("Combat Stats")]
-    // The "damage" variable will now be the CALCULATED result used by the game
     public int damage;
-    public int baseDamage = 1;      // Permanent wood bonus
-    public int bonusDamage = 0;    // Temporary steak bonus
-    public int damageLimit = 10;
+    public int baseDamage = 1;
+    public int bonusDamage = 0;
+    public int damageLimit = 999;
 
     public float weaponRange;
     public float knockbackForce;
@@ -20,9 +23,9 @@ public class StatsManager : MonoBehaviour
     public float stunTime;
 
     [Header("Movement Stats")]
-    public float speed = 5f;        // The CALCULATED result
-    public float baseSpeed = 5f;   // Permanent wood bonus
-    public float bonusSpeed = 0f;  // Temporary potion bonus
+    public float speed = 5f;
+    public float baseSpeed = 5f;
+    public float bonusSpeed = 0f;
     public float speedLimit = 10f;
 
     [Header("Health Stats")]
@@ -31,47 +34,53 @@ public class StatsManager : MonoBehaviour
 
     private void Awake()
     {
-        if (instance == null) instance = this;
-        else Destroy(gameObject);
+        if (instance == null)
+        {
+            instance = this;
+            damage = Mathf.Max(1, baseDamage + bonusDamage);
+            speed = Mathf.Clamp(baseSpeed + bonusSpeed, 5f, speedLimit);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
-    // --- DAMAGE LOGIC ---
     public void UpdateDamage(int amount, bool isPermanent = true)
     {
         if (isPermanent) baseDamage += amount;
         else bonusDamage += amount;
 
-        // Recalculate and Clamp
-        damage = Mathf.Clamp(baseDamage + bonusDamage, 1, damageLimit);
+        // Uncapped upper bound so level-ups and item buffs scale past 10
+        damage = Mathf.Max(1, baseDamage + bonusDamage);
 
         if (statsUI != null) statsUI.UpdateAllStats();
         Debug.Log($"Base Dmg: {baseDamage} | Bonus Dmg: {bonusDamage} | Final: {damage}");
     }
 
-    // --- SPEED LOGIC ---
     public void UpdateSpeed(int amount, bool isPermanent = true)
     {
         if (isPermanent) baseSpeed += amount;
-        else bonusSpeed += (float)amount;
+        else bonusSpeed += amount;
 
-        // Recalculate and Clamp
-        speed = Mathf.Clamp(baseSpeed + bonusSpeed, 5, speedLimit);
+        speed = Mathf.Clamp(baseSpeed + bonusSpeed, 5f, speedLimit);
 
         if (statsUI != null) statsUI.UpdateAllStats();
         Debug.Log($"Base Spd: {baseSpeed} | Bonus Spd: {bonusSpeed} | Final: {speed}");
     }
 
-    // --- HEALTH LOGIC ---
     public void UpdateMaxHealth(int amount)
     {
-        maxHealth += amount;
+        maxHealth = Mathf.Max(1, maxHealth + amount);
+        currentHealth = Mathf.Clamp(currentHealth + Mathf.Max(0, amount), 0, maxHealth);
+        OnMaxHealthChanged?.Invoke(maxHealth);
         RefreshHealthUI();
     }
 
     public void UpdateHealth(int amount)
     {
-        currentHealth += amount;
-        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+        OnHealthChanged?.Invoke(currentHealth);
         RefreshHealthUI();
     }
 

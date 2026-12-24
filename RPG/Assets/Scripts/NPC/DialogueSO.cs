@@ -38,7 +38,7 @@ public class DialogueSO : ScriptableObject
     {
         if (requiredActors != null && requiredActors.Length > 0)
         {
-            if (GameManager.Instance.DialogueHistoryTracker == null) return false;
+            if (GameManager.Instance?.DialogueHistoryTracker == null) return false;
             foreach (var actor in requiredActors)
             {
                 if (actor != null && !GameManager.Instance.DialogueHistoryTracker.HasSpokenWith(actor))
@@ -48,7 +48,7 @@ public class DialogueSO : ScriptableObject
 
         if (requiredLocations != null && requiredLocations.Length > 0)
         {
-            if (GameManager.Instance.LocationHistoryTracker == null) return false;
+            if (GameManager.Instance?.LocationHistoryTracker == null) return false;
             foreach (var location in requiredLocations)
             {
                 if (location != null && !GameManager.Instance.LocationHistoryTracker.HasVisited(location))
@@ -58,6 +58,7 @@ public class DialogueSO : ScriptableObject
 
         if (requiredItems != null && requiredItems.Length > 0)
         {
+            if (GameManager.Instance?.inventoryManager == null) return false;
             foreach (var item in requiredItems)
             {
                 if (item != null && !GameManager.Instance.inventoryManager.HasItem(item))
@@ -65,22 +66,30 @@ public class DialogueSO : ScriptableObject
             }
         }
 
-        if (requiredQuestSO != null) 
-        { 
-            if (QuestManager.Instance == null) 
-            { 
-                Debug.LogWarning("QuestManager instance missing!"); 
-                return false; 
-            } 
-            bool stateMatches = QuestManager.Instance.GetQuestState(requiredQuestSO.questId) == soQuestRequirementState; 
-            bool isComplete = GameManager.Instance.newQuestManager.IsQuestComplete(requiredQuestSO); 
-            if (!stateMatches && !isComplete) 
-            { 
-                Debug.Log("Quest did not complete in either system"); 
-                return false; 
-            } 
-        }
+        if (requiredQuestSO != null)
+        {
+            if (QuestManager.Instance == null)
+            {
+                Debug.LogWarning("QuestManager instance missing!");
+                return false;
+            }
 
+            var newQM = GameManager.Instance?.newQuestManager;
+            QuestState currentState = QuestManager.Instance.GetQuestState(requiredQuestSO.questId);
+            bool acceptedInNew = newQM != null && newQM.IsQuestAccepted(requiredQuestSO);
+            bool readyToTurnIn = newQM != null && newQM.IsQuestComplete(requiredQuestSO);
+            bool handedIn = newQM != null && newQM.GetCompleteQuest(requiredQuestSO);
+
+            bool matches = soQuestRequirementState switch
+            {
+                QuestState.NotStarted => currentState == QuestState.NotStarted && !acceptedInNew && !handedIn,
+                QuestState.InProgress => (currentState == QuestState.InProgress || acceptedInNew) && !handedIn,
+                QuestState.Completed => currentState == QuestState.Completed || readyToTurnIn || handedIn,
+                _ => false
+            };
+
+            if (!matches) return false;
+        }
 
         if (!string.IsNullOrEmpty(requiredQuestId))
         {
@@ -103,7 +112,10 @@ public class DialogueSO : ScriptableObject
 
         if (questSOToTrigger != null)
         {
-            QuestManager.Instance.SetQuestState(questSOToTrigger.questId, soTriggerState);
+            QuestManager.Instance.SetQuestState(questSOToTrigger, soTriggerState);
+            if (soTriggerState == QuestState.InProgress && GameManager.Instance?.newQuestManager != null)
+                GameManager.Instance.newQuestManager.AcceptQuest(questSOToTrigger);
+
             Debug.Log($"Triggered SO Quest: {questSOToTrigger.questId} to {soTriggerState}");
         }
 

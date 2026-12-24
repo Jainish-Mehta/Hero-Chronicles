@@ -15,13 +15,14 @@ public class UIManager : MonoBehaviour
 
     [Header("Optional HUD Auto-Hide")]
     [SerializeField] private GameObject mobileControls;
+    [SerializeField] private GameObject characterSwitchHud;
+    [SerializeField] private GameObject inventoryHud;
 
     private void Awake()
     {
-        if (mobileControls == null)
-        {
-            mobileControls = GameObject.Find("MobileControls");
-        }
+        if (mobileControls == null) mobileControls = GameObject.Find("MobileControls");
+        if (characterSwitchHud == null) characterSwitchHud = GameObject.Find("Character Switch");
+        if (inventoryHud == null) inventoryHud = GameObject.Find("Inventory Canvas");
     }
 
     private void OnEnable()
@@ -37,9 +38,7 @@ public class UIManager : MonoBehaviour
     private void HandlePauseStateChanged(bool isPaused)
     {
         if (mobileControls != null)
-        {
             mobileControls.SetActive(!isPaused);
-        }
     }
 
     public void ToggleMenu(CanvasGroup canvasGroup)
@@ -51,6 +50,14 @@ public class UIManager : MonoBehaviour
         if (canvasGroup != null)
         {
             SetMenuState(canvasGroup, true);
+            SetMenuState(menuBar, false);
+            SetHudVisible(false);
+
+            if (canvasGroup == questMenu)
+            {
+                var questLogUI = questMenu.GetComponentInChildren<QuestLogUI>(true);
+                if (questLogUI != null) questLogUI.RefreshCurrentQuestView();
+            }
         }
     }
 
@@ -71,6 +78,13 @@ public class UIManager : MonoBehaviour
         SetMenuState(statsMenu, false);
         SetMenuState(skillMenu, false);
         SetMenuState(questMenu, false);
+        SetHudVisible(!isMenuActive);
+    }
+
+    private void SetHudVisible(bool visible)
+    {
+        if (characterSwitchHud != null) characterSwitchHud.SetActive(visible);
+        if (inventoryHud != null) inventoryHud.SetActive(visible);
     }
 
     private void SetMenuState(CanvasGroup canvasGroup, bool isActive)

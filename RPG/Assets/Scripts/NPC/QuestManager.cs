@@ -9,13 +9,20 @@ public class QuestManager : MonoBehaviour
 
     private Dictionary<string, QuestState> questStates = new Dictionary<string, QuestState>();
     private Dictionary<string, QuestTracker> activeTrackers = new Dictionary<string, QuestTracker>();
-
     private HashSet<string> claimedQuests = new HashSet<string>();
 
     private void Awake()
     {
-        if (Instance == null) { Instance = this; DontDestroyOnLoad(gameObject); }
-        else { Destroy(gameObject); }
+        if (Instance == null)
+        {
+            Instance = this;
+            if (transform.parent == null)
+                DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void OnEnable() { EnemyHealth.OnMonsterDead += HandleMonsterDead; }
@@ -23,12 +30,11 @@ public class QuestManager : MonoBehaviour
 
     private void HandleMonsterDead(string monsterId, int expWorth)
     {
-        if (GameManager.Instance?.expManager != null)
-            GameManager.Instance.expManager.GainExp(monsterId, expWorth);
-
+        // ExpManager already subscribes to EnemyHealth.OnMonsterDead; do not award EXP twice here.
         foreach (var tracker in activeTrackers.Values.ToList())
         {
-            if (GetQuestState(tracker.questSO.questId) == QuestState.InProgress && tracker.questSO.targetMonsterId == monsterId)
+            if (GetQuestState(tracker.questSO.questId) == QuestState.InProgress &&
+                tracker.questSO.targetMonsterId == monsterId)
             {
                 tracker.RegisterKill(monsterId);
                 if (tracker.IsGoalReached())
@@ -42,22 +48,35 @@ public class QuestManager : MonoBehaviour
 
     public void TryHandInQuest(QuestSO quest, Vector3 npcPosition)
     {
-        if (quest == null) return;
+        if (quest == null || claimedQuests.Contains(quest.questId)) return;
 
-        if (claimedQuests.Contains(quest.questId)) return;
+        if (GameManager.Instance?.newQuestManager != null &&
+            GameManager.Instance.newQuestManager.GetCompleteQuest(quest))
+        {
+            claimedQuests.Add(quest.questId);
+            return;
+        }
 
         if (GetQuestState(quest.questId) == QuestState.Completed)
         {
             claimedQuests.Add(quest.questId);
 
-            /*if (rewardHandler != null)
-                rewardHandler.DropQuestRewards(quest, npcPosition);*/
+            if (rewardHandler != null)
+                rewardHandler.DropQuestRewards(quest, npcPosition);
 
             if (quest.expReward > 0 && GameManager.Instance?.expManager != null)
                 GameManager.Instance.expManager.GainExp(quest.questName, quest.expReward);
 
-            if (activeTrackers.ContainsKey(quest.questId))
-                activeTrackers.Remove(quest.questId);
+            activeTrackers.Remove(quest.questId);
+        }
+    }
+
+    public void MarkQuestClaimed(string questId)
+    {
+        if (!string.IsNullOrEmpty(questId))
+        {
+            claimedQuests.Add(questId);
+            activeTrackers.Remove(questId);
         }
     }
 
@@ -76,15 +95,16 @@ public class QuestManager : MonoBehaviour
     }
 
     public QuestState GetQuestState(string questId) =>
-        questStates.TryGetValue(questId, out var state) ? state : QuestState.NotStarted;
+        !string.IsNullOrEmpty(questId) && questStates.TryGetValue(questId, out var state)
+            ? state
+            : QuestState.NotStarted;
 
     public QuestState GetQuestState(QuestSO questSO) => GetQuestState(questSO?.questId);
 
     public QuestTracker GetActiveTracker(string questId)
     {
-        if (activeTrackers.TryGetValue(questId, out var tracker))
+        if (!string.IsNullOrEmpty(questId) && activeTrackers.TryGetValue(questId, out var tracker))
             return tracker;
         return null;
     }
-
 }

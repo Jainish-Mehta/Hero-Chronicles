@@ -5,6 +5,10 @@
     - equipment: NULL
     - visualsChild: NULL
     - playerSpear: NULL
+===Camera===/MANAGER FOLDER/UIManager [ON] -> UIManager
+    - mobileControls: NULL
+    - characterSwitchHud: NULL
+    - inventoryHud: NULL
 ===Camera===/MANAGER FOLDER/UIManager/SkillCanvas/SkillPanel/SkillButtonBlue (9) [ON] -> SkillSlot
     - prerequisiteSkillsSlots: EMPTY_ARRAY [0]
 ===Camera===/MANAGER FOLDER/UIManager/SkillCanvas/SkillPanel/CombatTree/CombatPanel/SkillButtonBlue [ON] -> SkillSlot
@@ -87,4 +91,4 @@ SCENE FOLDER/Terrain/SHOPs/Shop (1)/House1 1_0 [ON] -> ShopInteraction
 SCENE FOLDER/QuestBoard [ON] -> QuestBoard
     - questToTurnIn: NULL
 
-Total empty references / null array elements found: 55
+Total empty references / null array elements found: 58
