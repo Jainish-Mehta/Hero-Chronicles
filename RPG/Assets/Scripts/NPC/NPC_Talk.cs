@@ -60,6 +60,9 @@ public class NPC_Talk : MonoBehaviour
         var dialogueManager = GameManager.Instance != null ? GameManager.Instance.DialogueManager : null;
         if (dialogueManager == null) return;
 
+        // Ignore NPC interaction input while another modal UI (QuestCanvas, Menu, Shop, etc.) has the game paused
+        if (!dialogueManager.isDialogueActive && PauseManager.IsPaused) return;
+
 #if UNITY_EDITOR || UNITY_STANDALONE
         if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
             TryTalk();
@@ -79,8 +82,7 @@ public class NPC_Talk : MonoBehaviour
 #endif
 
 #if UNITY_ANDROID || UNITY_IOS
-        if (Touchscreen.current != null &&
-            Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
         {
             Vector2 touchPos = Touchscreen.current.primaryTouch.position.ReadValue();
             int touchId = Touchscreen.current.primaryTouch.touchId.ReadValue();
@@ -105,7 +107,6 @@ public class NPC_Talk : MonoBehaviour
 
         Vector2 worldPos = cam.ScreenToWorldPoint(screenPos);
         Collider2D[] hits = Physics2D.OverlapPointAll(worldPos);
-
         foreach (var hit in hits)
         {
             if (hit.gameObject == gameObject)
@@ -123,6 +124,8 @@ public class NPC_Talk : MonoBehaviour
         var dialogueManager = GameManager.Instance != null ? GameManager.Instance.DialogueManager : null;
         if (dialogueManager == null) return;
 
+        if (!dialogueManager.isDialogueActive && PauseManager.IsPaused) return;
+
         if (dialogueManager.isDialogueActive)
         {
             if (!dialogueManager.AreChoicesVisible)
@@ -130,12 +133,10 @@ public class NPC_Talk : MonoBehaviour
             return;
         }
 
-        if (!dialogueManager.CanStartDialogue())
-            return;
+        if (!dialogueManager.CanStartDialogue()) return;
 
         CheckForNewConversation();
-        if (currentConversation == null)
-            return;
+        if (currentConversation == null) return;
 
         dialogueManager.StartDialogue(currentConversation);
     }

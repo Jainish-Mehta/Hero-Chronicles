@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: ember_watch_01_offer_root
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: 700732e480ce4bb4ba5d5f150e611f1e, type: 2}
+    text: Traveler! Torch Goblins have been creeping closer to camp all morning.
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: How many are out there?
+  - actor: {fileID: 11400000, guid: 700732e480ce4bb4ba5d5f150e611f1e, type: 2}
+    text: Take down 2 Torch Goblins and I will spare a fresh Steak for your pack.
+  dialogueOptions:
+  - optionText: I will handle them.
+    nextDialogue: {fileID: 11400000, guid: 7f94a45cd1570a04e9349df377831559, type: 2}
+  - optionText: Not right now.
+    nextDialogue: {fileID: 11400000, guid: 7764933be1028194d81d2c69707e50ac, type: 2}
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 11400000, guid: 2e50b8027fb7eb04492a0fd0642246a3, type: 2}
+  soQuestRequirementState: 0
+  requiredQuestId: 
+  stringQuestRequirementState: 0
+  priority: 10
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

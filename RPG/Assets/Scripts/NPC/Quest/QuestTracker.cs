@@ -32,11 +32,9 @@ public class QuestTracker
 
     public void AddProgress(int amount)
     {
-        currentAmount += amount;
+        if (questSO == null || IsGoalReached()) return;
 
-        if (currentAmount > questSO.requiredAmount)
-            currentAmount = questSO.requiredAmount;
-
+        currentAmount = Mathf.Min(currentAmount + amount, questSO.requiredAmount);
         Debug.Log($"{questSO.questName} Progress: {currentAmount}/{questSO.requiredAmount}");
 
         // Notify listeners (like QuestLogUI)

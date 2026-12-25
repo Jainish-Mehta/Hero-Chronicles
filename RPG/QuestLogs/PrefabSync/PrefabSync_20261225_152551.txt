@@ -1,0 +1,12 @@
+﻿============================================================
+PREFAB OVERRIDE SYNC LOG (Manual Prefab Override Sync)
+============================================================
+Timestamp    : 2026-12-25 15:25:51
+Active Scene : Assets/Scenes/SinglePlayerScene.unity
+
+[PREFAB] Assets/Prefabs/RedGoblin.prefab
+  Source Instance: ENEMY FOLDER/Enemies/RedGoblin
+  - [APPLIED] Modified: Enemy_Combat on 'RedGoblin'
+  - [APPLIED] Modified: EnemyHealth on 'RedGoblin'
+  - [APPLIED] Modified: Slider on 'HpSlider'
+

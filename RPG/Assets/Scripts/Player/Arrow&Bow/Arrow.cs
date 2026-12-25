@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class Arrow : MonoBehaviour
 {
@@ -10,6 +12,10 @@ public class Arrow : MonoBehaviour
     public LayerMask enemyLayer;
     public LayerMask obstacleLayer;
 
+    [Header("Terrain Obstacles")]
+    [Tooltip("Allows arrows to stick in solid Default-layer Terrain tilemaps (CollisionLow/High, Tree) and buildings.")]
+    public bool collideWithDefaultTerrainObstacles = true;
+
     public SpriteRenderer sr;
     public Sprite buriedSprite;
 
@@ -17,22 +23,100 @@ public class Arrow : MonoBehaviour
     public float knockbackDuration = 0.2f;
     public float stunTime = 0.3f;
 
+    [Header("Debug")]
+    public bool logObstacleHits = true;
+
     private bool hasHit;
+    private bool isInitialized;
     private Collider2D col;
+    private GameObject shooter;
+    private Collider2D shooterSolidCollider;
 
     private void Awake()
     {
         if (rb == null) rb = GetComponent<Rigidbody2D>();
         if (sr == null) sr = GetComponent<SpriteRenderer>();
         col = GetComponent<Collider2D>();
+
+        // Trigger collider prevents Unity physics from jamming arrows on ignored Default-layer colliders
+        if (col != null) col.isTrigger = true;
+    }
+
+    public void Initialize(Vector2 shootDirection, GameObject shooterObj)
+    {
+        shooter = shooterObj;
+        shooterSolidCollider = FindPrimarySolidCollider(shooterObj);
+        direction = shootDirection.sqrMagnitude > 0.001f ? shootDirection.normalized : Vector2.right;
+        isInitialized = true;
+
+        IgnoreShooterCollisions(shooterObj);
+        RotateArrow(direction);
+
+        // Guard against point-blank tunneling if player is standing pressed against a cliff or tree
+        if (shooterObj != null)
+            CheckImmediateLaunchPath(shooterObj.transform.position, transform.position);
+
+        if (!hasHit)
+            Launch(direction);
     }
 
     private void Start()
     {
-        Vector2 dir = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector2.right;
-        if (rb != null) rb.linearVelocity = dir * speed;
-        RotateArrow(dir);
+        if (!isInitialized)
+        {
+            Vector2 dir = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector2.right;
+            RotateArrow(dir);
+            Launch(dir);
+        }
+
         Destroy(gameObject, lifespan);
+    }
+
+    private void Launch(Vector2 dir)
+    {
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.gravityScale = 0f;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.linearVelocity = dir * speed;
+        }
+    }
+
+    private void CheckImmediateLaunchPath(Vector2 from, Vector2 to)
+    {
+        if (Vector2.SqrMagnitude(to - from) < 0.0001f) return;
+
+        RaycastHit2D[] hits = Physics2D.LinecastAll(from, to);
+        foreach (RaycastHit2D hit in hits)
+        {
+            if (hit.collider == null || hit.collider == col) continue;
+            if (HandleHit(hit.collider, hit.point))
+                return;
+        }
+    }
+
+    private static Collider2D FindPrimarySolidCollider(GameObject obj)
+    {
+        if (obj == null) return null;
+        foreach (Collider2D c in obj.GetComponentsInChildren<Collider2D>(true))
+        {
+            if (c != null && c.enabled && !c.isTrigger) return c;
+        }
+        return null;
+    }
+
+    private void IgnoreShooterCollisions(GameObject shooterObj)
+    {
+        if (col == null || shooterObj == null) return;
+
+        foreach (Collider2D shooterCol in shooterObj.GetComponentsInChildren<Collider2D>(true))
+        {
+            if (shooterCol != null)
+            {
+                Physics2D.IgnoreCollision(col, shooterCol, true);
+            }
+        }
     }
 
     private void RotateArrow(Vector2 dir)
@@ -41,23 +125,96 @@ public class Arrow : MonoBehaviour
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
     }
 
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        HandleHit(other, null);
+    }
+
     public void OnCollisionEnter2D(Collision2D collision)
     {
-        if (hasHit) return;
+        if (collision != null) HandleHit(collision.collider, null);
+    }
 
-        if ((enemyLayer.value & (1 << collision.gameObject.layer)) > 0)
+    private bool HandleHit(Collider2D other, Vector2? impactPoint)
+    {
+        if (hasHit || other == null || other.isTrigger) return false;
+
+        // Never hit shooter, other arrows, NPCs, or ground loot
+        if (shooter != null && (other.gameObject == shooter || other.transform.IsChildOf(shooter.transform)))
+            return false;
+
+        if (other.GetComponent<Arrow>() != null) return false;
+        if (other.CompareTag("NPC") || other.GetComponentInParent<NPC>() != null) return false;
+        if (other.GetComponentInParent<Loot>() != null) return false;
+
+        // 1. Enemy hit (solid body collider only)
+        if ((enemyLayer.value & (1 << other.gameObject.layer)) > 0)
         {
             hasHit = true;
+            if (impactPoint.HasValue)
+                transform.position = new Vector3(impactPoint.Value.x, impactPoint.Value.y, transform.position.z);
+
             int dmg = StatsManager.instance != null ? StatsManager.instance.damage : 4;
-            collision.gameObject.GetComponent<EnemyHealth>()?.changeHealth(-dmg);
-            collision.gameObject.GetComponent<Enemy_Knockback>()?.Knockback(transform, knockbackForce, knockbackDuration, stunTime);
-            AttachToTarget(collision.gameObject.transform);
+            other.GetComponentInParent<EnemyHealth>()?.changeHealth(-dmg);
+            other.GetComponentInParent<Enemy_Knockback>()?.Knockback(transform, knockbackForce, knockbackDuration, stunTime);
+            AttachToTarget(other.transform);
+            return true;
         }
-        else if ((obstacleLayer.value & (1 << collision.gameObject.layer)) > 0)
+
+        // 2. Solid world / mountain / tree / building obstacle hit
+        if (IsObstacleCollider(other))
         {
             hasHit = true;
-            AttachToTarget(collision.gameObject.transform);
+            if (impactPoint.HasValue)
+                transform.position = new Vector3(impactPoint.Value.x, impactPoint.Value.y, transform.position.z);
+
+            if (logObstacleHits)
+            {
+                Debug.Log($"[Arrow] Stuck on '{other.gameObject.name}' (Layer={LayerMask.LayerToName(other.gameObject.layer)}) at {transform.position}");
+            }
+            AttachToTarget(other.transform);
+            return true;
         }
+
+        return false;
+    }
+
+    private bool IsObstacleCollider(Collider2D other)
+    {
+        if (ShouldIgnoreDefaultCollider(other)) return false;
+
+        if ((obstacleLayer.value & (1 << other.gameObject.layer)) > 0)
+            return true;
+
+        if (!collideWithDefaultTerrainObstacles || other.gameObject.layer != 0)
+            return false;
+
+        if (other is TilemapCollider2D || other is CompositeCollider2D)
+            return true;
+
+        string n = other.gameObject.name;
+        return n.IndexOf("Collision", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               n.IndexOf("Tree", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               n.IndexOf("House", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               n.IndexOf("Wall", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               n.IndexOf("Rock", StringComparison.OrdinalIgnoreCase) >= 0 ||
+               n.IndexOf("QuestBoard", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    private bool ShouldIgnoreDefaultCollider(Collider2D other)
+    {
+        // Respect player's current elevation state (e.g., lets elevated players shoot down off cliffs)
+        if (shooterSolidCollider != null && Physics2D.GetIgnoreCollision(shooterSolidCollider, other))
+            return true;
+
+        string n = other.gameObject.name;
+        if (n.IndexOf("Water", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        if (n.IndexOf("MountainBoundry", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        if (n.IndexOf("NonCollision", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        if (n.IndexOf("Exit", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        if (n.StartsWith("Island", StringComparison.OrdinalIgnoreCase)) return true;
+
+        return false;
     }
 
     private void AttachToTarget(Transform target)

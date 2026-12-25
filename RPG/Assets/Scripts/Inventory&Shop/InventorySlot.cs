@@ -17,7 +17,14 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
 
     [Header("Cooldown Border")]
     public Image borderImage;
+    [Tooltip("Prevents re-consuming this slot while its cooldown border is still draining.")]
+    public bool blockUseWhileCoolingDown = true;
+
     private Coroutine borderRoutine;
+    private Sprite cooldownGhostSprite;
+
+    public bool IsCoolingDown => borderRoutine != null;
+    public bool IsEmptyAndAvailable => itemSO == null && !IsCoolingDown;
 
     private void Start()
     {
@@ -32,6 +39,15 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
     private void OnDisable()
     {
         ShopManager.OnShopStateChanged -= HandleShopStateChanged;
+
+        if (borderRoutine != null)
+        {
+            StopCoroutine(borderRoutine);
+            borderRoutine = null;
+            cooldownGhostSprite = null;
+            if (borderImage != null) borderImage.fillAmount = 0f;
+            UpdateUI();
+        }
     }
 
     private void HandleShopStateChanged(ShopManager shopManager, bool isActive)
@@ -41,29 +57,20 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (quantity > 0)
+        if (quantity <= 0 || itemSO == null) return;
+        if (eventData.button != PointerEventData.InputButton.Left) return;
+
+        if (activeShop != null)
         {
-            if (eventData.button == PointerEventData.InputButton.Left)
-            {
-                if (activeShop != null)
-                {
-                    activeShop.SellItem(itemSO);
-                    quantity--;
-                    UpdateUI();
-                }
-                else
-                {
-                 
-
-                    if (itemSO != null && itemSO.isUsable)
-                    {
-                        StartBorderCountdown(itemSO.duration);
-                    }
-
-                    inventoryManager.UseItem(this);
-
-                }
-            }
+            activeShop.SellItem(itemSO);
+            quantity--;
+            UpdateUI();
+        }
+        else
+        {
+            if (blockUseWhileCoolingDown && IsCoolingDown) return;
+            if (inventoryManager != null)
+                inventoryManager.UseItem(this);
         }
     }
 
@@ -74,29 +81,52 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
             itemSO = null;
             quantity = 0;
         }
+
         if (itemSO != null)
         {
-            itemImage.sprite = itemSO.icon;
-            itemImage.gameObject.SetActive(true);
-            quantityText.text = quantity.ToString();
+            if (itemImage != null)
+            {
+                itemImage.sprite = itemSO.icon;
+                itemImage.color = Color.white;
+                itemImage.gameObject.SetActive(true);
+            }
+            if (quantityText != null)
+                quantityText.text = quantity.ToString();
+        }
+        else if (IsCoolingDown && cooldownGhostSprite != null)
+        {
+            if (itemImage != null)
+            {
+                itemImage.sprite = cooldownGhostSprite;
+                itemImage.color = new Color(1f, 1f, 1f, 0.55f);
+                itemImage.gameObject.SetActive(true);
+            }
+            if (quantityText != null)
+                quantityText.text = "";
         }
         else
         {
-            itemImage.gameObject.SetActive(false);
-            quantityText.text = "";
+            if (itemImage != null)
+            {
+                itemImage.color = Color.white;
+                itemImage.gameObject.SetActive(false);
+            }
+            if (quantityText != null)
+                quantityText.text = "";
         }
     }
 
-    public void StartBorderCountdown(float duration)
+    public void StartBorderCountdown(float duration, Sprite consumedIcon = null)
     {
-        
+        if (borderImage == null || duration <= 0f) return;
+
+        cooldownGhostSprite = consumedIcon;
         if (borderRoutine != null) StopCoroutine(borderRoutine);
         borderRoutine = StartCoroutine(BorderCountdown(duration));
     }
 
     private IEnumerator BorderCountdown(float duration)
     {
-        
         borderImage.fillAmount = 1f;
         float elapsed = 0f;
 
@@ -108,6 +138,8 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
         }
 
         borderImage.fillAmount = 0f;
+        borderRoutine = null;
+        cooldownGhostSprite = null;
         UpdateUI();
     }
 }

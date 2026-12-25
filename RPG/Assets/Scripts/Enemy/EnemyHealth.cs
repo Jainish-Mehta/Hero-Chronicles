@@ -16,6 +16,7 @@ public class EnemyHealth : MonoBehaviour
     public static event MonsterDead OnMonsterDead;
 
     private bool isDead;
+    public bool IsDead => isDead;
 
     private void Awake()
     {

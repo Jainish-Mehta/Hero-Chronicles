@@ -52,11 +52,11 @@ public class QuestManager : MonoBehaviour
 
     private void HandleMonsterDead(string monsterId, int expWorth)
     {
-        // ExpManager handles kill EXP directly; QuestManager only tracks kill objectives.
         foreach (var tracker in activeTrackers.Values.ToList())
         {
             if (tracker?.questSO == null) continue;
             if (!activeQuests.ContainsKey(tracker.questSO)) continue;
+            if (tracker.IsGoalReached()) continue;
 
             if (string.Equals(tracker.questSO.targetMonsterId, monsterId, StringComparison.OrdinalIgnoreCase))
             {

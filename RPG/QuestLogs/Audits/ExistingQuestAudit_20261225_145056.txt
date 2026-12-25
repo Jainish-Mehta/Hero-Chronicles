@@ -1,0 +1,147 @@
+﻿============================================================
+EXISTING QUEST & DIALOGUE READ-ONLY AUDIT
+============================================================
+Timestamp       : 2026-12-25 14:50:56
+Active Scene    : Assets/Scenes/SinglePlayerScene.unity
+Total QuestSOs  : 5
+Total Dialogues : 51
+Scene NPC_Talks : 12
+Scene Monsters  : Torch Goblin
+
+------------------------------------------------------------
+QUEST #1: Defeat Monsters  [EXISTING]
+  AssetPath  : Assets/Scripts/NPC/DialogueSO/World Tour Quest/Tour Starts/Rio/Defeat Monsters.asset
+  QuestID    : 'Defeat Monsters' | Level: 1 | EXP: 10
+  Kill Goal  : 'Torch Goblin' x3
+  Objectives : 0
+  Rewards    : 10 EXP, 3 item(s)
+  Linked DialogueSOs (6):
+    - Decline Request(World Tour Quest) (prio=0, lines=5, opts=0) [Branch/Unassigned]
+      Path=Assets/Scripts/NPC/DialogueSO/World Tour Quest/Tour Starts/Rio/Decline Request(World Tour Quest).asset | ReqSO=None | ReqID=None | TrigSO=None | TrigID='Meeting with Rio ll'->Completed
+    - World Tour Quest Part Il(Meet Mr. Rio) (prio=1, lines=4, opts=2) [ROOT on: ALL NPCs/Colored NPCs/WorldTour/Rio]
+      Path=Assets/Scripts/NPC/DialogueSO/World Tour Quest/Tour Starts/Rio/World Tour Quest Part Il(Meet Mr. Rio).asset | ReqSO=None | ReqID='Meeting with Shin':Completed | TrigSO=None | TrigID='Meeting with Rio'->Completed
+    - Accept Request(World Tour Quest) (prio=5, lines=4, opts=0) [ROOT on: ALL NPCs/Colored NPCs/WorldTour/Rio]
+      Path=Assets/Scripts/NPC/DialogueSO/World Tour Quest/Tour Starts/Rio/Accept Request(World Tour Quest).asset | ReqSO=None | ReqID='Meeting with Rio':Completed | TrigSO=Defeat Monsters->InProgress | TrigID=None
+    - Defeat Monsters_InProgress (prio=6, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/WorldTour/Rio]
+      Path=Assets/Scripts/NPC/DialogueSO/AutoFixed/Defeat Monsters/Defeat Monsters_InProgress.asset | ReqSO=Defeat Monsters:InProgress | ReqID=None | TrigSO=None | TrigID=None
+    - Request Completed (World Tour Quest) 1 (prio=10, lines=5, opts=0) [ROOT on: ALL NPCs/Colored NPCs/WorldTour/Rio]
+      Path=Assets/Scripts/NPC/DialogueSO/World Tour Quest/Tour Starts/Rio/Request Completed (World Tour Quest) 1.asset | ReqSO=Defeat Monsters:Completed | ReqID='Defeat Monsters':InProgress | TrigSO=None | TrigID='Meeting with Rio ll'->Completed
+    - Defeat Monsters_PostComplete (prio=20, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/WorldTour/Rio]
+      Path=Assets/Scripts/NPC/DialogueSO/AutoFixed/Defeat Monsters/Defeat Monsters_PostComplete.asset | ReqSO=None | ReqID='Defeat Monsters':Completed | TrigSO=None | TrigID=None
+  Issues Found (0):
+    (None - matches 4-stage standard)
+
+------------------------------------------------------------
+QUEST #2: Solomon's Lost Purse  [EXISTING]
+  AssetPath  : Assets/Scripts/NPC/QuestSOs/Fetch Purse.asset
+  QuestID    : 'Fetch Purse' | Level: 1 | EXP: 15
+  Objectives : 1
+    - [0] Item:Purse x1 | desc='Purse Collected'
+  Rewards    : 15 EXP, 1 item(s)
+  Linked DialogueSOs (6):
+    - Decline Fetch Item Quest (prio=0, lines=2, opts=0) [Branch/Unassigned]
+      Path=Assets/Scripts/NPC/DialogueSO/Fetch Item Quest/Prelude/Decline Fetch Item Quest.asset | ReqSO=None | ReqID=None | TrigSO=None | TrigID='Fetch Item Prelude'->NotStarted
+    - Fetch Item Quest(Prelude) (prio=0, lines=3, opts=2) [ROOT on: ALL NPCs/Colored NPCs/Fetch Item/YellowNPC]
+      Path=Assets/Scripts/NPC/DialogueSO/Fetch Item Quest/Prelude/Fetch Item Quest(Prelude).asset | ReqSO=None | ReqID='Fetch Item Prelude':NotStarted | TrigSO=None | TrigID='Fetch Item Prelude'->Completed
+    - Accept Fetch Item Quest (prio=5, lines=4, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Fetch Item/YellowNPC]
+      Path=Assets/Scripts/NPC/DialogueSO/Fetch Item Quest/Prelude/Accept Fetch Item Quest.asset | ReqSO=None | ReqID='Fetch Item Prelude':Completed | TrigSO=Fetch Purse->InProgress | TrigID=None
+    - Fetch Purse_InProgress (prio=6, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Fetch Item/YellowNPC]
+      Path=Assets/Scripts/NPC/DialogueSO/AutoFixed/Fetch Purse/Fetch Purse_InProgress.asset | ReqSO=Fetch Purse:InProgress | ReqID=None | TrigSO=None | TrigID=None
+    - Fetch Item Quest Part l (prio=10, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Fetch Item/YellowNPC]
+      Path=Assets/Scripts/NPC/DialogueSO/Fetch Item Quest/Fetch Item Quest Starts/Fetch Item Quest Part l.asset | ReqSO=Fetch Purse:Completed | ReqID='Fetch Purse':InProgress | TrigSO=None | TrigID=None
+    - Fetch Purse_PostComplete (prio=20, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Fetch Item/YellowNPC]
+      Path=Assets/Scripts/NPC/DialogueSO/AutoFixed/Fetch Purse/Fetch Purse_PostComplete.asset | ReqSO=None | ReqID='Fetch Purse':Completed | TrigSO=None | TrigID=None
+  Issues Found (0):
+    (None - matches 4-stage standard)
+
+------------------------------------------------------------
+QUEST #3: Gathering Items  [EXISTING]
+  AssetPath  : Assets/Scripts/NPC/QuestSOs/Gathering Items.asset
+  QuestID    : 'Gathering Items' | Level: 1 | EXP: 15
+  Objectives : 2
+    - [0] Item:Steak x2 | desc='Steak Collected'
+    - [1] Item:Bone x1 | desc='Bone Collected'
+  Rewards    : 15 EXP, 1 item(s)
+  Linked DialogueSOs (4):
+    - Collect some materials (prio=5, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Collect Some Materials/YellowNPC (1)]
+      Path=Assets/Scripts/NPC/DialogueSO/Gathering Quest/Collect some materials.asset | ReqSO=None | ReqID='Greetings':Completed | TrigSO=Gathering Items->InProgress | TrigID=None
+    - Gathering Items_InProgress (prio=6, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Collect Some Materials/YellowNPC (1)]
+      Path=Assets/Scripts/NPC/DialogueSO/AutoFixed/Gathering Items/Gathering Items_InProgress.asset | ReqSO=Gathering Items:InProgress | ReqID=None | TrigSO=None | TrigID=None
+    - Collect some materials Complete (prio=10, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Collect Some Materials/YellowNPC (1)]
+      Path=Assets/Scripts/NPC/DialogueSO/Gathering Quest/Collect some materials Complete.asset | ReqSO=Gathering Items:Completed | ReqID='Greetings':Completed | TrigSO=None | TrigID=None
+    - Gathering Items_PostComplete (prio=20, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Collect Some Materials/YellowNPC (1)]
+      Path=Assets/Scripts/NPC/DialogueSO/AutoFixed/Gathering Items/Gathering Items_PostComplete.asset | ReqSO=None | ReqID='Gathering Items':Completed | TrigSO=None | TrigID=None
+  Issues Found (0):
+    (None - matches 4-stage standard)
+
+------------------------------------------------------------
+QUEST #4: Lost Brothers  [EXISTING]
+  AssetPath  : Assets/Scripts/NPC/QuestSOs/Lost Brothers.asset
+  QuestID    : 'LostBrothers' | Level: 1 | EXP: 20
+  Objectives : 2
+    - [0] Actor:Blue Bob x1 | desc='Find Blue Bob'
+    - [1] Actor:Red Bob x1 | desc='Find Red Bob'
+  Rewards    : 20 EXP, 2 item(s)
+  Linked DialogueSOs (8):
+    - Blue No Quest (prio=1, lines=2, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Lost Brothers/BlueBob]
+      Path=Assets/Scripts/NPC/DialogueSO/Lost Brothers/Blue No Quest.asset | ReqSO=None | ReqID='LostBrothers':NotStarted | TrigSO=None | TrigID=None
+    - Lost Brothers l (prio=1, lines=4, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Lost Brothers/PurpleBob]
+      Path=Assets/Scripts/NPC/DialogueSO/Lost Brothers/Lost Brothers l.asset | ReqSO=None | ReqID='LostBrothers':NotStarted | TrigSO=Lost Brothers->InProgress | TrigID=None
+    - RED No Quest (prio=1, lines=2, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Lost Brothers/RedBob]
+      Path=Assets/Scripts/NPC/DialogueSO/Lost Brothers/RED No Quest.asset | ReqSO=None | ReqID='LostBrothers':NotStarted | TrigSO=None | TrigID=None
+    - LostBrothers_InProgress (prio=2, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Lost Brothers/PurpleBob]
+      Path=Assets/Scripts/NPC/DialogueSO/AutoFixed/LostBrothers/LostBrothers_InProgress.asset | ReqSO=Lost Brothers:InProgress | ReqID=None | TrigSO=None | TrigID=None
+    - Unknown (prio=2, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Lost Brothers/RedBob]
+      Path=Assets/Scripts/NPC/DialogueSO/Lost Brothers/Unknown.asset | ReqSO=None | ReqID='LostBrothers':InProgress | TrigSO=None | TrigID=None
+    - Blue Found (prio=5, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Lost Brothers/BlueBob]
+      Path=Assets/Scripts/NPC/DialogueSO/Lost Brothers/Blue Found.asset | ReqSO=None | ReqID='LostBrothers':InProgress | TrigSO=None | TrigID='BlueFound'->Completed
+    - Lost Brothers lll (prio=10, lines=4, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Lost Brothers/PurpleBob]
+      Path=Assets/Scripts/NPC/DialogueSO/Lost Brothers/Lost Brothers lll.asset | ReqSO=Lost Brothers:Completed | ReqID='RedFound':Completed | TrigSO=None | TrigID=None
+    - LostBrothers_PostComplete (prio=20, lines=1, opts=0) [ROOT on: ALL NPCs/Colored NPCs/Lost Brothers/PurpleBob]
+      Path=Assets/Scripts/NPC/DialogueSO/AutoFixed/LostBrothers/LostBrothers_PostComplete.asset | ReqSO=None | ReqID='LostBrothers':Completed | TrigSO=None | TrigID=None
+  Issues Found (0):
+    (None - matches 4-stage standard)
+
+------------------------------------------------------------
+QUEST #5: No Quest Available  [EXISTING]
+  AssetPath  : Assets/Scripts/NPC/QuestSOs/No Quest Available.asset
+  QuestID    : 'No Quest Available' | Level: 0 | EXP: 0
+  Objectives : 0
+  Rewards    : 0 EXP, 0 item(s)
+  [SKIPPED - UI Placeholder QuestSO (0 objectives, 0 linked dialogues)]
+
+============================================================
+SCENE NPC_TALK NULL CONVERSATION SLOTS (0):
+  (None)
+
+STANDALONE STRING-FLAG DIALOGUES (No QuestSO, informational): 30
+  - BlueFound (required by Lost Brothers ll)
+  - BlueFound (required by Red Found)
+  - BlueFound (triggered by Blue Found)
+  - Fetch Item Prelude (required by Accept Fetch Item Quest)
+  - Fetch Item Prelude (required by Fetch Item Quest(Prelude))
+  - Fetch Item Prelude (triggered by Decline Fetch Item Quest)
+  - Fetch Item Prelude (triggered by Fetch Item Quest(Prelude))
+  - Greetings (required by Collect some materials Complete)
+  - Greetings (required by Collect some materials)
+  - Greetings (triggered by Greetings)
+  - Meeting with Rio (required by Accept Request(World Tour Quest))
+  - Meeting with Rio (triggered by World Tour Quest Part Il(Meet Mr. Rio))
+  - Meeting with Rio ll (required by World Tour Quest Part lll)
+  - Meeting with Rio ll (triggered by Decline Request(World Tour Quest))
+  - Meeting with Rio ll (triggered by Request Completed (World Tour Quest) 1)
+  - Meeting with Rio ll (triggered by Visited(Yes))
+  - Meeting with Shin (required by World Tour Quest Part Il(Meet Mr. Rio))
+  - Meeting with Shin (triggered by World Tour Quest Part I(Meeting with Mr. Shin))
+  - Prelude (required by Accept)
+  - Prelude (required by World Tour Quest Prelude)
+  - Prelude (triggered by Decline)
+  - Prelude (triggered by World Tour Quest Prelude)
+  - RedFound (required by Lost Brothers lll)
+  - RedFound (triggered by Red Found)
+  - Tour Starts (required by World Tour Quest Part I(Meeting with Mr. Shin))
+  - Tour Starts (triggered by Accept)
+  - Tour Starts (triggered by Was fun and Adventurous(No))
+  - Tour Starts (triggered by Was fun and Adventurous(Yes))
+  - Visited (required by Visited(Yes))
+  - Visited (triggered by World Tour Quest Part lll)

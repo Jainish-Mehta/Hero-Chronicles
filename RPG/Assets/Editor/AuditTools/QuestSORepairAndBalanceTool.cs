@@ -211,7 +211,7 @@ public static class QuestSORepairAndBalanceTool
             "Assets/Scripts/NPC/DialogueSO/Fetch Item Quest/Prelude/Fetch Item Quest(Prelude).asset");
         if (activeScene.IsValid() && fetchPrelude != null)
         {
-            foreach (NPC_Talk talk in Object.FindObjectsByType<NPC_Talk>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (NPC_Talk talk in Object.FindObjectsByType<NPC_Talk>(FindObjectsInactive.Include))
             {
                 if (talk.Conversations != null && talk.Conversations.Contains(fetchPrelude) && talk.currentConversation != fetchPrelude)
                 {
@@ -245,7 +245,7 @@ public static class QuestSORepairAndBalanceTool
 
         // 1. Update active StatsManager in open scene
         Scene scene = SceneManager.GetActiveScene();
-        foreach (StatsManager sm in Object.FindObjectsByType<StatsManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (StatsManager sm in Object.FindObjectsByType<StatsManager>(FindObjectsInactive.Include))
         {
             if (!sm.gameObject.activeInHierarchy) continue;
             using (SerializedObject so = new SerializedObject(sm))
@@ -258,7 +258,7 @@ public static class QuestSORepairAndBalanceTool
         }
 
         // 2. Update all RedGoblin instances in open scene
-        foreach (EnemyHealth eh in Object.FindObjectsByType<EnemyHealth>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (EnemyHealth eh in Object.FindObjectsByType<EnemyHealth>(FindObjectsInactive.Include))
         {
             updates += ApplyGoblinStats(eh.gameObject, targetGoblinHp, targetGoblinDmg);
         }

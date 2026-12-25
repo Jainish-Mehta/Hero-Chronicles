@@ -102,6 +102,16 @@ public class AuditToolboxWindow : EditorWindow
         EditorGUILayout.LabelField("Optional Tidying", EditorStyles.miniBoldLabel);
         if (GUILayout.Button("Auto-Rename Scene Duplicates (Safe Only)", GUILayout.Height(24)))
             SceneAutoWirerAndRenamer.AutoRenameSafeDuplicates();
+
+        GUILayout.Space(8);
+        EditorGUILayout.LabelField("AI Content Generation (Iteration C)", EditorStyles.boldLabel);
+        if (GUILayout.Button("Open AI Quest & Auto-NPC Generator", GUILayout.Height(28)))
+            AIQuestGeneratorWindow.OpenWindow();
+
+        if (GUILayout.Button("Open Quest Cascade Delete & Logger", GUILayout.Height(26)))
+            QuestCascadeDeleteWindow.OpenWindow();
+
+
     }
 
     private void DrawBalanceTab()

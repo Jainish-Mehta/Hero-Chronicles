@@ -1,0 +1,29 @@
+﻿============================================================
+EXISTING QUEST AUTO-FIX LOG
+============================================================
+Timestamp    : 2026-12-25 14:49:55
+Active Scene : Assets/Scenes/SinglePlayerScene.unity
+
+[QUEST] Defeat Monsters (ID: 'Defeat Monsters') -> NPC: ALL NPCs/Colored NPCs/WorldTour/Rio
+  - TurnIn Guard: 'Request Completed (World Tour Quest) 1' -> requiredQuestId='Defeat Monsters' (InProgress)
+  - Created InProgress: Assets/Scripts/NPC/DialogueSO/AutoFixed/Defeat Monsters/Defeat Monsters_InProgress.asset (prio=6) | "Have you defeated 3 Torch Goblin(s) yet? Come back when you're done."
+  - Created PostComplete: Assets/Scripts/NPC/DialogueSO/AutoFixed/Defeat Monsters/Defeat Monsters_PostComplete.asset (prio=20) | "Thanks again for your help with Defeat Monsters, traveler!"
+
+[QUEST] Solomon's Lost Purse (ID: 'Fetch Purse') -> NPC: ALL NPCs/Colored NPCs/Fetch Item/YellowNPC
+  - TurnIn Guard: 'Fetch Item Quest Part l' -> requiredQuestId='Fetch Purse' (InProgress)
+  - Created InProgress: Assets/Scripts/NPC/DialogueSO/AutoFixed/Fetch Purse/Fetch Purse_InProgress.asset (prio=6) | "Still gathering 1 Purse? Return to me once you have everything."
+  - Created PostComplete: Assets/Scripts/NPC/DialogueSO/AutoFixed/Fetch Purse/Fetch Purse_PostComplete.asset (prio=20) | "Thanks again for your help with Solomon's Lost Purse, traveler!"
+
+[QUEST] Gathering Items (ID: 'Gathering Items') -> NPC: ALL NPCs/Colored NPCs/Collect Some Materials/YellowNPC (1)
+  - TurnIn Guard: Preserving existing story flag 'Greetings' (Completed) on 'Collect some materials Complete'; higher-priority PostComplete node will safely take over after hand-in.
+  - Created InProgress: Assets/Scripts/NPC/DialogueSO/AutoFixed/Gathering Items/Gathering Items_InProgress.asset (prio=6) | "Still gathering 2 Steak and 1 Bone? Return to me once you have everything."
+  - Created PostComplete: Assets/Scripts/NPC/DialogueSO/AutoFixed/Gathering Items/Gathering Items_PostComplete.asset (prio=20) | "Thanks again for your help with Gathering Items, traveler!"
+
+[QUEST] Lost Brothers (ID: 'LostBrothers') -> NPC: ALL NPCs/Colored NPCs/Lost Brothers/PurpleBob
+  - TurnIn Guard: Preserving existing story flag 'RedFound' (Completed) on 'Lost Brothers lll'; higher-priority PostComplete node will safely take over after hand-in.
+  - Created InProgress: Assets/Scripts/NPC/DialogueSO/AutoFixed/LostBrothers/LostBrothers_InProgress.asset (prio=2) | "Any luck finding Blue Bob and Red Bob yet? Let me know as soon as you've spoken with them."
+  - Created PostComplete: Assets/Scripts/NPC/DialogueSO/AutoFixed/LostBrothers/LostBrothers_PostComplete.asset (prio=20) | "Thanks again for your help with Lost Brothers, traveler!"
+
+[PRIORITY TIE FIXES] (1):
+  - ALL NPCs/Colored NPCs/Lost Brothers/RedBob -> 'Unknown': 1 -> 2 (tied at priority 1 with 'RED No Quest')
+

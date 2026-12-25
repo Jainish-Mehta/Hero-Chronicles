@@ -1,6 +1,4 @@
 using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
 using System;
 
 public class Loot : MonoBehaviour
@@ -13,6 +11,8 @@ public class Loot : MonoBehaviour
     public bool canBeLooted = true;
     public int quantity;
 
+    private bool isPickedUp;
+
     public static event Action<ItemSO, int, Vector3> OnItemLooted;
 
     void Awake()
@@ -23,16 +23,16 @@ public class Loot : MonoBehaviour
     private void OnValidate()
     {
         if (itemSO == null) return;
-
         UpdateAppearance();
     }
 
-    public void Initialize(ItemSO itemSO, int quantity,bool lootNow)
+    public void Initialize(ItemSO itemSO, int quantity, bool lootNow)
     {
         transform.position = lootPosition;
         this.itemSO = itemSO;
         this.quantity = quantity;
         canBeLooted = lootNow;
+        isPickedUp = false;
         UpdateAppearance();
     }
 
@@ -44,7 +44,6 @@ public class Loot : MonoBehaviour
             this.name = itemSO.itemName;
 
             SpriteRenderer playerSR = GameObject.FindGameObjectWithTag("Player")?.GetComponent<SpriteRenderer>();
-
             if (playerSR != null)
             {
                 sr.sortingOrder = playerSR.sortingOrder - 1;
@@ -70,9 +69,13 @@ public class Loot : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (isPickedUp) return;
+
         if (collision.CompareTag("Player") && canBeLooted)
         {
-            animator.Play("LootPickUp");
+            isPickedUp = true;
+            canBeLooted = false;
+            if (animator != null) animator.Play("LootPickUp");
             OnItemLooted?.Invoke(itemSO, quantity, lootPosition);
             Destroy(gameObject, 1f);
         }
@@ -80,7 +83,7 @@ public class Loot : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D collision)
     {
-        if (collision.CompareTag("Player"))
+        if (!isPickedUp && collision.CompareTag("Player"))
         {
             canBeLooted = true;
         }

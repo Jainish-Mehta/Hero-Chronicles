@@ -1,0 +1,32 @@
+﻿============================================================
+QUEST CASCADE DELETION LOG
+============================================================
+Timestamp    : 2026-12-25 14:35:41
+Active Scene : Assets/Scenes/SinglePlayerScene.unity
+Quest Name   : Clear the Torch Scouts
+Quest ID     : ember_watch_01
+Quest Asset  : Assets/GameQuests/Generated/ember_watch_01.asset
+
+[1] Unwired Scene NPCs (0):
+
+[2] Deleted Scene NPCs (1):
+  - ALL NPCs/Generated NPCs/ember_watch_01/NPC_Elder Maren
+  - [Empty Container] ALL NPCs/Generated NPCs/ember_watch_01
+
+[3] Deleted DialogueSO Assets (6):
+  - [OK] Assets/Scripts/NPC/DialogueSO/Generated/ember_watch_01/ember_watch_01_in_progress.asset
+  - [OK] Assets/Scripts/NPC/DialogueSO/Generated/ember_watch_01/ember_watch_01_offer_accept.asset
+  - [OK] Assets/Scripts/NPC/DialogueSO/Generated/ember_watch_01/ember_watch_01_offer_decline.asset
+  - [OK] Assets/Scripts/NPC/DialogueSO/Generated/ember_watch_01/ember_watch_01_offer_root.asset
+  - [OK] Assets/Scripts/NPC/DialogueSO/Generated/ember_watch_01/ember_watch_01_post_complete.asset
+  - [OK] Assets/Scripts/NPC/DialogueSO/Generated/ember_watch_01/ember_watch_01_turn_in.asset
+
+[4] Deleted ActorSO Assets (1):
+  - [OK] Assets/Scripts/NPC/ActorSO/Generated/Elder Maren.asset
+
+[5] Deleted QuestSO Asset:
+  - [OK] Assets/GameQuests/Generated/ember_watch_01.asset
+
+[6] Cleaned Asset Folders:
+  - [OK] Assets/Scripts/NPC/DialogueSO/Generated/ember_watch_01
+

@@ -31,8 +31,8 @@ MonoBehaviour:
   requiredItems: []
   requiredQuestSO: {fileID: 11400000, guid: ef3cdaa10c776a74dbf796cc4b9e00e2, type: 2}
   soQuestRequirementState: 2
-  requiredQuestId: 
-  stringQuestRequirementState: 0
+  requiredQuestId: Defeat Monsters
+  stringQuestRequirementState: 1
   priority: 10
   questSOToTrigger: {fileID: 0}
   soTriggerState: 0

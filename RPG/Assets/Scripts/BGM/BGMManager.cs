@@ -14,16 +14,23 @@ public class BGMManager : MonoBehaviour
         if (instance == null)
         {
             instance = this;
-            DontDestroyOnLoad(gameObject);
+            if (transform.parent == null)
+                DontDestroyOnLoad(gameObject);
 
-            float savedVolume = PlayerPrefs.GetFloat("bgmVolume", 0.5f);
-            lastVolume = PlayerPrefs.GetFloat("lastVolume", savedVolume);
-            bgmSource.volume = savedVolume;
+            if (bgmSource == null)
+                bgmSource = GetComponent<AudioSource>();
 
-            if (bgmSource.clip != null)
+            if (bgmSource != null)
             {
-                bgmSource.loop = true;
-                bgmSource.Play();
+                float savedVolume = PlayerPrefs.GetFloat("bgmVolume", 0.5f);
+                lastVolume = PlayerPrefs.GetFloat("lastVolume", savedVolume);
+                bgmSource.volume = savedVolume;
+
+                if (bgmSource.clip != null)
+                {
+                    bgmSource.loop = true;
+                    bgmSource.Play();
+                }
             }
 
             updateVolumeText();
@@ -36,22 +43,19 @@ public class BGMManager : MonoBehaviour
 
     public void playBGM()
     {
-        if (!bgmSource.isPlaying)
-        {
+        if (bgmSource != null && !bgmSource.isPlaying)
             bgmSource.Play();
-        }
     }
 
     public void stopBGM()
     {
-        if (bgmSource.isPlaying)
-        {
+        if (bgmSource != null && bgmSource.isPlaying)
             bgmSource.Stop();
-        }
     }
 
     public void changeTrack(AudioClip newClip)
     {
+        if (bgmSource == null) return;
         bgmSource.clip = newClip;
         bgmSource.loop = true;
         bgmSource.Play();
@@ -60,22 +64,23 @@ public class BGMManager : MonoBehaviour
 
     public void setVolumeUp()
     {
+        if (bgmSource == null) return;
         bgmSource.volume = Mathf.Clamp01(bgmSource.volume + 0.05f);
         saveVolume();
     }
 
     public void setVolumeDown()
     {
+        if (bgmSource == null) return;
         bgmSource.volume = Mathf.Clamp01(bgmSource.volume - 0.05f);
         saveVolume();
     }
 
     public void toggleVolume()
     {
+        if (bgmSource == null) return;
         if (bgmSource.volume == 0f)
-        {
             bgmSource.volume = lastVolume;
-        }
         else
         {
             lastVolume = bgmSource.volume;
@@ -86,6 +91,7 @@ public class BGMManager : MonoBehaviour
 
     private void saveVolume()
     {
+        if (bgmSource == null) return;
         PlayerPrefs.SetFloat("bgmVolume", bgmSource.volume);
         PlayerPrefs.SetFloat("lastVolume", lastVolume);
         PlayerPrefs.Save();
@@ -94,7 +100,7 @@ public class BGMManager : MonoBehaviour
 
     private void updateVolumeText()
     {
-        if (volumeText != null)
+        if (volumeText != null && bgmSource != null)
         {
             if (bgmSource.volume == 0f)
                 volumeText.text = "Muted";

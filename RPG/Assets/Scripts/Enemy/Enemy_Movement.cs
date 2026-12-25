@@ -6,17 +6,23 @@ public class Enemy_Movement : MonoBehaviour
     private Rigidbody2D rb;
     private int facingDirection = 1;
     private EnemyState enemyState;
+    public EnemyState CurrentState => enemyState;
 
-    public float attackRange = 2f;
-    public float speed = 5f;
-    public float attackCooldown = 5f;
-    public float attackDuration = 0.6f;
+    public float attackRange = 1.0f;
+    public float speed = 3f;
+    public float attackCooldown = 1.6f;
+    public float attackDuration = 1.02f;
+
+    [Tooltip("Fallback hit delay used only when Enemy_Combat.useAnimationEvent is OFF.")]
+    public float attackHitDelay = 0.80f;
+
     public float playerDetectionRange = 5f;
     public Transform DetectionPoint;
     public LayerMask playerLayer;
 
     private float attackCooldownTimer;
     private Animator animator;
+    private Enemy_Combat enemyCombat;
     private Transform player;
     private Coroutine attackRoutine;
 
@@ -24,8 +30,9 @@ public class Enemy_Movement : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        enemyCombat = GetComponent<Enemy_Combat>();
         if (transform.localScale.x < 0f) facingDirection = -1;
-        ChangeState(EnemyState.Idle);
+        ChangeState(EnemyState.Idle, true);
     }
 
     void Update()
@@ -54,18 +61,13 @@ public class Enemy_Movement : MonoBehaviour
     void Chase()
     {
         float dist = Vector2.Distance(transform.position, player.position);
-
-        if (dist <= attackRange + 0.5f && attackCooldownTimer <= 0f)
+        if (dist <= attackRange && attackCooldownTimer <= 0f)
         {
             StartAttack();
             return;
         }
 
-        if ((player.position.x < transform.position.x && facingDirection == 1) ||
-            (player.position.x > transform.position.x && facingDirection == -1))
-        {
-            flip();
-        }
+        FacePlayer();
 
         if (rb != null)
         {
@@ -75,10 +77,22 @@ public class Enemy_Movement : MonoBehaviour
         }
     }
 
+    private void FacePlayer()
+    {
+        if (player == null) return;
+        if ((player.position.x < transform.position.x && facingDirection == 1) ||
+            (player.position.x > transform.position.x && facingDirection == -1))
+        {
+            flip();
+        }
+    }
+
     private void StartAttack()
     {
+        FacePlayer();
         attackCooldownTimer = attackCooldown;
-        ChangeState(EnemyState.Attacking);
+        ChangeState(EnemyState.Attacking, false);
+        enemyCombat?.BeginAttackSwing();
 
         if (rb != null)
         {
@@ -92,13 +106,32 @@ public class Enemy_Movement : MonoBehaviour
 
     private IEnumerator FinishAttackAfterDelay()
     {
-        yield return new WaitForSeconds(attackDuration);
+        bool drivenByAnimEvent = enemyCombat != null && enemyCombat.useAnimationEvent;
+
+        if (!drivenByAnimEvent)
+        {
+            float hitDelay = Mathf.Clamp(attackHitDelay, 0.05f, Mathf.Max(0.05f, attackDuration));
+            yield return new WaitForSeconds(hitDelay);
+
+            if (enemyState == EnemyState.Attacking)
+            {
+                enemyCombat?.PerformSwingHit();
+            }
+
+            float remaining = Mathf.Max(0f, attackDuration - hitDelay);
+            if (remaining > 0f) yield return new WaitForSeconds(remaining);
+        }
+        else
+        {
+            // Safety fallback in case the clip's ChangeState event at 1.0s doesn't fire
+            yield return new WaitForSeconds(attackDuration + 0.05f);
+        }
 
         if (rb != null) rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         if (enemyState == EnemyState.Attacking)
         {
-            ChangeState(EnemyState.Idle);
+            ChangeState(EnemyState.Idle, false);
         }
 
         attackRoutine = null;
@@ -112,9 +145,9 @@ public class Enemy_Movement : MonoBehaviour
 
     private void checkForPlayer()
     {
-        if (DetectionPoint == null) return;
+        Vector2 detectOrigin = DetectionPoint != null ? (Vector2)DetectionPoint.position : (Vector2)transform.position;
+        Collider2D[] hits = Physics2D.OverlapCircleAll(detectOrigin, playerDetectionRange, playerLayer);
 
-        Collider2D[] hits = Physics2D.OverlapCircleAll(DetectionPoint.position, playerDetectionRange, playerLayer);
         if (hits.Length > 0)
         {
             player = hits[0].transform;
@@ -126,31 +159,37 @@ public class Enemy_Movement : MonoBehaviour
             }
             else if (dist > attackRange)
             {
-                ChangeState(EnemyState.Chasing);
+                ChangeState(EnemyState.Chasing, false);
             }
-            else if (rb != null)
+            else
             {
-                rb.linearVelocity = Vector2.zero;
-                ChangeState(EnemyState.Idle);
+                FacePlayer();
+                if (rb != null) rb.linearVelocity = Vector2.zero;
+                ChangeState(EnemyState.Idle, false);
             }
         }
         else
         {
             player = null;
             if (rb != null) rb.linearVelocity = Vector2.zero;
-            ChangeState(EnemyState.Idle);
+            ChangeState(EnemyState.Idle, false);
         }
     }
 
+    // 1-argument overload required so AnimationEvent 'ChangeState' at t=1.0s resolves cleanly
     public void ChangeState(EnemyState newState)
     {
-        if (enemyState == newState && animator != null) return;
+        ChangeState(newState, false);
+    }
 
-        if (animator != null)
+    public void ChangeState(EnemyState newState, bool force)
+    {
+        if (!force && enemyState == newState && animator != null) return;
+
+        if (enemyState == EnemyState.Attacking && newState != EnemyState.Attacking && attackRoutine != null)
         {
-            if (enemyState == EnemyState.Idle) animator.SetBool("isIdle", false);
-            else if (enemyState == EnemyState.Chasing) animator.SetBool("isChasing", false);
-            else if (enemyState == EnemyState.Attacking) animator.SetBool("isAttacking", false);
+            StopCoroutine(attackRoutine);
+            attackRoutine = null;
         }
 
         enemyState = newState;
@@ -162,17 +201,17 @@ public class Enemy_Movement : MonoBehaviour
 
         if (animator != null)
         {
-            if (enemyState == EnemyState.Idle) animator.SetBool("isIdle", true);
-            else if (enemyState == EnemyState.Chasing) animator.SetBool("isChasing", true);
-            else if (enemyState == EnemyState.Attacking) animator.SetBool("isAttacking", true);
+            animator.SetBool("isIdle", enemyState == EnemyState.Idle);
+            animator.SetBool("isChasing", enemyState == EnemyState.Chasing);
+            animator.SetBool("isAttacking", enemyState == EnemyState.Attacking);
         }
     }
 
     private void OnDrawGizmosSelected()
     {
-        if (DetectionPoint == null) return;
+        Vector3 origin = DetectionPoint != null ? DetectionPoint.position : transform.position;
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(DetectionPoint.position, playerDetectionRange);
+        Gizmos.DrawWireSphere(origin, playerDetectionRange);
         Gizmos.color = Color.blue;
         Gizmos.DrawWireSphere(transform.position, attackRange);
     }

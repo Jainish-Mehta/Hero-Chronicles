@@ -6,10 +6,17 @@ public class Player_Bow : MonoBehaviour
     public Transform launchPoint;
     public GameObject arrowPrefab;
     private Vector2 aimDirection = Vector2.right;
+    private Vector2 lockedShotDirection = Vector2.right;
 
     public Animator animator;
     public Player_Movement playerMovement;
     public SimpleJoystick joystick;
+
+    [Header("Dynamic Spawn Alignment")]
+    [Tooltip("Spawns arrows from bow center + aimDirection * arrowSpawnDistance so Up/Down shots stay centered.")]
+    public bool useDynamicSpawn = true;
+    public Vector2 bowCenterOffset = new Vector2(0f, -0.05f);
+    public float arrowSpawnDistance = 0.55f;
 
     private bool hasShot;
 
@@ -22,6 +29,9 @@ public class Player_Bow : MonoBehaviour
 
     private void Update()
     {
+        // Freeze aim direction while a shot animation is actively drawing/firing
+        if (playerMovement != null && playerMovement.isShooting) return;
+
         float horizontal = 0f;
         float vertical = 0f;
 
@@ -41,29 +51,34 @@ public class Player_Bow : MonoBehaviour
         if (horizontal != 0f || vertical != 0f)
         {
             aimDirection = new Vector2(horizontal, vertical).normalized;
-            if (animator != null)
-            {
-                animator.SetFloat("aimX", aimDirection.x);
-                animator.SetFloat("aimY", aimDirection.y);
-            }
+            SyncAnimatorAim(aimDirection);
         }
-        else if (playerMovement != null && aimDirection == Vector2.zero)
+        else if (playerMovement != null)
         {
-            aimDirection = Vector2.right * playerMovement.facingDirection;
+            if (aimDirection == Vector2.zero)
+            {
+                aimDirection = Vector2.right * playerMovement.facingDirection;
+                SyncAnimatorAim(aimDirection);
+            }
+            else if (Mathf.Abs(aimDirection.x) > 0.1f && Mathf.Sign(aimDirection.x) != Mathf.Sign(playerMovement.facingDirection))
+            {
+                // Keep horizontal aim synced with actual sprite facing when idle
+                aimDirection = new Vector2(Mathf.Abs(aimDirection.x) * Mathf.Sign(playerMovement.facingDirection), aimDirection.y).normalized;
+                SyncAnimatorAim(aimDirection);
+            }
         }
     }
 
     private void OnEnable()
     {
         hasShot = false;
-        if (playerMovement != null)
-            aimDirection = Vector2.right * playerMovement.facingDirection;
+        aimDirection = playerMovement != null ? Vector2.right * playerMovement.facingDirection : Vector2.right;
+        lockedShotDirection = aimDirection;
 
         if (animator != null)
         {
             if (animator.layerCount > 1) animator.SetLayerWeight(1, 1f);
-            animator.SetFloat("aimX", aimDirection.x);
-            animator.SetFloat("aimY", aimDirection.y);
+            SyncAnimatorAim(aimDirection);
         }
     }
 
@@ -86,25 +101,47 @@ public class Player_Bow : MonoBehaviour
 
         if (!animator.GetBool("isShooting"))
         {
+            lockedShotDirection = ResolveCurrentAim();
+            SyncAnimatorAim(lockedShotDirection);
+
             animator.SetBool("isShooting", true);
             if (playerMovement != null) playerMovement.isShooting = true;
             hasShot = false;
         }
     }
 
-    // Animation Event: spawns the arrow once per shot
+    // Animation Event: spawns the arrow once per shot using the locked direction
     public void Shoot()
     {
-        if (hasShot || arrowPrefab == null || launchPoint == null) return;
+        if (hasShot || arrowPrefab == null) return;
 
-        GameObject arrowObj = Instantiate(arrowPrefab, launchPoint.position, Quaternion.identity);
+        Vector2 dir = lockedShotDirection.sqrMagnitude > 0.001f
+            ? lockedShotDirection.normalized
+            : ResolveCurrentAim();
+
+        Vector3 spawnPos;
+        if (useDynamicSpawn)
+        {
+            Vector2 center = (Vector2)transform.position + bowCenterOffset;
+            spawnPos = new Vector3(
+                center.x + dir.x * arrowSpawnDistance,
+                center.y + dir.y * arrowSpawnDistance,
+                transform.position.z
+            );
+            if (launchPoint != null) launchPoint.position = spawnPos;
+        }
+        else
+        {
+            spawnPos = launchPoint != null ? launchPoint.position : transform.position;
+        }
+
+        GameObject arrowObj = Instantiate(arrowPrefab, spawnPos, Quaternion.identity);
         Arrow arrow = arrowObj.GetComponent<Arrow>();
         if (arrow != null)
         {
-            arrow.direction = aimDirection.sqrMagnitude > 0.001f
-                ? aimDirection.normalized
-                : (playerMovement != null ? Vector2.right * playerMovement.facingDirection : Vector2.right);
+            arrow.Initialize(dir, gameObject);
         }
+
         hasShot = true;
     }
 
@@ -114,5 +151,20 @@ public class Player_Bow : MonoBehaviour
         if (animator != null) animator.SetBool("isShooting", false);
         if (playerMovement != null) playerMovement.isShooting = false;
         hasShot = false;
+    }
+
+    private Vector2 ResolveCurrentAim()
+    {
+        if (aimDirection.sqrMagnitude > 0.001f)
+            return aimDirection.normalized;
+
+        return playerMovement != null ? Vector2.right * playerMovement.facingDirection : Vector2.right;
+    }
+
+    private void SyncAnimatorAim(Vector2 dir)
+    {
+        if (animator == null) return;
+        animator.SetFloat("aimX", dir.x);
+        animator.SetFloat("aimY", dir.y);
     }
 }

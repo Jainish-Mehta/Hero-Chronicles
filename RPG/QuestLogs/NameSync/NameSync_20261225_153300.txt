@@ -1,0 +1,11 @@
+﻿============================================================
+NPC NAME & DIALOGUE SYNC LOG
+============================================================
+Timestamp    : 2026-12-25 15:33:00
+Active Scene : Assets/Scenes/SinglePlayerScene.unity
+
+[NPC] 'Rowan' (ALL NPCs/Wanderer NPCs /NPC (1))
+  - Assets/Scripts/NPC/DialogueSO/Greeting/Greeting with Bob.asset [Line 1]:
+      Before: "Hello, Mr.Bob.\nWhat are you doing here?"
+      After : "Hello, Rowan.\nWhat are you doing here?"
+
