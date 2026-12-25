@@ -10,6 +10,12 @@ public class ToggleSkillStats : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.xKey.wasPressedThisFrame)
         {
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.TogglePanelByHotkey(statsCanvas);
+                return;
+            }
+
             if (statsOpen)
             {
                 PauseManager.ReleasePause();

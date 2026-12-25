@@ -7,7 +7,7 @@ public class Enemy_Knockback : MonoBehaviour
     private Enemy_Movement enemy_Movement;
     private Coroutine knockbackRoutine;
 
-    private void Start()
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         enemy_Movement = GetComponent<Enemy_Movement>();
@@ -15,17 +15,19 @@ public class Enemy_Knockback : MonoBehaviour
 
     public void Knockback(Transform forceTransform, float knockbackForce, float knockbackTime, float stunTime)
     {
+        if (!isActiveAndEnabled) return;
+
         if (enemy_Movement != null)
             enemy_Movement.ChangeState(EnemyState.Knockback);
 
-        if (knockbackRoutine != null)
-            StopCoroutine(knockbackRoutine);
-
+        if (knockbackRoutine != null) StopCoroutine(knockbackRoutine);
         knockbackRoutine = StartCoroutine(KnockbackCounter(knockbackTime, stunTime));
 
         if (rb != null && forceTransform != null)
         {
-            Vector2 direction = transform.position - forceTransform.position;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            Vector2 direction = (Vector2)(transform.position - forceTransform.position);
+            if (direction.sqrMagnitude < 0.0001f) direction = Vector2.right;
             rb.linearVelocity = direction.normalized * (knockbackForce / 2f);
         }
     }
@@ -35,7 +37,7 @@ public class Enemy_Knockback : MonoBehaviour
         yield return new WaitForSeconds(knockbackTime);
         if (rb != null) rb.linearVelocity = Vector2.zero;
         yield return new WaitForSeconds(stunTime);
-        if (enemy_Movement != null) enemy_Movement.ChangeState(EnemyState.Idle);
+        if (enemy_Movement != null) enemy_Movement.ChangeState(EnemyState.Idle, true);
         knockbackRoutine = null;
     }
 }

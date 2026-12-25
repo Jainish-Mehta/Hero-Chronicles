@@ -18,6 +18,12 @@ public class StatsUI : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.TogglePanelByHotkey(statsCanvas);
+                return;
+            }
+
             if (statsOpen)
             {
                 PauseManager.ReleasePause();
@@ -46,19 +52,39 @@ public class StatsUI : MonoBehaviour
 
     public void UpdateDamage()
     {
-        if (StatsManager.instance == null || statsSlots == null || statsSlots.Length < 1 || statsSlots[0] == null) return;
-        statsSlots[0].GetComponentInChildren<TMP_Text>().text = "Damage: " + StatsManager.instance.damage.ToString();
+        SetSlotText(0, "Damage: " + StatsManager.instance.damage);
     }
 
     public void UpdateSpeed()
     {
-        if (StatsManager.instance == null || statsSlots == null || statsSlots.Length < 2 || statsSlots[1] == null) return;
-        statsSlots[1].GetComponentInChildren<TMP_Text>().text = "Speed: " + StatsManager.instance.speed.ToString();
+        SetSlotText(1, "Speed: " + StatsManager.instance.speed.ToString("0.#"));
+    }
+
+    public void UpdateMaxHealth()
+    {
+        SetSlotText(2, "Max HP: " + StatsManager.instance.maxHealth);
+    }
+
+    public void UpdateWeaponRange()
+    {
+        SetSlotText(3, "Range: " + StatsManager.instance.weaponRange.ToString("0.##"));
     }
 
     public void UpdateAllStats()
     {
+        if (StatsManager.instance == null) return;
         UpdateDamage();
         UpdateSpeed();
+        UpdateMaxHealth();
+        UpdateWeaponRange();
+    }
+
+    private void SetSlotText(int index, string text)
+    {
+        if (statsSlots == null || index < 0 || index >= statsSlots.Length || statsSlots[index] == null)
+            return;
+
+        TMP_Text label = statsSlots[index].GetComponentInChildren<TMP_Text>(true);
+        if (label != null) label.text = text;
     }
 }

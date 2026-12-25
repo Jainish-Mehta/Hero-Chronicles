@@ -884,7 +884,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 4638847722684569188}
   m_FillRect: {fileID: 880558906350821763}
   m_HandleRect: {fileID: 0}
-  m_Direction: 1
+  m_Direction: 0
   m_MinValue: 0
   m_MaxValue: 20
   m_WholeNumbers: 0

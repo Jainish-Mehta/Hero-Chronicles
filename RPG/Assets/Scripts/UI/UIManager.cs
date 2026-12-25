@@ -8,6 +8,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private CanvasGroup menuBar;
     private bool isMenuActive;
     private bool hasExternalQuestPause;
+    private bool hasUiPause;
 
     [SerializeField] private CanvasGroup statsMenu;
     [SerializeField] private CanvasGroup skillMenu;
@@ -21,9 +22,13 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject mobileControls;
     [SerializeField] private GameObject characterSwitchHud;
     [SerializeField] private GameObject inventoryHud;
+    [SerializeField] private GameObject gameUiHud;
+    [SerializeField] private GameObject expHud;
 
     private CanvasGroup characterSwitchCanvasGroup;
     private CanvasGroup inventoryCanvasGroup;
+    private CanvasGroup gameUiCanvasGroup;
+    private CanvasGroup expCanvasGroup;
 
     private void Awake()
     {
@@ -32,9 +37,13 @@ public class UIManager : MonoBehaviour
         if (mobileControls == null) mobileControls = GameObject.Find("MobileControls");
         if (characterSwitchHud == null) characterSwitchHud = GameObject.Find("Character Switch");
         if (inventoryHud == null) inventoryHud = GameObject.Find("Inventory Canvas");
+        if (gameUiHud == null) gameUiHud = GameObject.Find("Game UI");
+        if (expHud == null) expHud = GameObject.Find("ExpCanvas");
 
         characterSwitchCanvasGroup = GetOrAddCanvasGroup(characterSwitchHud);
         inventoryCanvasGroup = GetOrAddCanvasGroup(inventoryHud);
+        gameUiCanvasGroup = GetOrAddCanvasGroup(gameUiHud);
+        expCanvasGroup = GetOrAddCanvasGroup(expHud);
     }
 
     private void OnEnable()
@@ -45,6 +54,7 @@ public class UIManager : MonoBehaviour
     private void OnDisable()
     {
         PauseManager.OnPauseStateChanged -= HandlePauseStateChanged;
+        EnsureUnpaused();
     }
 
     private void HandlePauseStateChanged(bool isPaused)
@@ -56,49 +66,71 @@ public class UIManager : MonoBehaviour
 
     public void ToggleMenu(CanvasGroup canvasGroup)
     {
+        if (IsDialogueRunning()) return;
+
         SetMenuState(statsMenu, false);
         SetMenuState(skillMenu, false);
         SetMenuState(questMenu, false);
 
         if (canvasGroup != null)
         {
+            isMenuActive = true;
+            hasExternalQuestPause = false;
+            EnsurePaused();
+
             SetMenuState(canvasGroup, true);
             SetMenuState(menuBar, false);
             SetHudVisible(false);
-
-            if (canvasGroup == questMenu)
-            {
-                var questLogUI = questMenu.GetComponentInChildren<QuestLogUI>(true);
-                if (questLogUI != null) questLogUI.RefreshCurrentQuestView();
-            }
+            UpdateToggleSprite(true);
+            RefreshPanelContents(canvasGroup);
         }
+    }
+
+    public void TogglePanelByHotkey(CanvasGroup targetPanel)
+    {
+        if (targetPanel == null || IsDialogueRunning()) return;
+
+        bool alreadyOpen = targetPanel.alpha > 0.5f && targetPanel.interactable;
+        if (alreadyOpen)
+        {
+            CloseAllMenus();
+            return;
+        }
+
+        SetMenuState(menuBar, false);
+        SetMenuState(statsMenu, false);
+        SetMenuState(skillMenu, false);
+        SetMenuState(questMenu, false);
+
+        isMenuActive = true;
+        hasExternalQuestPause = false;
+        EnsurePaused();
+
+        SetMenuState(targetPanel, true);
+        SetHudVisible(false);
+        UpdateToggleSprite(true);
+        RefreshPanelContents(targetPanel);
     }
 
     public void ToggleMainMenu()
     {
-        // If QuestCanvas was opened externally (by NPC/QuestBoard), close it cleanly first.
-        if (hasExternalQuestPause)
+        if (hasUiPause || hasExternalQuestPause || isMenuActive)
         {
-            CloseQuestPanel();
+            CloseAllMenus();
             return;
         }
 
-        isMenuActive = !isMenuActive;
+        if (IsDialogueRunning()) return;
 
-        if (isMenuActive)
-            PauseManager.RequestPause();
-        else
-            PauseManager.ReleasePause();
+        isMenuActive = true;
+        EnsurePaused();
 
-        SetMenuState(menuBar, isMenuActive);
-
-        if (menuToggleImage != null)
-            menuToggleImage.sprite = isMenuActive ? closeSprite : openSprite;
-
+        SetMenuState(menuBar, true);
         SetMenuState(statsMenu, false);
         SetMenuState(skillMenu, false);
         SetMenuState(questMenu, false);
-        SetHudVisible(!isMenuActive);
+        SetHudVisible(false);
+        UpdateToggleSprite(true);
     }
 
     public void OpenQuestPanelExternal()
@@ -108,47 +140,91 @@ public class UIManager : MonoBehaviour
         SetMenuState(skillMenu, false);
         SetHudVisible(false);
 
-        if (!isMenuActive && !hasExternalQuestPause)
-        {
-            hasExternalQuestPause = true;
-            PauseManager.RequestPause();
-        }
+        hasExternalQuestPause = true;
+        isMenuActive = false;
+        EnsurePaused();
 
         SetMenuState(questMenu, true);
+        UpdateToggleSprite(true);
     }
 
     public void CloseQuestPanel()
     {
-        SetMenuState(questMenu, false);
+        CloseAllMenus();
+    }
+
+    public void CloseAllMenus()
+    {
         SetMenuState(menuBar, false);
+        SetMenuState(statsMenu, false);
+        SetMenuState(skillMenu, false);
+        SetMenuState(questMenu, false);
 
-        if (hasExternalQuestPause)
-        {
-            hasExternalQuestPause = false;
-            PauseManager.ReleasePause();
-        }
-        else if (isMenuActive)
-        {
-            isMenuActive = false;
-            if (menuToggleImage != null)
-                menuToggleImage.sprite = openSprite;
-            PauseManager.ReleasePause();
-        }
-
+        isMenuActive = false;
+        hasExternalQuestPause = false;
+        UpdateToggleSprite(false);
         SetHudVisible(true);
+        EnsureUnpaused();
+    }
+
+    private void RefreshPanelContents(CanvasGroup panel)
+    {
+        if (panel == questMenu)
+        {
+            var questLogUI = questMenu.GetComponentInChildren<QuestLogUI>(true);
+            if (questLogUI != null) questLogUI.RefreshCurrentQuestView();
+        }
+        else if (panel == statsMenu)
+        {
+            var statsUI = statsMenu.GetComponentInChildren<StatsUI>(true);
+            if (statsUI != null) statsUI.UpdateAllStats();
+        }
+    }
+
+    private bool IsDialogueRunning()
+    {
+        return GameManager.Instance?.DialogueManager != null &&
+               GameManager.Instance.DialogueManager.isDialogueActive;
+    }
+
+    private void EnsurePaused()
+    {
+        if (!hasUiPause)
+        {
+            hasUiPause = true;
+            PauseManager.RequestPause();
+        }
+    }
+
+    private void EnsureUnpaused()
+    {
+        if (hasUiPause)
+        {
+            hasUiPause = false;
+            PauseManager.ReleasePause();
+        }
+    }
+
+    private void UpdateToggleSprite(bool isOpen)
+    {
+        if (menuToggleImage != null)
+            menuToggleImage.sprite = isOpen ? closeSprite : openSprite;
     }
 
     private void SetHudVisible(bool visible)
     {
-        if (characterSwitchCanvasGroup != null)
-            SetMenuState(characterSwitchCanvasGroup, visible);
-        else if (characterSwitchHud != null)
-            characterSwitchHud.SetActive(visible);
+        SetHudGroup(characterSwitchCanvasGroup, characterSwitchHud, visible);
+        SetHudGroup(inventoryCanvasGroup, inventoryHud, visible);
+        SetHudGroup(gameUiCanvasGroup, gameUiHud, visible);
+        SetHudGroup(expCanvasGroup, expHud, visible);
+    }
 
-        if (inventoryCanvasGroup != null)
-            SetMenuState(inventoryCanvasGroup, visible);
-        else if (inventoryHud != null)
-            inventoryHud.SetActive(visible);
+    private void SetHudGroup(CanvasGroup group, GameObject fallbackObj, bool visible)
+    {
+        if (group != null)
+            SetMenuState(group, visible);
+        else if (fallbackObj != null)
+            fallbackObj.SetActive(visible);
     }
 
     private static CanvasGroup GetOrAddCanvasGroup(GameObject target)

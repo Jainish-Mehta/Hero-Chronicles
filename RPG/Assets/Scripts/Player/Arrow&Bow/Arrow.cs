@@ -224,7 +224,8 @@ public class Arrow : MonoBehaviour
         if (rb != null)
         {
             rb.linearVelocity = Vector2.zero;
-            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.angularVelocity = 0f;
+            rb.simulated = false;
         }
         transform.SetParent(target);
     }

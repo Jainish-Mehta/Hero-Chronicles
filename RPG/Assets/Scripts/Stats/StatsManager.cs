@@ -51,7 +51,6 @@ public class StatsManager : MonoBehaviour
         if (isPermanent) baseDamage += amount;
         else bonusDamage += amount;
 
-        // Uncapped upper bound so level-ups and item buffs scale past 10
         damage = Mathf.Max(1, baseDamage + bonusDamage);
 
         if (statsUI != null) statsUI.UpdateAllStats();
@@ -59,6 +58,11 @@ public class StatsManager : MonoBehaviour
     }
 
     public void UpdateSpeed(int amount, bool isPermanent = true)
+    {
+        UpdateSpeedFloat(amount, isPermanent);
+    }
+
+    public void UpdateSpeedFloat(float amount, bool isPermanent = true)
     {
         if (isPermanent) baseSpeed += amount;
         else bonusSpeed += amount;
@@ -69,12 +73,26 @@ public class StatsManager : MonoBehaviour
         Debug.Log($"Base Spd: {baseSpeed} | Bonus Spd: {bonusSpeed} | Final: {speed}");
     }
 
+    public void UpdateWeaponRange(float amount)
+    {
+        weaponRange = Mathf.Max(0.5f, weaponRange + amount);
+        if (statsUI != null) statsUI.UpdateAllStats();
+    }
+
+    public void UpdateKnockback(float forceDelta, float stunDelta = 0f)
+    {
+        knockbackForce = Mathf.Max(0f, knockbackForce + forceDelta);
+        stunTime = Mathf.Max(0f, stunTime + stunDelta);
+        if (statsUI != null) statsUI.UpdateAllStats();
+    }
+
     public void UpdateMaxHealth(int amount)
     {
         maxHealth = Mathf.Max(1, maxHealth + amount);
         currentHealth = Mathf.Clamp(currentHealth + Mathf.Max(0, amount), 0, maxHealth);
         OnMaxHealthChanged?.Invoke(maxHealth);
         RefreshHealthUI();
+        if (statsUI != null) statsUI.UpdateAllStats();
     }
 
     public void UpdateHealth(int amount)
