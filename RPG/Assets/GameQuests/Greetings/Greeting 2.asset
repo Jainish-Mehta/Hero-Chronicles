@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Greeting 2
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
-  - actor: {fileID: 11400000, guid: ccdb3decdf79484408922715acd08392, type: 2}
+  - actor: {fileID: 11400000, guid: ea218877f33a39347b82a5fdbea39c02, type: 2}
     text: 'Ah, a new face. Stay safe out there.
 
 '

@@ -1,6 +1,5 @@
-﻿using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections;
+using UnityEngine;
 
 public class NPC_Wanderer : MonoBehaviour
 {
@@ -20,33 +19,57 @@ public class NPC_Wanderer : MonoBehaviour
 
     public float stuckThreshold = 2f;
     public float minMoveDistance = 0.05f;
-    private float stuckTimer = 0f;
-    private Vector2 lastPosition;
+    private float stuckTimer;
+    private float sampleTimer;
+    private Vector2 lastSamplePosition;
+
+    private Coroutine pauseRoutine;
+    private string currentAnim = string.Empty;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
+        if (rb != null) rb.freezeRotation = true;
     }
 
     private void OnEnable()
     {
-        StartCoroutine(PauseAndPickNewTarget());
-        lastPosition = transform.position;
+        currentAnim = string.Empty;
+        stuckTimer = 0f;
+        sampleTimer = 0f;
+        lastSamplePosition = transform.position;
+        BeginPauseAndPickTarget();
+    }
+
+    private void OnDisable()
+    {
+        if (pauseRoutine != null)
+        {
+            StopCoroutine(pauseRoutine);
+            pauseRoutine = null;
+        }
+        isPaused = false;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
     }
 
     private void Update()
     {
+        if (rb == null) return;
+
         if (isPaused)
         {
             rb.linearVelocity = Vector2.zero;
+            PlayAnim("NPC_Idle");
             return;
         }
-        if (Vector2.Distance(transform.position, target) < 0.1f)
+
+        if (Vector2.Distance(transform.position, target) < 0.15f)
         {
-            StartCoroutine(PauseAndPickNewTarget());
+            BeginPauseAndPickTarget();
             return;
         }
+
         Move();
         CheckIfStuck();
     }
@@ -54,24 +77,29 @@ public class NPC_Wanderer : MonoBehaviour
     private void Move()
     {
         Vector2 direction = target - (Vector2)transform.position;
-        if (direction.x < 0 && transform.localScale.x > 0 || direction.x > 0 && transform.localScale.x < 0)
+        if ((direction.x < -0.05f && transform.localScale.x > 0f) ||
+            (direction.x > 0.05f && transform.localScale.x < 0f))
         {
-            transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
+            transform.localScale = new Vector3(-transform.localScale.x, transform.localScale.y, transform.localScale.z);
         }
+
         rb.linearVelocity = direction.normalized * speed;
+        PlayAnim("NPC_Walk");
     }
 
     private void CheckIfStuck()
     {
-        float distanceMoved = Vector2.Distance(transform.position, lastPosition);
+        sampleTimer += Time.deltaTime;
+        if (sampleTimer < 0.25f) return;
 
+        float distanceMoved = Vector2.Distance(transform.position, lastSamplePosition);
         if (distanceMoved < minMoveDistance)
         {
-            stuckTimer += Time.deltaTime;
+            stuckTimer += sampleTimer;
             if (stuckTimer >= stuckThreshold)
             {
-                StartCoroutine(PauseAndPickNewTarget());
                 stuckTimer = 0f;
+                BeginPauseAndPickTarget();
             }
         }
         else
@@ -79,37 +107,65 @@ public class NPC_Wanderer : MonoBehaviour
             stuckTimer = 0f;
         }
 
-        lastPosition = transform.position;
+        lastSamplePosition = transform.position;
+        sampleTimer = 0f;
     }
 
-    IEnumerator PauseAndPickNewTarget()
+    private void BeginPauseAndPickTarget()
+    {
+        if (!isActiveAndEnabled) return;
+        if (pauseRoutine != null) StopCoroutine(pauseRoutine);
+        pauseRoutine = StartCoroutine(PauseAndPickNewTarget());
+    }
+
+    private IEnumerator PauseAndPickNewTarget()
     {
         isPaused = true;
-        animator.Play("NPC_Idle");
-        rb.linearVelocity = Vector2.zero;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+        PlayAnim("NPC_Idle");
+
         yield return new WaitForSeconds(waitTime);
+
+        if (!enabled)
+        {
+            pauseRoutine = null;
+            yield break;
+        }
+
         target = GetRandomTarget();
+        lastSamplePosition = transform.position;
+        stuckTimer = 0f;
+        sampleTimer = 0f;
         isPaused = false;
-        animator.Play("NPC_Walk");
+        PlayAnim("NPC_Walk");
+        pauseRoutine = null;
     }
 
-    public void OnCollision2D(Collision2D collision)
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        if(!enabled) return;
-        StartCoroutine(PauseAndPickNewTarget());
+        if (!enabled || isPaused) return;
+        BeginPauseAndPickTarget();
+    }
+
+    private void PlayAnim(string animName)
+    {
+        if (animator == null || !animator.isActiveAndEnabled || !gameObject.activeInHierarchy) return;
+        if (currentAnim == animName) return;
+        currentAnim = animName;
+        animator.Play(animName);
     }
 
     private Vector2 GetRandomTarget()
     {
-        float halfwidth = wanderWidth / 2f;
-        float halfheight = wanderHeight / 2f;
+        float halfWidth = wanderWidth / 2f;
+        float halfHeight = wanderHeight / 2f;
         int edge = Random.Range(0, 4);
         return edge switch
         {
-            0 => new Vector2(startPosition.x - halfwidth, Random.Range(startPosition.y - halfheight, startPosition.y + halfheight)), // Left
-            1 => new Vector2(startPosition.x + halfwidth, Random.Range(startPosition.y - halfheight, startPosition.y + halfheight)), // Right
-            2 => new Vector2(Random.Range(startPosition.x - halfwidth, startPosition.x + halfwidth), startPosition.y + halfheight), // Top
-            3 => new Vector2(Random.Range(startPosition.x - halfwidth, startPosition.x + halfwidth), startPosition.y - halfheight), // Bottom
+            0 => new Vector2(startPosition.x - halfWidth, Random.Range(startPosition.y - halfHeight, startPosition.y + halfHeight)),
+            1 => new Vector2(startPosition.x + halfWidth, Random.Range(startPosition.y - halfHeight, startPosition.y + halfHeight)),
+            2 => new Vector2(Random.Range(startPosition.x - halfWidth, startPosition.x + halfWidth), startPosition.y + halfHeight),
+            3 => new Vector2(Random.Range(startPosition.x - halfWidth, startPosition.x + halfWidth), startPosition.y - halfHeight),
             _ => startPosition,
         };
     }
@@ -117,6 +173,6 @@ public class NPC_Wanderer : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.blue;
-        Gizmos.DrawWireCube(startPosition, new Vector3(wanderWidth, wanderHeight, 0));
+        Gizmos.DrawWireCube(startPosition, new Vector3(wanderWidth, wanderHeight, 0f));
     }
 }

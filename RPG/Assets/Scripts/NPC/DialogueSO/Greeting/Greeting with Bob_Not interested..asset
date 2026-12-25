@@ -13,8 +13,20 @@ MonoBehaviour:
   m_Name: Greeting with Bob_Not interested.
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
-  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+  - actor: {fileID: 11400000, guid: e4987d754cc5cfc4f900f89971930358, type: 2}
     text: We will talk later if you are in hurry!
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Sure.
   dialogueOptions: []
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 0}
+  soQuestRequirementState: 0
+  requiredQuestId: 
+  stringQuestRequirementState: 0
+  priority: 0
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

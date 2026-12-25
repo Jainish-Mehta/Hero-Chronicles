@@ -76,10 +76,18 @@ public class AuditToolboxWindow : EditorWindow
             FixYellowNpcDefaultState();
         }
 
+        if (GUILayout.Button("Add / Refresh Overhead Name Tags on All NPCs", GUILayout.Height(26)))
+            NPCNameTagAutoSetup.AddOrRefreshAllNpcNameTags();
+
+
         EditorGUILayout.Space(6);
         EditorGUILayout.LabelField("Scene Wiring & Cleanup", EditorStyles.miniBoldLabel);
         if (GUILayout.Button("Auto-Wire Safe Inspector Fields (UIManager, Shop, Audio)", GUILayout.Height(26)))
             SceneAutoWirerAndRenamer.AutoAssignInspectorFields();
+
+        if (GUILayout.Button("Fix NPC Rotation Lock & Attach Player_SortingSync", GUILayout.Height(26)))
+            FixNpcRotationsAndPlayerSortingSync();
+
 
         if (GUILayout.Button("Auto-Wire Player Equipment & Weapon Switch Buttons", GUILayout.Height(26)))
             PlayerEquipmentAutoWirer.AutoWireEquipment();
@@ -192,4 +200,48 @@ public class AuditToolboxWindow : EditorWindow
         if (!EditorApplication.ExecuteMenuItem(menuPath))
             Debug.LogWarning($"[ControlHub] Menu item not found: '{menuPath}'.");
     }
+
+    private static void FixNpcRotationsAndPlayerSortingSync()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (!scene.IsValid()) return;
+
+        Undo.SetCurrentGroupName("Fix NPC Rotations & Attach Player_SortingSync");
+        int undoGroup = Undo.GetCurrentGroup();
+        int updates = 0;
+
+        // 1. Attach Player_SortingSync to player if missing
+        Player_Movement player = Object.FindAnyObjectByType<Player_Movement>();
+        if (player != null && player.GetComponent<Player_SortingSync>() == null)
+        {
+            Undo.AddComponent<Player_SortingSync>(player.gameObject);
+            updates++;
+        }
+
+        // 2. Freeze Z rotation and reset any tilted NPC transforms in the scene
+        foreach (NPC npc in Object.FindObjectsByType<NPC>(FindObjectsInactive.Include))
+        {
+            if (npc == null) continue;
+
+            Rigidbody2D rb = npc.GetComponent<Rigidbody2D>();
+            if (rb != null && (rb.constraints & RigidbodyConstraints2D.FreezeRotation) == 0)
+            {
+                Undo.RecordObject(rb, "Freeze NPC Rotation");
+                rb.constraints |= RigidbodyConstraints2D.FreezeRotation;
+                updates++;
+            }
+
+            if (npc.transform.localRotation != Quaternion.identity)
+            {
+                Undo.RecordObject(npc.transform, "Reset NPC Rotation");
+                npc.transform.localRotation = Quaternion.identity;
+                updates++;
+            }
+        }
+
+        Undo.CollapseUndoOperations(undoGroup);
+        if (updates > 0) EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log($"[ControlHub] Applied {updates} NPC rotation / Player_SortingSync fix(es). Press Ctrl+S to save.");
+    }
+
 }

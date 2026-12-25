@@ -51,8 +51,6 @@ public class NPC_Talk : MonoBehaviour
     {
         if (interactionAnimator != null && interactionAnimator.isActiveAndEnabled && interactionAnimator.gameObject.activeInHierarchy)
             interactionAnimator.Play("Close");
-
-        if (rb != null) rb.bodyType = RigidbodyType2D.Dynamic;
     }
 
     private void Update()

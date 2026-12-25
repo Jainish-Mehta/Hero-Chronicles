@@ -8,52 +8,118 @@ public class NPC_Movement : MonoBehaviour
 
     public float speed = 2f;
     public float pauseDuration = 1f;
-    public float facingDirection = 1;
-    private int currentPointIndex = 0;
+    public float facingDirection = 1f;
+    private int currentPointIndex;
 
-    public bool isPaused =false;
+    public bool isPaused;
 
     private Rigidbody2D rb;
     private Animator animator;
+    private Coroutine patrolRoutine;
+    private string currentAnim = string.Empty;
 
-    private void Start()
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
-        StartCoroutine(SetPatrolIndex());
+        if (rb != null) rb.freezeRotation = true;
     }
 
-    void Update()
+    private void OnEnable()
     {
-        if(isPaused)
+        currentAnim = string.Empty;
+        if (patrolPoints == null || patrolPoints.Length == 0)
         {
-            rb.linearVelocity = Vector2.zero;
+            isPaused = true;
+            PlayAnim("NPC_Idle");
             return;
         }
-        Vector2 direction = (Vector3)target - transform.position;
-        if(direction.x < 0 && transform.localScale.x > 0 || direction.x > 0 && transform.localScale.x < 0)
-        {
-            transform.localScale = new Vector3(transform.localScale.x * -1, transform.localScale.y, transform.localScale.z);
-        }
-        rb.linearVelocity = direction.normalized * speed;
 
-        if(Vector2.Distance(transform.position, target) < 0.1f)
+        currentPointIndex = Mathf.Clamp(currentPointIndex, 0, patrolPoints.Length - 1);
+        target = patrolPoints[currentPointIndex];
+
+        if (Vector2.Distance(transform.position, target) < 0.15f)
         {
-            StartCoroutine(SetPatrolIndex());
+            BeginPatrolPause();
+        }
+        else
+        {
+            isPaused = false;
+            PlayAnim("NPC_Walk");
         }
     }
 
-    IEnumerator SetPatrolIndex()
+    private void OnDisable()
+    {
+        if (patrolRoutine != null)
+        {
+            StopCoroutine(patrolRoutine);
+            patrolRoutine = null;
+        }
+        isPaused = false;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+    }
+
+    private void Update()
+    {
+        if (rb == null || patrolPoints == null || patrolPoints.Length == 0) return;
+
+        if (isPaused)
+        {
+            rb.linearVelocity = Vector2.zero;
+            PlayAnim("NPC_Idle");
+            return;
+        }
+
+        Vector2 direction = target - (Vector2)transform.position;
+        if ((direction.x < -0.05f && transform.localScale.x > 0f) ||
+            (direction.x > 0.05f && transform.localScale.x < 0f))
+        {
+            transform.localScale = new Vector3(-transform.localScale.x, transform.localScale.y, transform.localScale.z);
+        }
+
+        rb.linearVelocity = direction.normalized * speed;
+        PlayAnim("NPC_Walk");
+
+        if (Vector2.Distance(transform.position, target) < 0.15f)
+        {
+            BeginPatrolPause();
+        }
+    }
+
+    private void BeginPatrolPause()
+    {
+        if (!isActiveAndEnabled) return;
+        if (patrolRoutine != null) StopCoroutine(patrolRoutine);
+        patrolRoutine = StartCoroutine(SetPatrolIndex());
+    }
+
+    private IEnumerator SetPatrolIndex()
     {
         isPaused = true;
-        animator.Play("NPC_Idle");
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+        PlayAnim("NPC_Idle");
+
         yield return new WaitForSeconds(pauseDuration);
-        currentPointIndex = (currentPointIndex + 1)%patrolPoints.Length;
-        target = patrolPoints[currentPointIndex];
-        if (!enabled)
+
+        if (!enabled || patrolPoints == null || patrolPoints.Length == 0)
+        {
+            patrolRoutine = null;
             yield break;
+        }
+
+        currentPointIndex = (currentPointIndex + 1) % patrolPoints.Length;
+        target = patrolPoints[currentPointIndex];
         isPaused = false;
-        animator.Play("NPC_Walk");
+        PlayAnim("NPC_Walk");
+        patrolRoutine = null;
     }
 
+    private void PlayAnim(string animName)
+    {
+        if (animator == null || !animator.isActiveAndEnabled || !gameObject.activeInHierarchy) return;
+        if (currentAnim == animName) return;
+        currentAnim = animName;
+        animator.Play(animName);
+    }
 }

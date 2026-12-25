@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Greeting 1
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
-  - actor: {fileID: 11400000, guid: 962d78b0b6be42743a2fcf10a518888f, type: 2}
+  - actor: {fileID: 11400000, guid: b1f44996fbfe2804fbd42f04e681e8a9, type: 2}
     text: "Good day! The weather\u2019s fine, isn\u2019t it?\r\n"
   dialogueOptions: []
   requiredActors: []

@@ -60,3 +60,14 @@ Assets/Plugins/Editor/JetBrains*
 # Project-specific exclusions
 RPG/Library/
 RPG/Library/PackageCache/com.unity.burst@6aff1dd08a0c/.Runtime/libburst-llvm-19.dylib
+
+# Unity subfolders (matches RPG/Library, RPG/Temp, etc.)
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/MemoryCaptures/
+**/AuditBundles/

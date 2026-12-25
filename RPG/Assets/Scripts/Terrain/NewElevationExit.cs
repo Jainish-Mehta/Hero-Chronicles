@@ -5,46 +5,67 @@ public class NewElevationExit : MonoBehaviour
     public Collider2D[] mountainColliders;
     public Collider2D[] groundColliders;
 
+    [Header("Settings")]
+    public int groundSortingOrder = 9;
+    public bool logTransitions = true;
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (collision.isTrigger || !collision.gameObject.CompareTag("Player")) return;
+
+        GameObject playerRoot = ResolvePlayerRoot(collision);
+        Collider2D[] playerColliders = playerRoot.GetComponentsInChildren<Collider2D>();
+
+        ToggleGroup(playerColliders, mountainColliders, ignore: false); // Cliff solid
+        ToggleGroup(playerColliders, groundColliders, ignore: true);    // Upper boundary ghost
+
+        Player_SortingSync syncScript = playerRoot.GetComponentInChildren<Player_SortingSync>();
+        if (syncScript != null)
         {
-            Collider2D[] allPlayerColliders = collision.gameObject.GetComponents<Collider2D>();
+            syncScript.SetSortingOrder(groundSortingOrder);
+        }
+        else
+        {
+            SpriteRenderer sr = playerRoot.GetComponent<SpriteRenderer>()
+                ?? playerRoot.GetComponentInChildren<SpriteRenderer>();
+            if (sr != null) sr.sortingOrder = groundSortingOrder;
+        }
 
-            // 1. Handle Physics
-            foreach (Collider2D playerCol in allPlayerColliders)
+        if (logTransitions)
+            Debug.Log($"[Elevation] EXIT '{name}' -> Order {groundSortingOrder} | Mountain=Solid | BoundaryWalls=Ghost");
+    }
+
+    private static GameObject ResolvePlayerRoot(Collider2D collision)
+    {
+        var move = collision.GetComponentInParent<Player_Movement>();
+        if (move != null) return move.gameObject;
+
+        var sync = collision.GetComponentInParent<Player_SortingSync>();
+        if (sync != null) return sync.gameObject;
+
+        return collision.gameObject;
+    }
+
+    private void ToggleGroup(Collider2D[] playerColliders, Collider2D[] targetRefs, bool ignore)
+    {
+        if (targetRefs == null) return;
+
+        foreach (Collider2D targetRef in targetRefs)
+        {
+            if (targetRef == null || !targetRef.gameObject.activeInHierarchy) continue;
+
+            Collider2D[] wallColliders = targetRef.GetComponents<Collider2D>();
+            foreach (Collider2D wallCol in wallColliders)
             {
-                if (playerCol.isTrigger) continue;
+                if (wallCol == null || wallCol.isTrigger) continue;
+                if (!wallCol.enabled) wallCol.enabled = true;
 
-                foreach (Collider2D mountain in mountainColliders)
+                foreach (Collider2D playerCol in playerColliders)
                 {
-                    Physics2D.IgnoreCollision(playerCol, mountain, false); // Make Cliff Solid
-                }
-
-                foreach (Collider2D ground in groundColliders)
-                {
-                    Physics2D.IgnoreCollision(playerCol, ground, true); // Make Boundary Ghost
+                    if (playerCol == null || playerCol.isTrigger) continue;
+                    Physics2D.IgnoreCollision(playerCol, wallCol, ignore);
                 }
             }
-
-            // ---------------------------------------------------------
-            // 2. NETWORKED Visual Layer Update (THE FIX)
-            // ---------------------------------------------------------
-            Player_SortingSync syncScript = collision.gameObject.GetComponentInParent<Player_SortingSync>();
-
-            if (syncScript != null)
-            {
-                // Tell the Server we are back on the ground (Order 9)
-                syncScript.SetSortingOrder(9);
-            }
-            else
-            {
-                Debug.LogError("Player_SortingSync not found on player!");
-            }
-
-            // DELETE THIS LINE:
-            // SpriteRenderer sr = collision.gameObject.GetComponent<SpriteRenderer>();
-            // if (sr != null) sr.sortingOrder = 9;
         }
     }
 }
