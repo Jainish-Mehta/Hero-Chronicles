@@ -10,8 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 465c8e77f1612fa47a85d590f4235413, type: 3}
-  m_Name: Enable Attack
+  m_Name: Unlock Spear
   m_EditorClassIdentifier: Assembly-CSharp::SkillSO
-  skillName: Sword Slash
+  skillName: Spear Mastery
+  category: 7
   maxLevel: 1
-  skillIcon: {fileID: 712035800519618848, guid: a71918df3080f09469cc541ee45a1494, type: 3}
+  skillIcon: {fileID: -5296906910757098707, guid: 5f83254aa956c404e8d14f77b341fc93, type: 3}

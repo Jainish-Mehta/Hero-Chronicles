@@ -1,21 +1,21 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
-using System;
 
 public class SkillSlot : MonoBehaviour
 {
     public List<SkillSlot> prerequisiteSkillsSlots;
 
     public SkillSO skillSO;
+    [Range(1, 3)] public int stage = 1;
+
     public int currentLevel;
     public bool isUnlocked;
 
     public Image skillIcon;
     public Button skillButton;
-
     public TMP_Text skillLevelText;
 
     public static event Action<SkillSlot> OnAbilityPointSpent;
@@ -24,22 +24,26 @@ public class SkillSlot : MonoBehaviour
     private void OnValidate()
     {
         if (skillSO != null && skillIcon != null)
-        {
             UpdateUI();
-        }
+    }
+
+    private void Start()
+    {
+        if (skillSO != null && skillIcon != null)
+            UpdateUI();
     }
 
     public void TryUpgradeSkill()
     {
-        if(isUnlocked && currentLevel < skillSO.maxLevel)
+        if (skillSO == null) return;
+
+        if (isUnlocked && currentLevel < skillSO.maxLevel)
         {
             currentLevel++;
             OnAbilityPointSpent?.Invoke(this);
 
-            if(currentLevel >= skillSO.maxLevel)
-            {
+            if (currentLevel >= skillSO.maxLevel)
                 OnSkillMaxed?.Invoke(this);
-            }
 
             UpdateUI();
         }
@@ -47,12 +51,11 @@ public class SkillSlot : MonoBehaviour
 
     public bool CanUnlockSkill()
     {
-        foreach(SkillSlot slot in prerequisiteSkillsSlots)
+        foreach (SkillSlot slot in prerequisiteSkillsSlots)
         {
-            if(!slot.isUnlocked || slot.currentLevel < slot.skillSO.maxLevel)
-            {
+            if (slot == null || slot.skillSO == null) continue;
+            if (!slot.isUnlocked || slot.currentLevel < slot.skillSO.maxLevel)
                 return false;
-            }
         }
 
         return true;
@@ -64,20 +67,24 @@ public class SkillSlot : MonoBehaviour
         UpdateUI();
     }
 
-    private void UpdateUI()
+    public void UpdateUI()
     {
-        skillIcon.sprite = skillSO.skillIcon;
-        if(isUnlocked)
+        if (skillSO == null) return;
+
+        if (skillIcon != null)
+            skillIcon.sprite = skillSO.skillIcon;
+
+        if (isUnlocked)
         {
-            skillButton.interactable = true;
-            skillLevelText.text = currentLevel.ToString() + "/" + skillSO.maxLevel.ToString();
-            skillIcon.color = Color.white;
+            if (skillButton != null) skillButton.interactable = true;
+            if (skillLevelText != null) skillLevelText.text = $"{currentLevel}/{skillSO.maxLevel}";
+            if (skillIcon != null) skillIcon.color = Color.white;
         }
         else
         {
-            skillButton.interactable = false;
-            skillLevelText.text = "Locked";
-            skillIcon.color = Color.gray;
+            if (skillButton != null) skillButton.interactable = false;
+            if (skillLevelText != null) skillLevelText.text = "Locked";
+            if (skillIcon != null) skillIcon.color = Color.gray;
         }
     }
 }

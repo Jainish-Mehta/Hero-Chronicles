@@ -402,6 +402,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HpSliderManager
   hpSlider: {fileID: 5922731210702343308}
   enemyHealth: {fileID: 3622350769439622624}
+  useSolidFlatBar: 1
 --- !u!1 &7078435002403900234
 GameObject:
   m_ObjectHideFlags: 0
@@ -496,6 +497,7 @@ GameObject:
   - component: {fileID: 3622350769439622624}
   - component: {fileID: 6572602681713114996}
   - component: {fileID: 8798508717833304318}
+  - component: {fileID: 881558093436242478}
   m_Layer: 7
   m_Name: RedGoblin
   m_TagString: Enemy
@@ -809,6 +811,23 @@ MonoBehaviour:
     maxPossibleDrops: 3
     chanceDecay: 40
   scatterRadius: 0.5
+--- !u!114 &881558093436242478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7544592991055204843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e77563d99f96f894c9f0e48009b606fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyStatusController
+  frozenTint: {r: 0.55, g: 0.9, b: 1, a: 1}
+  chilledTint: {r: 0.75, g: 0.93, b: 1, a: 1}
+  stunnedTint: {r: 1, g: 0.95, b: 0.45, a: 1}
+  poisonedTint: {r: 0.8, g: 0.45, b: 1, a: 1}
+  logStatusEvents: 1
 --- !u!1 &7759612345890562942
 GameObject:
   m_ObjectHideFlags: 0

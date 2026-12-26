@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: BrokenHeart
   m_EditorClassIdentifier: 
   skillName: Broken Heart
+  category: 1
   maxLevel: 2
   skillIcon: {fileID: 4966970224324822537, guid: 3ba38042db1db624db6902287ff8c533, type: 3}

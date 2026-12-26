@@ -33,7 +33,10 @@ public class Enemy_Movement : MonoBehaviour
     private float knockbackWatchdogTimer;
     private Animator animator;
     private Enemy_Combat enemyCombat;
+    private EnemyStatusController statusController;
     private Transform player;
+    private Transform provokedTarget;
+    private float provokedTimer;
     private Coroutine attackRoutine;
 
     public static bool IsSameElevation(Transform a, Transform b, int threshold = 15)
@@ -55,6 +58,7 @@ public class Enemy_Movement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         enemyCombat = GetComponent<Enemy_Combat>();
+        statusController = GetComponent<EnemyStatusController>();
 
         if (DetectionPoint == null) DetectionPoint = transform.Find("DetectionPoint");
         if (playerLayer.value == 0) playerLayer = LayerMask.GetMask("Player");
@@ -76,6 +80,13 @@ public class Enemy_Movement : MonoBehaviour
 
     private void Update()
     {
+        if (statusController == null) statusController = GetComponent<EnemyStatusController>();
+        if (statusController != null && statusController.IsIncapacitated)
+        {
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         if (enemyState == EnemyState.Knockback)
         {
             knockbackWatchdogTimer += Time.deltaTime;
@@ -98,6 +109,12 @@ public class Enemy_Movement : MonoBehaviour
         {
             if (rb != null) rb.linearVelocity = Vector2.zero;
             return;
+        }
+
+        if (provokedTimer > 0f)
+        {
+            provokedTimer -= Time.deltaTime;
+            if (provokedTimer <= 0f) provokedTarget = null;
         }
 
         checkForPlayer();
@@ -164,8 +181,41 @@ public class Enemy_Movement : MonoBehaviour
             Vector2 separation = GetEnemySeparationVector();
 
             Vector2 combined = moveDir + separation * enemySeparationStrength;
-            rb.linearVelocity = combined.sqrMagnitude > 0.0001f ? combined.normalized * speed : Vector2.zero;
+            float speedMult = statusController != null ? statusController.MoveSpeedMultiplier : 1f;
+            rb.linearVelocity = combined.sqrMagnitude > 0.0001f ? combined.normalized * (speed * speedMult) : Vector2.zero;
         }
+    }
+
+    public void InterruptForStatus()
+    {
+        if (attackRoutine != null)
+        {
+            StopCoroutine(attackRoutine);
+            attackRoutine = null;
+        }
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+        }
+
+        enemyState = EnemyState.Idle;
+        if (animator != null)
+        {
+            animator.SetBool("isIdle", true);
+            animator.SetBool("isChasing", false);
+            animator.SetBool("isAttacking", false);
+        }
+    }
+
+    public void AlertToAttacker(Transform attacker, float duration = 6f)
+    {
+        if (attacker == null) return;
+        if (requireSameElevation && !IsSameElevation(transform, attacker, elevationSortingThreshold)) return;
+
+        provokedTarget = attacker;
+        provokedTimer = Mathf.Max(provokedTimer, duration);
     }
 
     private Vector2 GetEnemySeparationVector()
@@ -327,6 +377,15 @@ public class Enemy_Movement : MonoBehaviour
             (!requireSameElevation || IsSameElevation(transform, taggedPlayer.transform, elevationSortingThreshold)))
         {
             return taggedPlayer.transform;
+        }
+
+        if (provokedTimer > 0f && provokedTarget != null && provokedTarget.gameObject.activeInHierarchy)
+        {
+            if (Vector2.Distance(transform.position, provokedTarget.position) <= 10f &&
+                (!requireSameElevation || IsSameElevation(transform, provokedTarget, elevationSortingThreshold)))
+            {
+                return provokedTarget;
+            }
         }
 
         return null;

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 465c8e77f1612fa47a85d590f4235413, type: 3}
   m_Name: FireMagic
   m_EditorClassIdentifier: 
-  skillName: Fire Magic I
+  skillName: Fire Magic
+  category: 3
   maxLevel: 5
   skillIcon: {fileID: 6332592358215728142, guid: 373a89336d4525c47b5732237677e1d5, type: 3}

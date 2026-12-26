@@ -162,11 +162,16 @@ public class Arrow : MonoBehaviour
 
             if (isCrit) Debug.Log($"[Combat] Arrow CRIT for {dmg} damage!");
 
-            other.GetComponentInParent<EnemyHealth>()?.changeHealth(-dmg);
+            EnemyHealth eHealth = other.GetComponentInParent<EnemyHealth>();
+            if (eHealth != null)
+            {
+                eHealth.changeHealth(-dmg);
+                EnemyStatusController.TryTriggerPlayerPoison(eHealth);
+            }
             other.GetComponentInParent<Enemy_Knockback>()?.Knockback(transform, knockbackForce, knockbackDuration, appliedStun);
             AttachToTarget(other.transform);
             return true;
-        }
+        }   
 
         // 2. Solid world / mountain / tree / building obstacle hit
         if (IsObstacleCollider(other))

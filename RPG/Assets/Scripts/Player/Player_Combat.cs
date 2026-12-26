@@ -86,6 +86,8 @@ public class Player_Combat : NetworkBehaviour
 
                     eHealth.changeHealth(-dmg);
 
+                    EnemyStatusController.TryTriggerPlayerPoison(eHealth);
+
                     Enemy_Knockback eKnock = eHealth.GetComponent<Enemy_Knockback>();
                     if (eKnock != null)
                     {

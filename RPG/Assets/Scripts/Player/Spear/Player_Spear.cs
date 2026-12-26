@@ -87,6 +87,7 @@ public class Player_Spear : MonoBehaviour
                 if (isCrit) Debug.Log($"[Combat] Spear CRIT for {dmg} damage!");
 
                 eHealth.changeHealth(-dmg);
+                EnemyStatusController.TryTriggerPlayerPoison(eHealth);
                 eHealth.GetComponent<Enemy_Knockback>()?.Knockback(
                     Player.transform,
                     StatsManager.instance.knockbackForce,

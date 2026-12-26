@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: ThunderMagic
   m_EditorClassIdentifier: 
   skillName: Thunder Magic
+  category: 5
   maxLevel: 5
   skillIcon: {fileID: -7516428369956724350, guid: 9845df676c6cb0741b748bc6b3c479f9, type: 3}

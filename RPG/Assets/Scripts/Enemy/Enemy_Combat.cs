@@ -72,6 +72,9 @@ public class Enemy_Combat : MonoBehaviour
         if (hasHitThisSwing) return;
         if (enemyHealth != null && enemyHealth.IsDead) return;
 
+        EnemyStatusController status = GetComponent<EnemyStatusController>();
+        if (status != null && status.IsIncapacitated) return;
+
         if (enemyMovement != null && enemyMovement.CurrentState != EnemyState.Attacking)
         {
             if (logAttackChecks)

@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: Poison
   m_EditorClassIdentifier: 
   skillName: Poison Skill
+  category: 2
   maxLevel: 2
   skillIcon: {fileID: -3480817946377055568, guid: 46a117169e00a00489766b442096daae, type: 3}

@@ -17,6 +17,9 @@ public class Enemy_Knockback : MonoBehaviour
     {
         if (!isActiveAndEnabled) return;
 
+        EnemyStatusController status = GetComponent<EnemyStatusController>();
+        if (status != null && status.IsFrozen) return;
+
         if (enemy_Movement != null)
             enemy_Movement.ChangeState(EnemyState.Knockback);
 

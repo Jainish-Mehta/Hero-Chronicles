@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: IceMagic
   m_EditorClassIdentifier: 
   skillName: Ice Magic
+  category: 4
   maxLevel: 5
   skillIcon: {fileID: 2808737846089054199, guid: b588d96e289b7a149a25269ffca0e5fa, type: 3}
