@@ -71,22 +71,29 @@ public class Player_Spear : MonoBehaviour
             enemyLayer
         );
 
-        HashSet<GameObject> damagedEnemies = new HashSet<GameObject>();
+        HashSet<EnemyHealth> damagedEnemies = new HashSet<EnemyHealth>();
 
         foreach (Collider2D enemyCollider in hitEnemies)
         {
             if (enemyCollider.isTrigger) continue;
-            GameObject enemy = enemyCollider.gameObject;
-            if (enemy == Player || damagedEnemies.Contains(enemy)) continue;
-            damagedEnemies.Add(enemy);
+            if (enemyCollider.gameObject == Player) continue;
 
-            enemy.GetComponent<EnemyHealth>()?.changeHealth(-StatsManager.instance.damage);
-            enemy.GetComponent<Enemy_Knockback>()?.Knockback(
-                Player.transform,
-                StatsManager.instance.knockbackForce,
-                StatsManager.instance.knockbackTime,
-                StatsManager.instance.stunTime
-            );
+            EnemyHealth eHealth = enemyCollider.GetComponentInParent<EnemyHealth>();
+            if (eHealth != null &&
+                Enemy_Movement.IsSameElevation(Player.transform, eHealth.transform) &&
+                damagedEnemies.Add(eHealth))
+            {
+                int dmg = StatsManager.instance.CalculateHitDamage(out bool isCrit);
+                if (isCrit) Debug.Log($"[Combat] Spear CRIT for {dmg} damage!");
+
+                eHealth.changeHealth(-dmg);
+                eHealth.GetComponent<Enemy_Knockback>()?.Knockback(
+                    Player.transform,
+                    StatsManager.instance.knockbackForce,
+                    StatsManager.instance.knockbackTime,
+                    StatsManager.instance.stunTime
+                );
+            }
         }
     }
 

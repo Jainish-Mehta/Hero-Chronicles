@@ -20,12 +20,35 @@ public class Enemy_Movement : MonoBehaviour
     public Transform DetectionPoint;
     public LayerMask playerLayer;
 
+    [Header("Elevation Guard")]
+    [Tooltip("Ignores players on a different floor (ground < 15 vs plateau >= 15).")]
+    public bool requireSameElevation = true;
+    public int elevationSortingThreshold = 15;
+
+    [Header("Crowd Separation")]
+    public float enemySeparationRadius = 1.15f;
+    public float enemySeparationStrength = 0.65f;
+
     private float attackCooldownTimer;
     private float knockbackWatchdogTimer;
     private Animator animator;
     private Enemy_Combat enemyCombat;
     private Transform player;
     private Coroutine attackRoutine;
+
+    public static bool IsSameElevation(Transform a, Transform b, int threshold = 15)
+    {
+        if (a == null || b == null) return true;
+
+        SpriteRenderer srA = a.GetComponent<SpriteRenderer>() ?? a.GetComponentInChildren<SpriteRenderer>();
+        SpriteRenderer srB = b.GetComponent<SpriteRenderer>() ?? b.GetComponentInChildren<SpriteRenderer>();
+
+        if (srA == null || srB == null) return true;
+
+        bool aElevated = srA.sortingOrder >= threshold;
+        bool bElevated = srB.sortingOrder >= threshold;
+        return aElevated == bElevated;
+    }
 
     private void Awake()
     {
@@ -85,10 +108,38 @@ public class Enemy_Movement : MonoBehaviour
         }
     }
 
+    private float GetMaxAttackVerticalOffset()
+    {
+        return enemyCombat != null ? Mathf.Max(0.15f, enemyCombat.maxVerticalOffset - 0.05f) : 0.40f;
+    }
+
+    private float GetVerticalOffsetTo(Transform target)
+    {
+        float originY = (enemyCombat != null && enemyCombat.attackPoint != null)
+            ? enemyCombat.attackPoint.position.y
+            : transform.position.y;
+        return Mathf.Abs(target.position.y - originY);
+    }
+
+    private bool IsInAttackPosition(Transform target)
+    {
+        if (target == null) return false;
+        float dist = Vector2.Distance(transform.position, target.position);
+        float dy = GetVerticalOffsetTo(target);
+        return dist <= attackRange && dy <= GetMaxAttackVerticalOffset();
+    }
+
     private void Chase()
     {
-        float dist = Vector2.Distance(transform.position, player.position);
-        if (dist <= attackRange && attackCooldownTimer <= 0f)
+        if (requireSameElevation && !IsSameElevation(transform, player, elevationSortingThreshold))
+        {
+            player = null;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+            ChangeState(EnemyState.Idle, false);
+            return;
+        }
+
+        if (IsInAttackPosition(player) && attackCooldownTimer <= 0f)
         {
             StartAttack();
             return;
@@ -99,9 +150,55 @@ public class Enemy_Movement : MonoBehaviour
         if (rb != null)
         {
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-            Vector2 direction = (player.position - transform.position).normalized;
-            rb.linearVelocity = direction * speed;
+
+            float dist = Vector2.Distance(transform.position, player.position);
+            Vector2 targetPos = player.position;
+            if (dist <= attackRange && GetVerticalOffsetTo(player) > GetMaxAttackVerticalOffset())
+            {
+                float side = transform.position.x <= player.position.x ? -0.55f : 0.55f;
+                targetPos = new Vector2(player.position.x + side, player.position.y);
+            }
+
+            Vector2 toTarget = targetPos - (Vector2)transform.position;
+            Vector2 moveDir = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : Vector2.zero;
+            Vector2 separation = GetEnemySeparationVector();
+
+            Vector2 combined = moveDir + separation * enemySeparationStrength;
+            rb.linearVelocity = combined.sqrMagnitude > 0.0001f ? combined.normalized * speed : Vector2.zero;
         }
+    }
+
+    private Vector2 GetEnemySeparationVector()
+    {
+        if (enemySeparationRadius <= 0.05f) return Vector2.zero;
+
+        Vector2 push = Vector2.zero;
+        int count = 0;
+
+        Collider2D[] nearby = Physics2D.OverlapCircleAll(transform.position, enemySeparationRadius);
+        for (int i = 0; i < nearby.Length; i++)
+        {
+            Collider2D c = nearby[i];
+            if (c == null || c.isTrigger) continue;
+
+            Enemy_Movement other = c.GetComponentInParent<Enemy_Movement>();
+            if (other == null || other == this) continue;
+
+            Vector2 diff = (Vector2)(transform.position - other.transform.position);
+            float d = diff.magnitude;
+            if (d > 0.001f)
+            {
+                push += (diff / d) * (1f - (d / enemySeparationRadius));
+                count++;
+            }
+            else
+            {
+                push += Random.insideUnitCircle.normalized;
+                count++;
+            }
+        }
+
+        return count > 0 ? push / count : Vector2.zero;
     }
 
     private void FacePlayer()
@@ -178,21 +275,23 @@ public class Enemy_Movement : MonoBehaviour
         if (detected != null)
         {
             player = detected;
-            float dist = Vector2.Distance(transform.position, player.position);
 
-            if (dist <= attackRange && attackCooldownTimer <= 0f)
+            if (IsInAttackPosition(player))
             {
-                StartAttack();
-            }
-            else if (dist > attackRange)
-            {
-                ChangeState(EnemyState.Chasing, false);
+                if (attackCooldownTimer <= 0f)
+                {
+                    StartAttack();
+                }
+                else
+                {
+                    FacePlayer();
+                    if (rb != null) rb.linearVelocity = Vector2.zero;
+                    ChangeState(EnemyState.Idle, false);
+                }
             }
             else
             {
-                FacePlayer();
-                if (rb != null) rb.linearVelocity = Vector2.zero;
-                ChangeState(EnemyState.Idle, false);
+                ChangeState(EnemyState.Chasing, false);
             }
         }
         else
@@ -211,17 +310,21 @@ public class Enemy_Movement : MonoBehaviour
             foreach (Collider2D h in hits)
             {
                 if (h == null) continue;
-                if (h.CompareTag("Player")) return h.transform;
-                if (h.attachedRigidbody != null && h.attachedRigidbody.CompareTag("Player"))
-                    return h.attachedRigidbody.transform;
+                Transform candidate = null;
+                if (h.CompareTag("Player")) candidate = h.transform;
+                else if (h.attachedRigidbody != null && h.attachedRigidbody.CompareTag("Player"))
+                    candidate = h.attachedRigidbody.transform;
+
+                if (candidate != null && (!requireSameElevation || IsSameElevation(transform, candidate, elevationSortingThreshold)))
+                    return candidate;
             }
         }
 
-        // Tag fallback so a misconfigured prefab LayerMask never leaves a spawned enemy blind
         GameObject taggedPlayer = GameObject.FindGameObjectWithTag("Player");
         if (taggedPlayer != null &&
             taggedPlayer.activeInHierarchy &&
-            Vector2.Distance(detectOrigin, taggedPlayer.transform.position) <= playerDetectionRange)
+            Vector2.Distance(detectOrigin, taggedPlayer.transform.position) <= playerDetectionRange &&
+            (!requireSameElevation || IsSameElevation(transform, taggedPlayer.transform, elevationSortingThreshold)))
         {
             return taggedPlayer.transform;
         }

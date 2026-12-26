@@ -22,11 +22,15 @@ public class Enemy_Combat : MonoBehaviour
     [Tooltip("Prevents hitting a player who dodged behind or above/below the flame arc.")]
     public bool requireTargetInFront = true;
 
+    [Tooltip("Prevents hitting a player standing on a different elevation floor.")]
+    public bool requireSameElevation = true;
+    public int elevationSortingThreshold = 15;
+
     [Tooltip("Keep ON to sync hits directly to the Attack Animation Event baked at 0.80s on Enemy_Torch_Attack.")]
     public bool useAnimationEvent = true;
 
     [Header("Debug")]
-    public bool logAttackChecks = true;
+    public bool logAttackChecks = false;
 
     private float nextHitTime;
     private bool hasHitThisSwing;
@@ -95,6 +99,13 @@ public class Enemy_Combat : MonoBehaviour
             GameObject playerObj = ResolvePlayerObject(hit);
             if (playerObj == null) continue;
 
+            if (requireSameElevation && !Enemy_Movement.IsSameElevation(transform, playerObj.transform, elevationSortingThreshold))
+            {
+                if (logAttackChecks)
+                    Debug.Log($"[Enemy_Combat] {name} swing ({source}) blocked: target on different elevation.");
+                return;
+            }
+
             if (requireTargetInFront && !IsTargetInsideFlameArc(playerObj.transform, origin))
             {
                 if (logAttackChecks)
@@ -121,7 +132,7 @@ public class Enemy_Combat : MonoBehaviour
         float dx = target.position.x - transform.position.x;
         float dy = Mathf.Abs(target.position.y - origin.y);
 
-        return (dx * facingDir) >= 0.05f && dy <= maxVerticalOffset;
+        return (dx * facingDir) >= -0.15f && dy <= maxVerticalOffset;
     }
 
     private bool IsPlayingAttackClip(out string activeClipName, out float normalizedTime)

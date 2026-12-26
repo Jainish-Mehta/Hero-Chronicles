@@ -25,6 +25,7 @@ public class PlayerHealth : NetworkBehaviour
 
     private int offlineHealth;
     private bool isDead;
+    private float regenAccumulator;
 
     private Rigidbody2D rb;
     private Collider2D col;
@@ -47,6 +48,16 @@ public class PlayerHealth : NetworkBehaviour
         combatScript = GetComponent<Player_Combat>();
     }
 
+    private void OnEnable()
+    {
+        StatsManager.OnMaxHealthChanged += HandleMaxHealthChanged;
+    }
+
+    private void OnDisable()
+    {
+        StatsManager.OnMaxHealthChanged -= HandleMaxHealthChanged;
+    }
+
     private void Start()
     {
         if (IsOffline)
@@ -56,9 +67,33 @@ public class PlayerHealth : NetworkBehaviour
 
             offlineHealth = maxHealth;
             isDead = false;
+            regenAccumulator = 0f;
             BindLocalReferences();
             SyncStatsManager(offlineHealth);
-            UpdateUI(offlineHealth);
+            UpdateUI(offlineHealth, playAnim: false);
+        }
+    }
+
+    private void Update()
+    {
+        if (!HasLocalControl || isDead || Time.deltaTime <= 0f) return;
+        if (StatsManager.instance == null) return;
+
+        float regenRate = StatsManager.instance.hpRegen;
+        int current = CurrentHealth;
+
+        if (regenRate <= 0f || current <= 0 || current >= maxHealth)
+        {
+            regenAccumulator = 0f;
+            return;
+        }
+
+        regenAccumulator += regenRate * Time.deltaTime;
+        if (regenAccumulator >= 1f)
+        {
+            int healAmount = Mathf.FloorToInt(regenAccumulator);
+            regenAccumulator -= healAmount;
+            ChangeHealth(healAmount);
         }
     }
 
@@ -69,7 +104,7 @@ public class PlayerHealth : NetworkBehaviour
         if (IsOwner)
         {
             BindLocalReferences();
-            UpdateUI(netHealth.Value);
+            UpdateUI(netHealth.Value, playAnim: false);
         }
 
         if (IsServer)
@@ -81,6 +116,22 @@ public class PlayerHealth : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         netHealth.OnValueChanged -= OnHealthChanged;
+    }
+
+    private void HandleMaxHealthChanged(int newMaxHealth)
+    {
+        if (!HasLocalControl) return;
+
+        maxHealth = Mathf.Max(1, newMaxHealth);
+        if (IsOffline)
+        {
+            if (StatsManager.instance != null)
+                offlineHealth = Mathf.Clamp(StatsManager.instance.currentHealth, 0, maxHealth);
+            else
+                offlineHealth = Mathf.Clamp(offlineHealth, 0, maxHealth);
+
+            UpdateUI(offlineHealth, playAnim: false);
+        }
     }
 
     private void BindLocalReferences()
@@ -141,8 +192,7 @@ public class PlayerHealth : NetworkBehaviour
     {
         if (StatsManager.instance != null)
         {
-            StatsManager.instance.maxHealth = maxHealth;
-            StatsManager.instance.currentHealth = currentHp;
+            StatsManager.instance.currentHealth = Mathf.Clamp(currentHp, 0, StatsManager.instance.maxHealth);
         }
     }
 
@@ -150,7 +200,7 @@ public class PlayerHealth : NetworkBehaviour
     {
         if (IsOwner)
         {
-            UpdateUI(newValue);
+            UpdateUI(newValue, playAnim: true);
             SyncStatsManager(newValue);
         }
 
@@ -158,22 +208,31 @@ public class PlayerHealth : NetworkBehaviour
         else ToggleVisuals(true);
     }
 
-    private void UpdateUI(int currentHealth)
+    private void UpdateUI(int currentHealth, bool playAnim = true)
     {
         if (healthText != null) healthText.text = "HP: " + currentHealth + "/" + maxHealth;
-        if (hpAnim != null) hpAnim.Play("HP UI");
+        if (playAnim && hpAnim != null) hpAnim.Play("HP UI");
     }
 
     public void ChangeHealth(int amount)
     {
+        if (amount == 0) return;
+
         if (IsOffline)
         {
             if (isDead && amount < 0) return;
 
             SyncFromStatsManager();
-            offlineHealth = Mathf.Clamp(offlineHealth + amount, 0, maxHealth);
+
+            int finalAmount = amount;
+            if (amount < 0 && StatsManager.instance != null)
+            {
+                finalAmount = -StatsManager.instance.ApplyDefence(-amount);
+            }
+
+            offlineHealth = Mathf.Clamp(offlineHealth + finalAmount, 0, maxHealth);
             SyncStatsManager(offlineHealth);
-            UpdateUI(offlineHealth);
+            UpdateUI(offlineHealth, playAnim: true);
 
             if (offlineHealth <= 0) HandleDeath();
             else ToggleVisuals(true);
@@ -198,13 +257,20 @@ public class PlayerHealth : NetworkBehaviour
 
     private void ModifyHealth(int amount)
     {
-        int newHealth = netHealth.Value + amount;
+        int finalAmount = amount;
+        if (amount < 0 && StatsManager.instance != null)
+        {
+            finalAmount = -StatsManager.instance.ApplyDefence(-amount);
+        }
+
+        int newHealth = netHealth.Value + finalAmount;
         netHealth.Value = Mathf.Clamp(newHealth, 0, maxHealth);
     }
 
     private void HandleDeath()
     {
         isDead = true;
+        regenAccumulator = 0f;
         ToggleVisuals(false);
 
         if (HasLocalControl && respawnCanvas != null)
@@ -253,10 +319,11 @@ public class PlayerHealth : NetworkBehaviour
             maxHealth = StatsManager.instance.maxHealth;
 
         isDead = false;
+        regenAccumulator = 0f;
         offlineHealth = maxHealth;
         SyncStatsManager(offlineHealth);
         ToggleVisuals(true);
-        UpdateUI(offlineHealth);
+        UpdateUI(offlineHealth, playAnim: false);
 
         if (respawnCanvas != null)
         {

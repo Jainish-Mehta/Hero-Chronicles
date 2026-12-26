@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class EnemyHealth : MonoBehaviour
 {
@@ -11,6 +12,9 @@ public class EnemyHealth : MonoBehaviour
     public int expWorth = 3;
 
     public HpSliderManager hpSliderManager;
+
+    [Header("Debug")]
+    public bool logDamageSources = true;
 
     public delegate void MonsterDead(string monsterId, int expWorth);
     public static event MonsterDead OnMonsterDead;
@@ -27,6 +31,16 @@ public class EnemyHealth : MonoBehaviour
 
     private void Start()
     {
+        currentHealth = maxHealth;
+
+        Slider slider = GetComponentInChildren<Slider>(true);
+        if (slider != null)
+        {
+            slider.minValue = 0f;
+            slider.maxValue = maxHealth;
+            slider.value = currentHealth;
+        }
+
         if (hpSliderManager != null)
             hpSliderManager.RefreshSlider(currentHealth);
     }
@@ -35,8 +49,14 @@ public class EnemyHealth : MonoBehaviour
     {
         if (isDead) return;
 
+        int prev = currentHealth;
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
         if (hpSliderManager != null) hpSliderManager.RefreshSlider(currentHealth);
+
+        if (logDamageSources && amount < 0)
+        {
+            Debug.Log($"[EnemyHealth] '{name}' took {-amount} dmg ({prev} -> {currentHealth}/{maxHealth}) at {transform.position}", this);
+        }
 
         if (currentHealth <= 0) Die();
     }
@@ -57,7 +77,15 @@ public class EnemyHealth : MonoBehaviour
         EnemyRespawnManager respawnManager = FindAnyObjectByType<EnemyRespawnManager>();
         if (respawnManager != null)
         {
-            respawnManager.RespawnEnemy();
+            respawnManager.RespawnEnemy(transform.position);
+        }
+        else
+        {
+            EnemyRespawnManager inactiveMgr = FindAnyObjectByType<EnemyRespawnManager>(FindObjectsInactive.Include);
+            if (inactiveMgr != null)
+                Debug.LogWarning($"[EnemyHealth] EnemyRespawnManager '{inactiveMgr.name}' is DISABLED in the scene — enable it so goblins respawn.");
+            else
+                Debug.LogWarning("[EnemyHealth] No EnemyRespawnManager found in the active scene — goblins will not respawn.");
         }
 
         Destroy(gameObject);

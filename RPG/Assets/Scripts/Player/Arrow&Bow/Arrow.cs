@@ -154,9 +154,16 @@ public class Arrow : MonoBehaviour
             if (impactPoint.HasValue)
                 transform.position = new Vector3(impactPoint.Value.x, impactPoint.Value.y, transform.position.z);
 
-            int dmg = StatsManager.instance != null ? StatsManager.instance.damage : 4;
+            bool isCrit = false;
+            int dmg = StatsManager.instance != null
+                ? StatsManager.instance.CalculateHitDamage(out isCrit)
+                : 4;
+            float appliedStun = StatsManager.instance != null ? StatsManager.instance.stunTime : stunTime;
+
+            if (isCrit) Debug.Log($"[Combat] Arrow CRIT for {dmg} damage!");
+
             other.GetComponentInParent<EnemyHealth>()?.changeHealth(-dmg);
-            other.GetComponentInParent<Enemy_Knockback>()?.Knockback(transform, knockbackForce, knockbackDuration, stunTime);
+            other.GetComponentInParent<Enemy_Knockback>()?.Knockback(transform, knockbackForce, knockbackDuration, appliedStun);
             AttachToTarget(other.transform);
             return true;
         }

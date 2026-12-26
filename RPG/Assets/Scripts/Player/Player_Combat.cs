@@ -18,11 +18,19 @@ public class Player_Combat : NetworkBehaviour
     private bool IsOffline => NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening;
     private bool HasLocalControl => IsOffline || IsOwner;
 
-    private float GetDamage() => StatsManager.instance != null ? StatsManager.instance.damage : 1f;
+    private int RollDamage(out bool isCrit)
+    {
+        if (StatsManager.instance != null)
+            return StatsManager.instance.CalculateHitDamage(out isCrit);
+
+        isCrit = false;
+        return 1;
+    }
+
     private float GetRange() => StatsManager.instance != null ? StatsManager.instance.weaponRange : 0.5f;
     private float GetKnockbackForce() => StatsManager.instance != null ? StatsManager.instance.knockbackForce : 5f;
     private float GetKnockbackTime() => StatsManager.instance != null ? StatsManager.instance.knockbackTime : 0.2f;
-    private float GetStunTime() => StatsManager.instance != null ? StatsManager.instance.stunTime : 0.2f;
+    private float GetStunTime() => StatsManager.instance != null ? StatsManager.instance.stunTime : 0.25f;
 
     private void Update()
     {
@@ -69,9 +77,14 @@ public class Player_Combat : NetworkBehaviour
                 if (targetCollider.gameObject == Player) continue;
 
                 EnemyHealth eHealth = targetCollider.GetComponentInParent<EnemyHealth>();
-                if (eHealth != null && damagedEnemies.Add(eHealth))
+                if (eHealth != null &&
+                    Enemy_Movement.IsSameElevation(Player.transform, eHealth.transform) &&
+                    damagedEnemies.Add(eHealth))
                 {
-                    eHealth.changeHealth(-(int)GetDamage());
+                    int dmg = RollDamage(out bool isCrit);
+                    if (isCrit) Debug.Log($"[Combat] Sword CRIT for {dmg} damage!");
+
+                    eHealth.changeHealth(-dmg);
 
                     Enemy_Knockback eKnock = eHealth.GetComponent<Enemy_Knockback>();
                     if (eKnock != null)
@@ -94,9 +107,11 @@ public class Player_Combat : NetworkBehaviour
                 ulong targetId = targetNetObj.NetworkObjectId;
 
                 if (targetId == NetworkObjectId) continue;
+                if (!Enemy_Movement.IsSameElevation(Player.transform, targetCollider.transform)) continue;
                 if (!damagedTargetIds.Add(targetId)) continue;
 
-                RequestHitServerRpc(targetId, (int)GetDamage(), GetKnockbackForce(), GetStunTime());
+                int dmg = RollDamage(out _);
+                RequestHitServerRpc(targetId, dmg, GetKnockbackForce(), GetStunTime());
             }
         }
     }
