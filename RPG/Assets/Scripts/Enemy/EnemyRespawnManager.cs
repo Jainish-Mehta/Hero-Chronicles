@@ -6,10 +6,23 @@ public class EnemyRespawnManager : MonoBehaviour
 {
     [Header("Spawn Setup")]
     public GameObject enemyPrefab;
-    [Tooltip("Parent folder for spawned clones. Auto-resolves 'ENEMY FOLDER/Enemies' if left empty.")]
+    [Tooltip("Root folder for enemies. Auto-resolves 'ENEMY FOLDER/Enemies' if left empty.")]
     public Transform enemiesContainer;
     public float respawnDelay = 15f;
     public Transform[] respawnPoints;
+
+    [Header("Per-Tier Hierarchy Folders (Inside Enemies)")]
+    public Transform normalEnemiesFolder;
+    public Transform eliteEnemiesFolder;
+    public Transform bossEnemiesFolder;
+
+    [Header("Elite & Boss Variants")]
+    public GameObject eliteEnemyPrefab;
+    [Range(0f, 1f)] public float eliteSpawnChance = 0.20f;
+    public int minPlayerLevelForElites = 1;
+
+    public GameObject bossEnemyPrefab;
+    public float bossRespawnDelay = 60f;
 
     [Header("Anti-Hoarding Scatter")]
     [Tooltip("Minimum distance from any living enemy for a respawn point to be considered free.")]
@@ -45,11 +58,8 @@ public class EnemyRespawnManager : MonoBehaviour
 
     private void ResolveHierarchyReferences()
     {
-        // Auto-find sibling 'Enemies' inside 'ENEMY FOLDER'
         if (enemiesContainer == null && transform.parent != null)
-        {
             enemiesContainer = transform.parent.Find("Enemies");
-        }
 
         if (enemiesContainer == null)
         {
@@ -57,7 +67,13 @@ public class EnemyRespawnManager : MonoBehaviour
             if (enemiesObj != null) enemiesContainer = enemiesObj.transform;
         }
 
-        // Auto-populate sibling 'Enemy Respawn Points' only if array is empty
+        if (enemiesContainer != null)
+        {
+            if (normalEnemiesFolder == null) normalEnemiesFolder = enemiesContainer.Find("Normal_Goblins");
+            if (eliteEnemiesFolder == null)  eliteEnemiesFolder  = enemiesContainer.Find("Elite_Goblins");
+            if (bossEnemiesFolder == null)   bossEnemiesFolder   = enemiesContainer.Find("Boss_Goblins");
+        }
+
         if ((respawnPoints == null || respawnPoints.Length == 0) && transform.parent != null)
         {
             Transform pointsRoot = transform.parent.Find("Enemy Respawn Points");
@@ -65,10 +81,18 @@ public class EnemyRespawnManager : MonoBehaviour
             {
                 respawnPoints = new Transform[pointsRoot.childCount];
                 for (int i = 0; i < pointsRoot.childCount; i++)
-                {
                     respawnPoints[i] = pointsRoot.GetChild(i);
-                }
             }
+        }
+    }
+
+    private Transform ResolveTargetParent(EnemyTier tier)
+    {
+        switch (tier)
+        {
+            case EnemyTier.Boss:  return bossEnemiesFolder  != null ? bossEnemiesFolder  : enemiesContainer;
+            case EnemyTier.Elite: return eliteEnemiesFolder != null ? eliteEnemiesFolder : enemiesContainer;
+            default:              return normalEnemiesFolder != null ? normalEnemiesFolder : enemiesContainer;
         }
     }
 
@@ -89,6 +113,32 @@ public class EnemyRespawnManager : MonoBehaviour
             Debug.Log($"[EnemyRespawnManager] Respawn scheduled in {respawnDelay:0.#}s.");
 
         StartCoroutine(RespawnCoroutine(deathPosition));
+    }
+
+    public void RespawnBoss(Vector3 bossHomePosition)
+    {
+        if (bossEnemyPrefab == null) return;
+        if (logRespawns)
+            Debug.Log($"[EnemyRespawnManager] Boss respawn scheduled in {bossRespawnDelay:0.#}s at {bossHomePosition}.");
+
+        StartCoroutine(RespawnBossCoroutine(bossHomePosition));
+    }
+
+    private IEnumerator RespawnBossCoroutine(Vector3 bossHomePosition)
+    {
+        yield return new WaitForSeconds(bossRespawnDelay);
+        ResolveHierarchyReferences();
+
+        Transform targetParent = ResolveTargetParent(EnemyTier.Boss);
+        GameObject clone = targetParent != null
+            ? Instantiate(bossEnemyPrefab, bossHomePosition, Quaternion.identity, targetParent)
+            : Instantiate(bossEnemyPrefab, bossHomePosition, Quaternion.identity);
+
+        clone.name = bossEnemyPrefab.name;
+        clone.SetActive(true);
+
+        if (logRespawns)
+            Debug.Log($"[EnemyRespawnManager] Respawned Boss '{clone.name}' under '{(targetParent ? targetParent.name : "SceneRoot")}' at {bossHomePosition} (Player Lv.{ExpManager.CurrentPlayerLevel}).");
     }
 
     private IEnumerator RespawnCoroutine(Vector3 deathPosition)
@@ -118,17 +168,25 @@ public class EnemyRespawnManager : MonoBehaviour
             yield break;
         }
 
-        GameObject clone = enemiesContainer != null
-            ? Instantiate(enemyPrefab, spawnPos, spawnRot, enemiesContainer)
-            : Instantiate(enemyPrefab, spawnPos, spawnRot);
+        bool spawnElite = eliteEnemyPrefab != null
+            && ExpManager.CurrentPlayerLevel >= minPlayerLevelForElites
+            && Random.value < eliteSpawnChance;
+
+        GameObject prefabToSpawn = spawnElite ? eliteEnemyPrefab : enemyPrefab;
+        Transform targetParent = ResolveTargetParent(spawnElite ? EnemyTier.Elite : EnemyTier.Normal);
+
+        GameObject clone = targetParent != null
+            ? Instantiate(prefabToSpawn, spawnPos, spawnRot, targetParent)
+            : Instantiate(prefabToSpawn, spawnPos, spawnRot);
 
         clone.SetActive(true);
 
         if (logRespawns)
         {
-            string parentName = enemiesContainer != null ? enemiesContainer.name : "SceneRoot";
+            string parentName = targetParent != null ? targetParent.name : "SceneRoot";
             string pointName = chosenPoint != null ? chosenPoint.name : "DeathPos";
-            Debug.Log($"[EnemyRespawnManager] Spawned '{clone.name}' under '{parentName}' at {pointName} {spawnPos}.");
+            string tierTag = spawnElite ? "ELITE" : "Normal";
+            Debug.Log($"[EnemyRespawnManager] Spawned {tierTag} '{clone.name}' (Lv.{ExpManager.CurrentPlayerLevel}) under '{parentName}' at {pointName} {spawnPos}.");
         }
     }
 
@@ -146,13 +204,11 @@ public class EnemyRespawnManager : MonoBehaviour
         if (validPoints.Count == 0) return null;
         if (validPoints.Count == 1) return validPoints[0];
 
-        EnemyHealth[] livingEnemies = FindObjectsByType<EnemyHealth>(FindObjectsSortMode.None);
+        EnemyHealth[] livingEnemies = FindObjectsByType<EnemyHealth>();
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         Vector2? playerPos = playerObj != null ? (Vector2?)playerObj.transform.position : null;
 
-        // Tier 1: Clear of enemies, clear of player, and not recently used
         List<Transform> idealPoints = new List<Transform>();
-        // Tier 2: Clear of enemies and clear of player (ignoring recent cooldown)
         List<Transform> clearPoints = new List<Transform>();
 
         Transform furthestFromEnemies = validPoints[0];
@@ -173,7 +229,6 @@ public class EnemyRespawnManager : MonoBehaviour
                 if (!isRecent) idealPoints.Add(pt);
             }
 
-            // Track best fallback point (prefers points away from player and farthest from existing goblins)
             float score = nearestEnemyDist + (playerClear ? 1000f : 0f) + (isRecent ? -2f : 0f);
             if (score > bestMinEnemyDist)
             {
@@ -213,8 +268,6 @@ public class EnemyRespawnManager : MonoBehaviour
         if (recentPointCooldownCount <= 0 || pt == null) return;
         recentPoints.Enqueue(pt);
         while (recentPoints.Count > recentPointCooldownCount)
-        {
             recentPoints.Dequeue();
-        }
     }
 }

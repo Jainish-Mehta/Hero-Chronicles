@@ -10,9 +10,10 @@ public class FadeInOut : MonoBehaviour
     public Animator animator;
     [HideInInspector] public float fadeDuration = 1.5f;
 
-    [Header("Genshin-Style White Teleport Screen")]
-    public float fadeInDuration = 0.45f;
-    public float whiteHoldDuration = 1.80f;
+    [Header("Genshin-Style White Loading Screen")]
+    public float fadeInDuration = 0.40f;
+    public float whiteHoldDuration = 2.20f;
+    public float respawnHoldDuration = 2.50f;
     public float fadeOutDuration = 0.55f;
     public Color screenColor = new Color(0.96f, 0.95f, 0.92f, 1f);
     public TMP_FontAsset tipFont;
@@ -26,7 +27,7 @@ public class FadeInOut : MonoBehaviour
         "Visit the Village Shop to stock up on healing food or sell extra loot from your Bag.",
         "Keep an eye on the golden rim arrow around your minimap when a tracked quest is far away.",
         "Hold your Quick-Use slot to swap equipped consumables mid-adventure without pausing.",
-        "Drag to pan and pinch or scroll to zoom the World Map—tap the blue arrow to snap back to your location."
+        "Drag to pan and pinch or scroll to zoom the World Map - tap the blue arrow to snap back to your location."
     };
 
     private GameObject overlayCanvasGo;
@@ -37,7 +38,6 @@ public class FadeInOut : MonoBehaviour
 
     private void Awake()
     {
-        // Remove any legacy nested TeleportLoadingCanvas child that could be trapped at 100x100
         Transform stale = transform.Find("TeleportLoadingCanvas");
         if (stale != null) Destroy(stale.gameObject);
 
@@ -50,22 +50,30 @@ public class FadeInOut : MonoBehaviour
             Destroy(overlayCanvasGo);
     }
 
-    public IEnumerator FadeTeleportSequence(string destinationTitle, Action onScreenFullyWhite)
+    public IEnumerator FadeTeleportSequence(string destinationTitle, Action onScreenFullyWhite, float holdDurationOverride = -1f)
     {
         EnsureOverlayBuilt();
         ApplyRandomTip(destinationTitle);
 
-        yield return FadeCanvasAlpha(0f, 1f, fadeInDuration);
+        yield return FadeCanvasAlpha(overlayGroup.alpha, 1f, fadeInDuration);
+        yield return null;
 
         onScreenFullyWhite?.Invoke();
 
         yield return new WaitForFixedUpdate();
         yield return null;
 
-        if (whiteHoldDuration > 0f)
-            yield return new WaitForSecondsRealtime(whiteHoldDuration);
+        float holdSec = holdDurationOverride >= 0f ? holdDurationOverride : whiteHoldDuration;
+        if (holdSec > 0f)
+            yield return new WaitForSecondsRealtime(holdSec);
 
         yield return FadeCanvasAlpha(1f, 0f, fadeOutDuration);
+    }
+
+    public IEnumerator FadeRespawnSequence(Action onScreenFullyWhite, float holdDurationOverride = -1f)
+    {
+        float hold = holdDurationOverride >= 0f ? holdDurationOverride : respawnHoldDuration;
+        yield return FadeTeleportSequence("RESPAWNING...", onScreenFullyWhite, hold);
     }
 
     public IEnumerator FadeIn()
@@ -124,14 +132,13 @@ public class FadeInOut : MonoBehaviour
     {
         if (overlayGroup != null && overlayCanvasGo != null) return;
 
-        // Top-level root Canvas so ScreenSpaceOverlay & CanvasScaler ALWAYS fill 100% of the screen
         overlayCanvasGo = new GameObject("TeleportLoadingCanvas_Root",
             typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(CanvasGroup));
         overlayCanvasGo.transform.SetParent(null, false);
 
         Canvas canvas = overlayCanvasGo.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 250;
+        canvas.sortingOrder = 500;
 
         CanvasScaler scaler = overlayCanvasGo.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

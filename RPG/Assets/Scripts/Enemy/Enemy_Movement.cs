@@ -20,6 +20,16 @@ public class Enemy_Movement : MonoBehaviour
     public Transform DetectionPoint;
     public LayerMask playerLayer;
 
+    [Header("Out-of-Range Reset & Boss Leash")]
+    [Tooltip("Heals enemy back to 100% HP if the player stays out of detection range for this many seconds.")]
+    public float outOfRangeHealDelay = 5f;
+
+    [Tooltip("Auto-enabled on Bosses: walks back to initial spawn position when player runs away.")]
+    public bool returnToHomeWhenIdle = false;
+    public float returnHomeDelay = 7f;
+    public float homeStopDistance = 0.25f;
+    public float returnHomeSpeedMultiplier = 1.15f;
+
     [Header("Elevation Guard")]
     [Tooltip("Ignores players on a different floor (ground < 15 vs plateau >= 15).")]
     public bool requireSameElevation = true;
@@ -31,9 +41,13 @@ public class Enemy_Movement : MonoBehaviour
 
     private float attackCooldownTimer;
     private float knockbackWatchdogTimer;
+    private float outOfRangeTimer;
+    private Vector3 homePosition;
     private Animator animator;
     private Enemy_Combat enemyCombat;
+    private EnemyHealth enemyHealth;
     private EnemyStatusController statusController;
+    private EnemyTierController tierController;
     private Transform player;
     private Transform provokedTarget;
     private float provokedTimer;
@@ -58,7 +72,10 @@ public class Enemy_Movement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         enemyCombat = GetComponent<Enemy_Combat>();
+        enemyHealth = GetComponent<EnemyHealth>();
         statusController = GetComponent<EnemyStatusController>();
+        tierController = GetComponent<EnemyTierController>();
+        homePosition = transform.position;
 
         if (DetectionPoint == null) DetectionPoint = transform.Find("DetectionPoint");
         if (playerLayer.value == 0) playerLayer = LayerMask.GetMask("Player");
@@ -68,6 +85,7 @@ public class Enemy_Movement : MonoBehaviour
 
     private void Start()
     {
+        homePosition = transform.position;
         facingDirection = transform.localScale.x < 0f ? -1 : 1;
         if (rb != null)
         {
@@ -101,9 +119,7 @@ public class Enemy_Movement : MonoBehaviour
         knockbackWatchdogTimer = 0f;
 
         if (attackCooldownTimer > 0f)
-        {
             attackCooldownTimer -= Time.deltaTime;
-        }
 
         if (enemyState == EnemyState.Attacking)
         {
@@ -123,6 +139,21 @@ public class Enemy_Movement : MonoBehaviour
         {
             Chase();
         }
+    }
+
+    private float GetEffectiveMoveSpeed()
+    {
+        float baseSpd = speed;
+        if (tierController != null && tierController.ShouldMatchPlayerSpeed && StatsManager.instance != null)
+            baseSpd = StatsManager.instance.speed * tierController.PlayerSpeedRatio;
+
+        float statusMult = statusController != null ? statusController.MoveSpeedMultiplier : 1f;
+        return baseSpd * statusMult;
+    }
+
+    private bool ShouldReturnHome()
+    {
+        return returnToHomeWhenIdle || (tierController != null && tierController.ShouldReturnToHome);
     }
 
     private float GetMaxAttackVerticalOffset()
@@ -162,7 +193,7 @@ public class Enemy_Movement : MonoBehaviour
             return;
         }
 
-        FacePlayer();
+        FacePosition(player.position);
 
         if (rb != null)
         {
@@ -181,9 +212,31 @@ public class Enemy_Movement : MonoBehaviour
             Vector2 separation = GetEnemySeparationVector();
 
             Vector2 combined = moveDir + separation * enemySeparationStrength;
-            float speedMult = statusController != null ? statusController.MoveSpeedMultiplier : 1f;
-            rb.linearVelocity = combined.sqrMagnitude > 0.0001f ? combined.normalized * (speed * speedMult) : Vector2.zero;
+            rb.linearVelocity = combined.sqrMagnitude > 0.0001f ? combined.normalized * GetEffectiveMoveSpeed() : Vector2.zero;
         }
+    }
+
+    private void MoveTowardHome()
+    {
+        Vector2 toHome = (Vector2)(homePosition - transform.position);
+        float dist = toHome.magnitude;
+
+        if (dist <= homeStopDistance)
+        {
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+            ChangeState(EnemyState.Idle, false);
+            return;
+        }
+
+        FacePosition(homePosition);
+
+        if (rb != null)
+        {
+            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            rb.linearVelocity = (toHome / dist) * (GetEffectiveMoveSpeed() * returnHomeSpeedMultiplier);
+        }
+
+        ChangeState(EnemyState.Chasing, false);
     }
 
     public void InterruptForStatus()
@@ -216,6 +269,7 @@ public class Enemy_Movement : MonoBehaviour
 
         provokedTarget = attacker;
         provokedTimer = Mathf.Max(provokedTimer, duration);
+        outOfRangeTimer = 0f;
     }
 
     private Vector2 GetEnemySeparationVector()
@@ -251,15 +305,20 @@ public class Enemy_Movement : MonoBehaviour
         return count > 0 ? push / count : Vector2.zero;
     }
 
-    private void FacePlayer()
+    private void FacePosition(Vector3 targetPos)
     {
-        if (player == null) return;
         facingDirection = transform.localScale.x < 0f ? -1 : 1;
-        if ((player.position.x < transform.position.x && facingDirection == 1) ||
-            (player.position.x > transform.position.x && facingDirection == -1))
+        if ((targetPos.x < transform.position.x && facingDirection == 1) ||
+            (targetPos.x > transform.position.x && facingDirection == -1))
         {
             flip();
         }
+    }
+
+    private void FacePlayer()
+    {
+        if (player == null) return;
+        FacePosition(player.position);
     }
 
     private void StartAttack()
@@ -289,9 +348,7 @@ public class Enemy_Movement : MonoBehaviour
             yield return new WaitForSeconds(hitDelay);
 
             if (enemyState == EnemyState.Attacking)
-            {
                 enemyCombat?.PerformSwingHit();
-            }
 
             float remaining = Mathf.Max(0f, attackDuration - hitDelay);
             if (remaining > 0f) yield return new WaitForSeconds(remaining);
@@ -304,9 +361,7 @@ public class Enemy_Movement : MonoBehaviour
         if (rb != null) rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
         if (enemyState == EnemyState.Attacking)
-        {
             ChangeState(EnemyState.Idle, false);
-        }
 
         attackRoutine = null;
     }
@@ -324,6 +379,7 @@ public class Enemy_Movement : MonoBehaviour
 
         if (detected != null)
         {
+            outOfRangeTimer = 0f;
             player = detected;
 
             if (IsInAttackPosition(player))
@@ -347,8 +403,27 @@ public class Enemy_Movement : MonoBehaviour
         else
         {
             player = null;
-            if (rb != null) rb.linearVelocity = Vector2.zero;
-            ChangeState(EnemyState.Idle, false);
+
+            outOfRangeTimer += Time.deltaTime;
+            if (outOfRangeHealDelay > 0f && outOfRangeTimer >= outOfRangeHealDelay)
+            {
+                if (enemyHealth != null && enemyHealth.IsDamaged)
+                {
+                    statusController?.ClearAllStatusEffects();
+                    enemyHealth.HealToFull();
+                }
+                outOfRangeTimer = outOfRangeHealDelay;
+            }
+
+            if (ShouldReturnHome() && outOfRangeTimer >= returnHomeDelay)
+            {
+                MoveTowardHome();
+            }
+            else
+            {
+                if (rb != null) rb.linearVelocity = Vector2.zero;
+                ChangeState(EnemyState.Idle, false);
+            }
         }
     }
 
@@ -381,7 +456,8 @@ public class Enemy_Movement : MonoBehaviour
 
         if (provokedTimer > 0f && provokedTarget != null && provokedTarget.gameObject.activeInHierarchy)
         {
-            if (Vector2.Distance(transform.position, provokedTarget.position) <= 10f &&
+            float maxProvokeRange = Mathf.Max(playerDetectionRange + 2.5f, 10f);
+            if (Vector2.Distance(transform.position, provokedTarget.position) <= maxProvokeRange &&
                 (!requireSameElevation || IsSameElevation(transform, provokedTarget, elevationSortingThreshold)))
             {
                 return provokedTarget;
@@ -410,9 +486,7 @@ public class Enemy_Movement : MonoBehaviour
         if (newState == EnemyState.Knockback) knockbackWatchdogTimer = 0f;
 
         if (newState != EnemyState.Attacking && rb != null)
-        {
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-        }
 
         if (animator != null)
         {

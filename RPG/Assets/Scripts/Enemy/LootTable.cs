@@ -17,17 +17,19 @@ public class LootTable : MonoBehaviour
     public List<LootEntry> lootEntries;
 
     [Header("Settings")]
-    public float scatterRadius = 0.5f; 
+    public float scatterRadius = 0.5f;
 
-    public void SpawnLoot()
+    public void SpawnLoot(float dropChanceMultiplier = 1f)
     {
         if (lootPrefab == null) return;
+
+        float mult = Mathf.Max(0f, dropChanceMultiplier);
 
         foreach (var entry in lootEntries)
         {
             if (entry.item == null) continue;
 
-            float currentChance = entry.baseDropChance;
+            float currentChance = entry.baseDropChance * mult;
 
             for (int i = 0; i < entry.maxPossibleDrops; i++)
             {
@@ -46,10 +48,10 @@ public class LootTable : MonoBehaviour
                     Loot lootScript = droppedObj.GetComponent<Loot>();
                     if (lootScript != null)
                     {
-                        lootScript.Initialize(entry.item, 1,true);
+                        lootScript.Initialize(entry.item, 1, true);
                     }
 
-                    currentChance -= entry.chanceDecay;
+                    currentChance -= entry.chanceDecay * mult;
 
                     if (currentChance <= 0) break;
                 }

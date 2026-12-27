@@ -25,6 +25,7 @@ public class EnemyStatusController : MonoBehaviour
 
     private EnemyHealth enemyHealth;
     private Enemy_Movement enemyMovement;
+    private EnemyTierController tierController;
     private Rigidbody2D rb;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
@@ -57,6 +58,7 @@ public class EnemyStatusController : MonoBehaviour
     {
         enemyHealth = GetComponent<EnemyHealth>();
         enemyMovement = GetComponent<Enemy_Movement>();
+        tierController = GetComponent<EnemyTierController>();
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>() ?? GetComponentInChildren<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>() ?? GetComponentInChildren<SpriteRenderer>();
@@ -76,7 +78,6 @@ public class EnemyStatusController : MonoBehaviour
         float dt = Time.deltaTime;
         bool visualsDirty = false;
 
-        // 1. Freeze timer
         if (freezeTimer > 0f)
         {
             freezeTimer -= dt;
@@ -90,7 +91,6 @@ public class EnemyStatusController : MonoBehaviour
             }
         }
 
-        // 2. Stun timer
         if (stunTimer > 0f)
         {
             stunTimer -= dt;
@@ -103,7 +103,6 @@ public class EnemyStatusController : MonoBehaviour
             }
         }
 
-        // 3. Post-freeze Chill slow timer
         if (chillSlowTimer > 0f)
         {
             chillSlowTimer -= dt;
@@ -115,7 +114,6 @@ public class EnemyStatusController : MonoBehaviour
             }
         }
 
-        // 4. Poison DoT + Lifesteal (1 tick/sec)
         if (poisonTimer > 0f)
         {
             poisonTimer -= dt;
@@ -141,7 +139,6 @@ public class EnemyStatusController : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Keep child VFX facing un-mirrored even if the goblin flips scale.x
         float parentSign = transform.lossyScale.x < 0f ? -1f : 1f;
         KeepPositiveScaleX(activePoisonLoopVfx, parentSign);
         KeepPositiveScaleX(activeFreezeCrystalVfx, parentSign);
@@ -151,8 +148,6 @@ public class EnemyStatusController : MonoBehaviour
     {
         ClearAllEffects();
     }
-
-    // --- Public Entry Points ---
 
     public static EnemyStatusController GetOrAdd(EnemyHealth target)
     {
@@ -201,7 +196,6 @@ public class EnemyStatusController : MonoBehaviour
             lifestealCarry = 0f;
         }
 
-        // Spawn one-shot Poison_Splash at enemy center
         SkillManager sm = SkillManager.Instance;
         if (sm != null && sm.poisonSplashPrefab != null)
         {
@@ -210,7 +204,6 @@ public class EnemyStatusController : MonoBehaviour
             splash.GetComponent<VfxAutoDestroy>()?.SyncSorting(spriteRenderer, 3);
         }
 
-        // Delay Poison_Loop until Poison_Splash finishes popping
         if (activePoisonLoopVfx == null && poisonLoopDelayRoutine == null && sm != null && sm.poisonLoopPrefab != null)
         {
             poisonLoopDelayRoutine = StartCoroutine(SpawnPoisonLoopDelayed(sm.poisonLoopPrefab, 0.26f));
@@ -232,6 +225,20 @@ public class EnemyStatusController : MonoBehaviour
     {
         if (enemyHealth == null || enemyHealth.IsDead) return;
 
+        if (tierController == null) tierController = GetComponent<EnemyTierController>();
+        if (tierController != null && tierController.IsFreezeAndStunImmune)
+        {
+            // Boss is immune to all Freeze/Stun locks & slow, but still takes Ice Chill DoT damage
+            if (chillDotRoutine != null) StopCoroutine(chillDotRoutine);
+            if (chillDamagePerTick > 0 && chillTicks > 0)
+                chillDotRoutine = StartCoroutine(RunChillTicks(chillDamagePerTick, chillTicks, chillTickInterval));
+
+            FloatingDamageManager.SpawnStatus(enemyHealth.GetPopupAnchor(), "FREEZE IMMUNE", new Color(0.75f, 0.93f, 1f, 1f));
+            if (logStatusEvents)
+                Debug.Log($"[Status] '{name}' (Boss) BLOCKED Freeze/Slow (still takes Chill DoT {chillDamagePerTick}x{chillTicks}).");
+            return;
+        }
+
         freezeTimer = Mathf.Max(freezeTimer, freezeDuration);
         chillSlowMultiplier = Mathf.Clamp(postFreezeSlowMultiplier, 0.25f, 1f);
         chillSlowTimer = Mathf.Max(chillSlowTimer, freezeTimer + postFreezeSlowDuration);
@@ -240,7 +247,6 @@ public class EnemyStatusController : MonoBehaviour
         if (rb != null) rb.linearVelocity = Vector2.zero;
         if (animator != null) animator.speed = 0f;
 
-        // Spawn Ice_CrystalFreeze at enemy feet
         SkillManager sm = SkillManager.Instance;
         if (activeFreezeCrystalVfx == null && sm != null && sm.iceCrystalFreezePrefab != null)
         {
@@ -256,12 +262,21 @@ public class EnemyStatusController : MonoBehaviour
         RefreshTint();
 
         if (logStatusEvents)
-            Debug.Log($"[Status] '{name}' FROZEN for {freezeDuration:0.##}s + Chill ({chillDamagePerTick}×{chillTicks}).");
+            Debug.Log($"[Status] '{name}' FROZEN for {freezeDuration:0.##}s + Chill ({chillDamagePerTick}x{chillTicks}).");
     }
 
     public void ApplyStun(float duration)
     {
         if (enemyHealth == null || enemyHealth.IsDead || duration <= 0f) return;
+
+        if (tierController == null) tierController = GetComponent<EnemyTierController>();
+        if (tierController != null && tierController.IsFreezeAndStunImmune)
+        {
+            FloatingDamageManager.SpawnStatus(enemyHealth.GetPopupAnchor(), "STUN IMMUNE", new Color(1f, 0.94f, 0.55f, 1f));
+            if (logStatusEvents)
+                Debug.Log($"[Status] '{name}' (Boss) BLOCKED Stun.");
+            return;
+        }
 
         stunTimer = Mathf.Max(stunTimer, duration);
         enemyMovement?.InterruptForStatus();
@@ -273,13 +288,17 @@ public class EnemyStatusController : MonoBehaviour
             Debug.Log($"[Status] '{name}' STUNNED for {duration:0.##}s.");
     }
 
-    // --- Internals ---
+    public void ClearAllStatusEffects()
+    {
+        ClearAllEffects();
+        RefreshTint();
+    }
 
     private void DealPoisonTick()
     {
         if (enemyHealth == null || enemyHealth.IsDead) return;
 
-        enemyHealth.changeHealth(-poisonDps);
+        enemyHealth.changeHealth(-poisonDps, DamagePopupType.Poison);
 
         if (StatsManager.instance != null && poisonLifestealRatio > 0f)
         {
@@ -301,7 +320,7 @@ public class EnemyStatusController : MonoBehaviour
         {
             yield return new WaitForSeconds(interval);
             if (enemyHealth == null || enemyHealth.IsDead) yield break;
-            enemyHealth.changeHealth(-dmgPerTick);
+            enemyHealth.changeHealth(-dmgPerTick, DamagePopupType.Ice);
         }
         chillDotRoutine = null;
     }
@@ -316,7 +335,6 @@ public class EnemyStatusController : MonoBehaviour
             activeFreezeCrystalVfx = null;
         }
 
-        // Spawn shatter burst at enemy feet
         SkillManager sm = SkillManager.Instance;
         if (sm != null && sm.iceCrystalShatterPrefab != null)
         {
@@ -350,7 +368,6 @@ public class EnemyStatusController : MonoBehaviour
 
     private void ClearAllEffects()
     {
-
         if (poisonLoopDelayRoutine != null) { StopCoroutine(poisonLoopDelayRoutine); poisonLoopDelayRoutine = null; }
         if (chillDotRoutine != null)
         {

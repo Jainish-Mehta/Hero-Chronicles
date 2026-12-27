@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
@@ -16,6 +17,8 @@ public class PlayerHealth : NetworkBehaviour
     [Header("Settings")]
     public Transform respawnPoint;
     public int removeCanvasDelay = 3;
+    public float respawnWhiteHoldDuration = 2.5f;
+    public bool showPassiveRegenPopups = false;
     public int maxHealth = 20;
 
     public NetworkVariable<int> netHealth = new NetworkVariable<int>(
@@ -26,6 +29,7 @@ public class PlayerHealth : NetworkBehaviour
 
     private int offlineHealth;
     private bool isDead;
+    private bool isRespawning;
     private float regenAccumulator;
 
     private Rigidbody2D rb;
@@ -70,6 +74,7 @@ public class PlayerHealth : NetworkBehaviour
 
             offlineHealth = maxHealth;
             isDead = false;
+            isRespawning = false;
             regenAccumulator = 0f;
             BindLocalReferences();
             SyncStatsManager(offlineHealth);
@@ -96,7 +101,7 @@ public class PlayerHealth : NetworkBehaviour
         {
             int healAmount = Mathf.FloorToInt(regenAccumulator);
             regenAccumulator -= healAmount;
-            ChangeHealth(healAmount);
+            ChangeHealth(healAmount, showPassiveRegenPopups);
         }
     }
 
@@ -144,7 +149,11 @@ public class PlayerHealth : NetworkBehaviour
         if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
             maxHealth = StatsManager.instance.maxHealth;
 
-        offlineHealth = Mathf.Clamp(newCurrentHealth, 0, maxHealth);
+        int clamped = Mathf.Clamp(newCurrentHealth, 0, maxHealth);
+        int delta = clamped - offlineHealth;
+        offlineHealth = clamped;
+        if (delta > 0 && !isDead)
+            FloatingDamageManager.SpawnHeal(GetPopupAnchor(), delta);
         UpdateUI(offlineHealth, playAnim: false);
     }
 
@@ -152,7 +161,8 @@ public class PlayerHealth : NetworkBehaviour
     {
         if (respawnCanvas == null)
         {
-            GameObject canvasObj = GameObject.Find("PlayerRespawnCanvas") ?? GameObject.Find("PlayerRespanCanvas");
+            GameObject canvasObj = GameObject.Find("PlayerRespawnCanvas");
+            if (canvasObj == null) canvasObj = GameObject.Find("PlayerRespanCanvas");
             if (canvasObj != null) respawnCanvas = canvasObj.GetComponent<CanvasGroup>();
         }
 
@@ -164,7 +174,8 @@ public class PlayerHealth : NetworkBehaviour
             }
             else
             {
-                GameObject textObj = GameObject.Find("HealthText") ?? GameObject.Find("HP_Text");
+                GameObject textObj = GameObject.Find("HealthText");
+                if (textObj == null) textObj = GameObject.Find("HP_Text");
                 if (textObj != null) healthText = textObj.GetComponent<TMP_Text>();
             }
         }
@@ -189,16 +200,18 @@ public class PlayerHealth : NetworkBehaviour
 
         if (respawnPoint == null)
         {
-            GameObject spawnObj = GameObject.Find("PlayerRespawnPoint") ?? GameObject.Find("Player Respawn Point");
+            GameObject spawnObj = GameObject.Find("PlayerRespawnPoint");
+            if (spawnObj == null) spawnObj = GameObject.Find("Player Respawn Point");
             if (spawnObj != null) respawnPoint = spawnObj.transform;
         }
 
         if (fadeController == null)
         {
-            fadeController = FindAnyObjectByType<FadeInOut>();
+            fadeController = FindAnyObjectByType<FadeInOut>(FindObjectsInactive.Include);
         }
 
-        GameObject btnObj = GameObject.Find("RespawnButton") ?? GameObject.Find("Respawn");
+        GameObject btnObj = GameObject.Find("RespawnButton");
+        if (btnObj == null) btnObj = GameObject.Find("Respawn");
         if (btnObj != null && btnObj.TryGetComponent<Button>(out Button btn))
         {
             btn.onClick.RemoveListener(RespawnPlayer);
@@ -254,7 +267,19 @@ public class PlayerHealth : NetworkBehaviour
         if (playAnim && hpAnim != null) hpAnim.Play("HP UI");
     }
 
+    private Vector3 GetPopupAnchor()
+    {
+        if (sr != null)
+            return new Vector3(sr.bounds.center.x, sr.bounds.max.y + 0.14f, 0f);
+        return transform.position + new Vector3(0f, 0.75f, 0f);
+    }
+
     public void ChangeHealth(int amount)
+    {
+        ChangeHealth(amount, true);
+    }
+
+    public void ChangeHealth(int amount, bool showPopup)
     {
         if (amount == 0) return;
 
@@ -270,9 +295,18 @@ public class PlayerHealth : NetworkBehaviour
                 finalAmount = -StatsManager.instance.ApplyDefence(-amount);
             }
 
+            int prevHp = offlineHealth;
             offlineHealth = Mathf.Clamp(offlineHealth + finalAmount, 0, maxHealth);
             SyncStatsManager(offlineHealth);
             UpdateUI(offlineHealth, playAnim: true);
+
+            if (showPopup)
+            {
+                if (finalAmount < 0)
+                    FloatingDamageManager.SpawnPlayerDamage(GetPopupAnchor(), -finalAmount);
+                else if (offlineHealth > prevHp)
+                    FloatingDamageManager.SpawnHeal(GetPopupAnchor(), offlineHealth - prevHp);
+            }
 
             if (offlineHealth <= 0) HandleDeath();
             else ToggleVisuals(true);
@@ -309,6 +343,7 @@ public class PlayerHealth : NetworkBehaviour
 
     private void HandleDeath()
     {
+        if (isDead) return;
         isDead = true;
         regenAccumulator = 0f;
         ToggleVisuals(false);
@@ -337,7 +372,16 @@ public class PlayerHealth : NetworkBehaviour
 
     public void RespawnPlayer()
     {
-        if (!HasLocalControl) return;
+        if (!HasLocalControl || isRespawning) return;
+
+        if (fadeController == null)
+            fadeController = FindAnyObjectByType<FadeInOut>(FindObjectsInactive.Include);
+
+        if (respawnCanvas != null)
+        {
+            respawnCanvas.interactable = false;
+            respawnCanvas.blocksRaycasts = false;
+        }
 
         if (IsOffline)
         {
@@ -346,33 +390,45 @@ public class PlayerHealth : NetworkBehaviour
         }
 
         StartCoroutine(RespawnRoutine());
-        RequestRespawnRpc();
     }
 
     private IEnumerator OfflineRespawnRoutine()
     {
-        if (fadeController != null) yield return StartCoroutine(fadeController.FadeIn());
+        isRespawning = true;
 
-        if (respawnPoint != null) transform.position = respawnPoint.position;
-
-        if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
-            maxHealth = StatsManager.instance.maxHealth;
-
-        isDead = false;
-        regenAccumulator = 0f;
-        offlineHealth = maxHealth;
-        SyncStatsManager(offlineHealth);
-        ToggleVisuals(true);
-        UpdateUI(offlineHealth, playAnim: false);
-
-        if (respawnCanvas != null)
+        void PerformHiddenRespawn()
         {
-            respawnCanvas.alpha = 0;
-            respawnCanvas.blocksRaycasts = false;
-            respawnCanvas.interactable = false;
+            if (respawnCanvas != null)
+            {
+                respawnCanvas.alpha = 0f;
+                respawnCanvas.blocksRaycasts = false;
+                respawnCanvas.interactable = false;
+            }
+
+            if (respawnPoint != null)
+                MoveAndSnapCamera(respawnPoint.position);
+
+            if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
+                maxHealth = StatsManager.instance.maxHealth;
+
+            isDead = false;
+            regenAccumulator = 0f;
+            offlineHealth = maxHealth;
+            SyncStatsManager(offlineHealth);
+            ToggleVisuals(true);
+            UpdateUI(offlineHealth, playAnim: false);
         }
 
-        if (fadeController != null) yield return StartCoroutine(fadeController.FadeOut());
+        if (fadeController != null)
+        {
+            yield return StartCoroutine(fadeController.FadeRespawnSequence(PerformHiddenRespawn, respawnWhiteHoldDuration));
+        }
+        else
+        {
+            PerformHiddenRespawn();
+        }
+
+        isRespawning = false;
     }
 
     [Rpc(SendTo.Server)]
@@ -384,15 +440,71 @@ public class PlayerHealth : NetworkBehaviour
 
     private IEnumerator RespawnRoutine()
     {
-        if (fadeController != null) yield return StartCoroutine(fadeController.FadeIn());
+        isRespawning = true;
 
-        if (respawnCanvas != null)
+        void PerformHiddenNetworkRespawn()
         {
-            respawnCanvas.alpha = 0;
-            respawnCanvas.blocksRaycasts = false;
-            respawnCanvas.interactable = false;
+            if (respawnCanvas != null)
+            {
+                respawnCanvas.alpha = 0f;
+                respawnCanvas.blocksRaycasts = false;
+                respawnCanvas.interactable = false;
+            }
+
+            RequestRespawnRpc();
+            if (respawnPoint != null)
+                MoveAndSnapCamera(respawnPoint.position);
         }
 
-        if (fadeController != null) yield return StartCoroutine(fadeController.FadeOut());
+        if (fadeController != null)
+        {
+            yield return StartCoroutine(fadeController.FadeRespawnSequence(PerformHiddenNetworkRespawn, respawnWhiteHoldDuration));
+        }
+        else
+        {
+            PerformHiddenNetworkRespawn();
+        }
+
+        isRespawning = false;
+    }
+
+    private void MoveAndSnapCamera(Vector3 newPos)
+    {
+        Vector3 oldPos = transform.position;
+        Vector3 delta = newPos - oldPos;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            rb.position = newPos;
+        }
+        transform.position = newPos;
+
+        bool notifiedCinemachine = false;
+        MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < behaviours.Length; i++)
+        {
+            MonoBehaviour mb = behaviours[i];
+            if (mb == null) continue;
+            MethodInfo warpMethod = mb.GetType().GetMethod(
+                "OnTargetObjectWarped",
+                BindingFlags.Public | BindingFlags.Instance,
+                null,
+                new[] { typeof(Transform), typeof(Vector3) },
+                null);
+
+            if (warpMethod != null)
+            {
+                warpMethod.Invoke(mb, new object[] { transform, delta });
+                notifiedCinemachine = true;
+            }
+        }
+
+        if (!notifiedCinemachine && Camera.main != null)
+        {
+            Vector3 camPos = Camera.main.transform.position;
+            Camera.main.transform.position = new Vector3(newPos.x, newPos.y, camPos.z);
+        }
     }
 }

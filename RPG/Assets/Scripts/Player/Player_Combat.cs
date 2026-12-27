@@ -73,7 +73,7 @@ public class Player_Combat : NetworkBehaviour
 
             foreach (Collider2D targetCollider in hitTargets)
             {
-                if (targetCollider.isTrigger) continue;
+                if (!EnemyHealth.IsHitCollider(targetCollider)) continue;
                 if (targetCollider.gameObject == Player) continue;
 
                 EnemyHealth eHealth = targetCollider.GetComponentInParent<EnemyHealth>();
@@ -84,7 +84,7 @@ public class Player_Combat : NetworkBehaviour
                     int dmg = RollDamage(out bool isCrit);
                     if (isCrit) Debug.Log($"[Combat] Sword CRIT for {dmg} damage!");
 
-                    eHealth.changeHealth(-dmg);
+                    eHealth.changeHealth(-dmg, isCrit ? DamagePopupType.Crit : DamagePopupType.Normal);
 
                     EnemyStatusController.TryTriggerPlayerPoison(eHealth);
 
@@ -102,7 +102,7 @@ public class Player_Combat : NetworkBehaviour
 
         foreach (Collider2D targetCollider in hitTargets)
         {
-            if (targetCollider.isTrigger) continue;
+            if (!EnemyHealth.IsHitCollider(targetCollider)) continue;
 
             if (targetCollider.TryGetComponent<NetworkObject>(out NetworkObject targetNetObj))
             {

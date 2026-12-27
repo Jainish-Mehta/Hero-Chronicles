@@ -167,7 +167,7 @@ public class PlayerMagicController : MonoBehaviour
         proj.InitializeIce(aimDir, transform, enemyLayer, impactDamage, freezeSec, chillTickDmg, aoeRadius, SkillManager.Instance.iceRingBurstPrefab, 9f, projectileMaxRange);
 
         if (logCasts)
-            Debug.Log($"[Magic] Cast Ice Shard (Rank {rank}: {impactDamage} Hit + {chillTickDmg}×3 Chill, {freezeSec:0.##}s Freeze, {cd:0.#}s CD).");
+            Debug.Log($"[Magic] Cast Ice Shard (Rank {rank}: {impactDamage} Hit + {chillTickDmg}Ãƒâ€”3 Chill, {freezeSec:0.##}s Freeze, {cd:0.#}s CD).");
     }
 
     public void CastThunder()
@@ -209,13 +209,13 @@ public class PlayerMagicController : MonoBehaviour
 
         foreach (Collider2D col in hits)
         {
-            if (col == null || col.isTrigger) continue;
+            if (!EnemyHealth.IsHitCollider(col)) continue;
             EnemyHealth eh = col.GetComponentInParent<EnemyHealth>();
             if (eh == null || eh.IsDead) continue;
             if (!Enemy_Movement.IsSameElevation(transform, eh.transform)) continue;
             if (!affected.Add(eh)) continue;
 
-            eh.changeHealth(-damage);
+            eh.changeHealth(-damage, DamagePopupType.Thunder);
             if (!eh.IsDead)
             {
                 EnemyStatusController status = EnemyStatusController.GetOrAdd(eh);
@@ -273,7 +273,7 @@ public class PlayerMagicController : MonoBehaviour
 
         foreach (Collider2D col in hits)
         {
-            if (col == null || col.isTrigger) continue;
+            if (!EnemyHealth.IsHitCollider(col)) continue;
             EnemyHealth eh = col.GetComponentInParent<EnemyHealth>();
             if (eh == null || eh.IsDead) continue;
             if (!Enemy_Movement.IsSameElevation(transform, eh.transform)) continue;

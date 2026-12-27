@@ -5,17 +5,22 @@ public class Enemy_Knockback : MonoBehaviour
 {
     private Rigidbody2D rb;
     private Enemy_Movement enemy_Movement;
+    private EnemyTierController tierController;
     private Coroutine knockbackRoutine;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         enemy_Movement = GetComponent<Enemy_Movement>();
+        tierController = GetComponent<EnemyTierController>();
     }
 
     public void Knockback(Transform forceTransform, float knockbackForce, float knockbackTime, float stunTime)
     {
         if (!isActiveAndEnabled) return;
+
+        if (tierController == null) tierController = GetComponent<EnemyTierController>();
+        if (tierController != null && tierController.IsKnockbackImmune) return;
 
         EnemyStatusController status = GetComponent<EnemyStatusController>();
         if (status != null && status.IsFrozen) return;

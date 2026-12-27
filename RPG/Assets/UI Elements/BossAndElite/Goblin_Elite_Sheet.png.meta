@@ -1,0 +1,514 @@
+fileFormatVersion: 2
+guid: f0045eb0eeb8431458b1364ca351fd94
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7848562225776928874
+    second: Goblin_Elite_Sheet_0
+  - first:
+      213: 6078004348812697782
+    second: Goblin_Elite_Sheet_1
+  - first:
+      213: -64391310616001270
+    second: Goblin_Elite_Sheet_2
+  - first:
+      213: 8072187311124628659
+    second: Goblin_Elite_Sheet_3
+  - first:
+      213: 6838081215676214614
+    second: Goblin_Elite_Sheet_4
+  - first:
+      213: -2436184514956324687
+    second: Goblin_Elite_Sheet_5
+  - first:
+      213: -5755776105584036219
+    second: Goblin_Elite_Sheet_6
+  - first:
+      213: 1350758896880828775
+    second: Goblin_Elite_Sheet_7
+  - first:
+      213: 7833032103423968914
+    second: Goblin_Elite_Sheet_8
+  - first:
+      213: -1971316668891786046
+    second: Goblin_Elite_Sheet_9
+  - first:
+      213: -9080560547036375745
+    second: Goblin_Elite_Sheet_10
+  - first:
+      213: -5993571275548162694
+    second: Goblin_Elite_Sheet_11
+  - first:
+      213: -7105856642168284021
+    second: Goblin_Elite_Sheet_12
+  - first:
+      213: 7641084098937389392
+    second: Goblin_Elite_Sheet_13
+  - first:
+      213: 970534195252022763
+    second: Goblin_Elite_Sheet_14
+  - first:
+      213: -955354673075868056
+    second: Goblin_Elite_Sheet_15
+  - first:
+      213: 8134447365939914555
+    second: Goblin_Elite_Sheet_16
+  - first:
+      213: 1808143503095016467
+    second: Goblin_Elite_Sheet_17
+  - first:
+      213: 647465264469389620
+    second: Goblin_Elite_Sheet_18
+  - first:
+      213: 320722594096163437
+    second: Goblin_Elite_Sheet_19
+  - first:
+      213: 8696929956289345840
+    second: Goblin_Elite_Sheet_20
+  - first:
+      213: -4397120150139818899
+    second: Goblin_Elite_Sheet_21
+  - first:
+      213: 6305374846383707077
+    second: Goblin_Elite_Sheet_22
+  - first:
+      213: 5734499159153097333
+    second: Goblin_Elite_Sheet_23
+  - first:
+      213: 279786235948836837
+    second: Goblin_Elite_Sheet_24
+  - first:
+      213: 3492691992832195037
+    second: Goblin_Elite_Sheet_25
+  - first:
+      213: 7054153040775191507
+    second: Goblin_Elite_Sheet_26
+  - first:
+      213: 2958033818771757816
+    second: Goblin_Elite_Sheet_27
+  - first:
+      213: 7452239338268041501
+    second: Goblin_Elite_Sheet_28
+  - first:
+      213: 1250244970614759915
+    second: Goblin_Elite_Sheet_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 183.27454
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_0
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 752
+        width: 264
+        height: 285
+      alignment: 9
+      pivot: {x: 0.60778725, y: 0.36013076}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69754073d3e441390800000000000000
+      internalID: -7848562225776928874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_3
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 752
+        width: 271
+        height: 285
+      alignment: 9
+      pivot: {x: 0.6074325, y: 0.36013076}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b4cff7579b260070800000000000000
+      internalID: 8072187311124628659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_5
+      rect:
+        serializedVersion: 2
+        x: 1510
+        y: 750
+        width: 281
+        height: 285
+      alignment: 9
+      pivot: {x: 0.6211696, y: 0.3671483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b098b2571fe03ed0800000000000000
+      internalID: -2436184514956324687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_7
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 750
+        width: 276
+        height: 285
+      alignment: 9
+      pivot: {x: 0.61702305, y: 0.3671483}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 761c7c16f0cdeb210800000000000000
+      internalID: 1350758896880828775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_8
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 395
+        width: 276
+        height: 289
+      alignment: 9
+      pivot: {x: 0.5300024, y: 0.34822583}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29601d6623584bc60800000000000000
+      internalID: 7833032103423968914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_11
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 395
+        width: 323
+        height: 285
+      alignment: 9
+      pivot: {x: 0.59207404, y: 0.35311323}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7587f02eae82dca0800000000000000
+      internalID: -5993571275548162694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_12
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 395
+        width: 317
+        height: 264
+      alignment: 9
+      pivot: {x: 0.6452213, y: 0.38120177}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8c95ba480de26d90800000000000000
+      internalID: -7105856642168284021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_15
+      rect:
+        serializedVersion: 2
+        x: 1481
+        y: 395
+        width: 308
+        height: 285
+      alignment: 9
+      pivot: {x: 0.67161286, y: 0.35311323}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86eadcc8cf5edb2f0800000000000000
+      internalID: -955354673075868056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_17
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 34
+        width: 258
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5288842, y: 0.31832993}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31ca8e4afe0d71910800000000000000
+      internalID: 1808143503095016467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_18
+      rect:
+        serializedVersion: 2
+        x: 573
+        y: 34
+        width: 350
+        height: 289
+      alignment: 9
+      pivot: {x: 0.35410944, y: 0.34476563}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4313a154a324cf800800000000000000
+      internalID: 647465264469389620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_27
+      rect:
+        serializedVersion: 2
+        x: 1089
+        y: 34
+        width: 319
+        height: 285
+      alignment: 9
+      pivot: {x: 0.25298533, y: 0.34960446}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fa9b79f51c0d0920800000000000000
+      internalID: 2958033818771757816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Goblin_Elite_Sheet_28
+      rect:
+        serializedVersion: 2
+        x: 1500
+        y: 33
+        width: 381
+        height: 241
+      alignment: 9
+      pivot: {x: 0.47562772, y: 0.41758204}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d11a8aac13cab6760800000000000000
+      internalID: 7452239338268041501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a9c36009055be354ea6198250d33b066
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Goblin_Elite_Sheet_0: -7848562225776928874
+      Goblin_Elite_Sheet_1: 6078004348812697782
+      Goblin_Elite_Sheet_10: -9080560547036375745
+      Goblin_Elite_Sheet_11: -5993571275548162694
+      Goblin_Elite_Sheet_12: -7105856642168284021
+      Goblin_Elite_Sheet_13: 7641084098937389392
+      Goblin_Elite_Sheet_14: 970534195252022763
+      Goblin_Elite_Sheet_15: -955354673075868056
+      Goblin_Elite_Sheet_16: 8134447365939914555
+      Goblin_Elite_Sheet_17: 1808143503095016467
+      Goblin_Elite_Sheet_18: 647465264469389620
+      Goblin_Elite_Sheet_19: 320722594096163437
+      Goblin_Elite_Sheet_2: -64391310616001270
+      Goblin_Elite_Sheet_20: 8696929956289345840
+      Goblin_Elite_Sheet_21: -4397120150139818899
+      Goblin_Elite_Sheet_22: 6305374846383707077
+      Goblin_Elite_Sheet_23: 5734499159153097333
+      Goblin_Elite_Sheet_24: 279786235948836837
+      Goblin_Elite_Sheet_25: 3492691992832195037
+      Goblin_Elite_Sheet_26: 7054153040775191507
+      Goblin_Elite_Sheet_27: 2958033818771757816
+      Goblin_Elite_Sheet_28: 7452239338268041501
+      Goblin_Elite_Sheet_29: 1250244970614759915
+      Goblin_Elite_Sheet_3: 8072187311124628659
+      Goblin_Elite_Sheet_4: 6838081215676214614
+      Goblin_Elite_Sheet_5: -2436184514956324687
+      Goblin_Elite_Sheet_6: -5755776105584036219
+      Goblin_Elite_Sheet_7: 1350758896880828775
+      Goblin_Elite_Sheet_8: 7833032103423968914
+      Goblin_Elite_Sheet_9: -1971316668891786046
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

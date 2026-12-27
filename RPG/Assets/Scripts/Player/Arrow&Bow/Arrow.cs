@@ -137,7 +137,7 @@ public class Arrow : MonoBehaviour
 
     private bool HandleHit(Collider2D other, Vector2? impactPoint)
     {
-        if (hasHit || other == null || other.isTrigger) return false;
+        if (hasHit || other == null) return false; if (other.isTrigger && !EnemyHealth.IsHitCollider(other)) return false;
 
         // Never hit shooter, other arrows, NPCs, or ground loot
         if (shooter != null && (other.gameObject == shooter || other.transform.IsChildOf(shooter.transform)))
@@ -165,7 +165,7 @@ public class Arrow : MonoBehaviour
             EnemyHealth eHealth = other.GetComponentInParent<EnemyHealth>();
             if (eHealth != null)
             {
-                eHealth.changeHealth(-dmg);
+                eHealth.changeHealth(-dmg, isCrit ? DamagePopupType.Crit : DamagePopupType.Normal);
                 EnemyStatusController.TryTriggerPlayerPoison(eHealth);
             }
             other.GetComponentInParent<Enemy_Knockback>()?.Knockback(transform, knockbackForce, knockbackDuration, appliedStun);
@@ -174,7 +174,7 @@ public class Arrow : MonoBehaviour
         }   
 
         // 2. Solid world / mountain / tree / building obstacle hit
-        if (IsObstacleCollider(other))
+        if (!other.isTrigger && IsObstacleCollider(other))
         {
             hasHit = true;
             if (impactPoint.HasValue)

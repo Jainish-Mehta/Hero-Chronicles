@@ -1,0 +1,685 @@
+fileFormatVersion: 2
+guid: fe26e5a00d034114cbee38defcfbb75e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7311746537270226310
+    second: Boss_And_Elite_UI_Kit_0
+  - first:
+      213: -3293432760997085658
+    second: Boss_And_Elite_UI_Kit_1
+  - first:
+      213: -1258173400009836811
+    second: Boss_And_Elite_UI_Kit_2
+  - first:
+      213: 4602083134233611378
+    second: Boss_And_Elite_UI_Kit_3
+  - first:
+      213: 8697375340781527748
+    second: Boss_And_Elite_UI_Kit_4
+  - first:
+      213: -4890094625077302925
+    second: Boss_And_Elite_UI_Kit_5
+  - first:
+      213: 7441588393230239096
+    second: Boss_And_Elite_UI_Kit_6
+  - first:
+      213: 5800664268197753108
+    second: Boss_And_Elite_UI_Kit_7
+  - first:
+      213: 6011354305451286811
+    second: Boss_And_Elite_UI_Kit_8
+  - first:
+      213: -2072030621381941014
+    second: Boss_And_Elite_UI_Kit_9
+  - first:
+      213: -7945992403960903814
+    second: Boss_And_Elite_UI_Kit_10
+  - first:
+      213: -4987329725356830287
+    second: Boss_And_Elite_UI_Kit_11
+  - first:
+      213: 7522792483375336557
+    second: Boss_And_Elite_UI_Kit_12
+  - first:
+      213: 6407093965553609469
+    second: Boss_And_Elite_UI_Kit_13
+  - first:
+      213: -6644977449285921146
+    second: Boss_And_Elite_UI_Kit_14
+  - first:
+      213: 7560232025926755851
+    second: Boss_And_Elite_UI_Kit_15
+  - first:
+      213: 6352726974126240959
+    second: Boss_And_Elite_UI_Kit_16
+  - first:
+      213: 7538460650312543723
+    second: Boss_And_Elite_UI_Kit_17
+  - first:
+      213: 6443718878316646976
+    second: Boss_And_Elite_UI_Kit_18
+  - first:
+      213: 9071841458091821200
+    second: Boss_And_Elite_UI_Kit_19
+  - first:
+      213: -963523801615904849
+    second: Boss_And_Elite_UI_Kit_20
+  - first:
+      213: 7530983584640817192
+    second: Boss_And_Elite_UI_Kit_21
+  - first:
+      213: 1328143702112572369
+    second: Boss_And_Elite_UI_Kit_22
+  - first:
+      213: -9109079945982294536
+    second: Boss_And_Elite_UI_Kit_23
+  - first:
+      213: -4750714693003329119
+    second: Boss_And_Elite_UI_Kit_24
+  - first:
+      213: 7306870208350939074
+    second: Boss_And_Elite_UI_Kit_25
+  - first:
+      213: -7541476584517770927
+    second: Boss_And_Elite_UI_Kit_26
+  - first:
+      213: 2650656999117729367
+    second: Boss_And_Elite_UI_Kit_27
+  - first:
+      213: -5300790869275308273
+    second: Boss_And_Elite_UI_Kit_28
+  - first:
+      213: -2313339155677219315
+    second: Boss_And_Elite_UI_Kit_29
+  - first:
+      213: 9022410734905573098
+    second: Boss_And_Elite_UI_Kit_30
+  - first:
+      213: 2810479582203387407
+    second: Boss_And_Elite_UI_Kit_31
+  - first:
+      213: -219999037409677663
+    second: Boss_And_Elite_UI_Kit_32
+  - first:
+      213: -6738087037522314791
+    second: Boss_And_Elite_UI_Kit_33
+  - first:
+      213: 8129356995432941943
+    second: Boss_And_Elite_UI_Kit_34
+  - first:
+      213: 8204279469815818504
+    second: Boss_And_Elite_UI_Kit_35
+  - first:
+      213: -1504792618436377856
+    second: Boss_And_Elite_UI_Kit_36
+  - first:
+      213: 3196110473611363757
+    second: Boss_And_Elite_UI_Kit_37
+  - first:
+      213: 2803115438043685542
+    second: Boss_And_Elite_UI_Kit_38
+  - first:
+      213: -6467122446980788404
+    second: Boss_And_Elite_UI_Kit_39
+  - first:
+      213: -3295382214264669991
+    second: Boss_And_Elite_UI_Kit_40
+  - first:
+      213: 1589445929322284640
+    second: Boss_And_Elite_UI_Kit_41
+  - first:
+      213: -4889188379184049099
+    second: Boss_And_Elite_UI_Kit_42
+  - first:
+      213: -7495824900476204759
+    second: Boss_And_Elite_UI_Kit_43
+  - first:
+      213: 8168822696119597616
+    second: Boss_And_Elite_UI_Kit_44
+  - first:
+      213: -3354460995301281696
+    second: Boss_And_Elite_UI_Kit_45
+  - first:
+      213: 4910693874078405118
+    second: Boss_And_Elite_UI_Kit_46
+  - first:
+      213: 3234917726660861437
+    second: Boss_And_Elite_UI_Kit_47
+  - first:
+      213: 2199412920706803768
+    second: Boss_And_Elite_UI_Kit_48
+  - first:
+      213: -3953169296760041292
+    second: Boss_And_Elite_UI_Kit_49
+  - first:
+      213: 1712297277838259285
+    second: Boss_And_Elite_UI_Kit_50
+  - first:
+      213: -2964147166060682999
+    second: Boss_And_Elite_UI_Kit_51
+  - first:
+      213: -7776299149354657085
+    second: Boss_And_Elite_UI_Kit_52
+  - first:
+      213: -798672811719191991
+    second: Boss_And_Elite_UI_Kit_53
+  - first:
+      213: -1609805009983386994
+    second: Boss_And_Elite_UI_Kit_54
+  - first:
+      213: -2626453857362409381
+    second: Boss_And_Elite_UI_Kit_55
+  - first:
+      213: -3855422866508106884
+    second: Boss_And_Elite_UI_Kit_56
+  - first:
+      213: 4652322040035763301
+    second: Boss_And_Elite_UI_Kit_57
+  - first:
+      213: 8411180621991995307
+    second: Boss_And_Elite_UI_Kit_58
+  - first:
+      213: -112622272918563080
+    second: Boss_And_Elite_UI_Kit_59
+  - first:
+      213: -8407373952815610833
+    second: Boss_And_Elite_UI_Kit_60
+  - first:
+      213: 1047166961372130803
+    second: Boss_And_Elite_UI_Kit_61
+  - first:
+      213: 1661623975992528616
+    second: Boss_And_Elite_UI_Kit_62
+  - first:
+      213: -2979860095264826770
+    second: Boss_And_Elite_UI_Kit_63
+  - first:
+      213: 3882987375393740789
+    second: Boss_And_Elite_UI_Kit_64
+  - first:
+      213: -4989994296208089667
+    second: Boss_And_Elite_UI_Kit_65
+  - first:
+      213: -4373466584923533296
+    second: Boss_And_Elite_UI_Kit_66
+  - first:
+      213: 5780656506507442557
+    second: Boss_And_Elite_UI_Kit_67
+  - first:
+      213: -9001289177027794275
+    second: Boss_And_Elite_UI_Kit_68
+  - first:
+      213: 3537914488154314246
+    second: Boss_And_Elite_UI_Kit_69
+  - first:
+      213: -2823504105274743694
+    second: Boss_And_Elite_UI_Kit_70
+  - first:
+      213: 6132996252518158837
+    second: Boss_And_Elite_UI_Kit_71
+  - first:
+      213: 2374798291236068170
+    second: Boss_And_Elite_UI_Kit_72
+  - first:
+      213: 6263626526348838529
+    second: Boss_And_Elite_UI_Kit_73
+  - first:
+      213: -4863153357329460331
+    second: Boss_And_Elite_UI_Kit_74
+  - first:
+      213: -8370194923920245653
+    second: Boss_And_Elite_UI_Kit_75
+  - first:
+      213: 7771694011942343140
+    second: Boss_And_Elite_UI_Kit_76
+  - first:
+      213: 2103224546979003665
+    second: Boss_And_Elite_UI_Kit_77
+  - first:
+      213: 4194634447556075941
+    second: Boss_And_Elite_UI_Kit_78
+  - first:
+      213: -59174424247093632
+    second: Boss_And_Elite_UI_Kit_79
+  - first:
+      213: -462386498175911527
+    second: Boss_And_Elite_UI_Kit_80
+  - first:
+      213: -4576266091749990220
+    second: Boss_And_Elite_UI_Kit_81
+  - first:
+      213: 3824564788873847532
+    second: Boss_And_Elite_UI_Kit_82
+  - first:
+      213: 5377425504503195442
+    second: Boss_And_Elite_UI_Kit_83
+  - first:
+      213: 7034277539123472846
+    second: Boss_And_Elite_UI_Kit_84
+  - first:
+      213: 2996530231659608131
+    second: Boss_And_Elite_UI_Kit_85
+  - first:
+      213: 6098324560397191837
+    second: Boss_And_Elite_UI_Kit_86
+  - first:
+      213: 5078978606877341542
+    second: Boss_And_Elite_UI_Kit_87
+  - first:
+      213: -3803721002348284675
+    second: Boss_And_Elite_UI_Kit_88
+  - first:
+      213: -984051079482137367
+    second: Boss_And_Elite_UI_Kit_89
+  - first:
+      213: 4890255835044281533
+    second: Boss_And_Elite_UI_Kit_90
+  - first:
+      213: -859182579613961354
+    second: Boss_And_Elite_UI_Kit_91
+  - first:
+      213: 1896676795642709070
+    second: Boss_And_Elite_UI_Kit_92
+  - first:
+      213: -1483503155372032940
+    second: Boss_And_Elite_UI_Kit_93
+  - first:
+      213: -4780007225029990830
+    second: Boss_And_Elite_UI_Kit_94
+  - first:
+      213: 3311330517245038199
+    second: Boss_And_Elite_UI_Kit_95
+  - first:
+      213: 7761883278715664753
+    second: Boss_And_Elite_UI_Kit_96
+  - first:
+      213: 5125725683604253014
+    second: Boss_And_Elite_UI_Kit_97
+  - first:
+      213: -775794206302220824
+    second: Boss_And_Elite_UI_Kit_98
+  - first:
+      213: 1218036825716011917
+    second: Boss_And_Elite_UI_Kit_99
+  - first:
+      213: -8786113359736670099
+    second: Boss_And_Elite_UI_Kit_100
+  - first:
+      213: -3847166737411591030
+    second: Boss_And_Elite_UI_Kit_101
+  - first:
+      213: 3526887201617229905
+    second: Boss_And_Elite_UI_Kit_102
+  - first:
+      213: -5099876981130665840
+    second: Boss_And_Elite_UI_Kit_103
+  - first:
+      213: 8504207327636588904
+    second: Boss_And_Elite_UI_Kit_104
+  - first:
+      213: 4631282829786566171
+    second: Boss_And_Elite_UI_Kit_105
+  - first:
+      213: 5944868525360057153
+    second: Boss_And_Elite_UI_Kit_106
+  - first:
+      213: -7161923662083589685
+    second: Boss_And_Elite_UI_Kit_107
+  - first:
+      213: -3635313422943139964
+    second: Boss_And_Elite_UI_Kit_108
+  - first:
+      213: 8889642610054049267
+    second: Boss_And_Elite_UI_Kit_109
+  - first:
+      213: -976061704461937694
+    second: Boss_And_Elite_UI_Kit_110
+  - first:
+      213: -8104800230653813482
+    second: Boss_And_Elite_UI_Kit_111
+  - first:
+      213: 27151333333391899
+    second: Boss_And_Elite_UI_Kit_112
+  - first:
+      213: -74606045920963525
+    second: Boss_And_Elite_UI_Kit_113
+  - first:
+      213: 8506049346559025014
+    second: Boss_And_Elite_UI_Kit_114
+  - first:
+      213: -7066754579384079142
+    second: Boss_And_Elite_UI_Kit_115
+  - first:
+      213: -4093037933711655240
+    second: Boss_And_Elite_UI_Kit_116
+  - first:
+      213: -9149151482196153018
+    second: Boss_And_Elite_UI_Kit_117
+  - first:
+      213: -7353548351960705406
+    second: Boss_And_Elite_UI_Kit_118
+  - first:
+      213: 5024198458533803419
+    second: Boss_And_Elite_UI_Kit_119
+  - first:
+      213: 548227040535625166
+    second: Boss_And_Elite_UI_Kit_120
+  - first:
+      213: -6477457318642347294
+    second: Boss_And_Elite_UI_Kit_121
+  - first:
+      213: 2135698923125463993
+    second: Boss_And_Elite_UI_Kit_122
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Boss_And_Elite_UI_Kit_0
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 713
+        width: 1100
+        height: 300
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 154, y: 84, z: 154, w: 84}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68d2fa18cba887560800000000000000
+      internalID: 7311746537270226310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_And_Elite_UI_Kit_1
+      rect:
+        serializedVersion: 2
+        x: 1135
+        y: 738
+        width: 737
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 111, y: 64, z: 111, w: 64}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0d4253a7d8740742820ae2213f7ab31
+      internalID: -3293432760997085658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_And_Elite_UI_Kit_2
+      rect:
+        serializedVersion: 2
+        x: 1207
+        y: 479
+        width: 594
+        height: 121
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0011f419f590624ea8c47f886bafcd5
+      internalID: -1258173400009836811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_And_Elite_UI_Kit_3
+      rect:
+        serializedVersion: 2
+        x: 1279
+        y: 42
+        width: 591
+        height: 338
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 802aefea03c727444b883bd415cf8714
+      internalID: 4602083134233611378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_And_Elite_UI_Kit_4
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 78
+        width: 478
+        height: 274
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1d9f7547f11d99429d58d1b4bdf8bfa
+      internalID: 8697375340781527748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_And_Elite_UI_Kit_5
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 103
+        width: 186
+        height: 240
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a07d210b666440a47b3302f519f08583
+      internalID: -4890094625077302925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_And_Elite_UI_Kit_6
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 39
+        width: 370
+        height: 370
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27bb80f934cbf414a855a81d08363567
+      internalID: 7441588393230239096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_And_Elite_UI_Kit_7
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 480
+        width: 865
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6351d17d9fc26a0469a1ba57b766b908
+      internalID: 5800664268197753108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e2eb4f57ca1b5554298dcd02199cb718
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":1920.0,"y":1080.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Boss_And_Elite_UI_Kit_0: 7311746537270226310
+      Boss_And_Elite_UI_Kit_1: -3293432760997085658
+      Boss_And_Elite_UI_Kit_2: -1258173400009836811
+      Boss_And_Elite_UI_Kit_3: 4602083134233611378
+      Boss_And_Elite_UI_Kit_4: 8697375340781527748
+      Boss_And_Elite_UI_Kit_5: -4890094625077302925
+      Boss_And_Elite_UI_Kit_6: 7441588393230239096
+      Boss_And_Elite_UI_Kit_7: 5800664268197753108
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

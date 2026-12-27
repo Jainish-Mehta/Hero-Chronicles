@@ -75,7 +75,7 @@ public class Player_Spear : MonoBehaviour
 
         foreach (Collider2D enemyCollider in hitEnemies)
         {
-            if (enemyCollider.isTrigger) continue;
+            if (!EnemyHealth.IsHitCollider(enemyCollider)) continue;
             if (enemyCollider.gameObject == Player) continue;
 
             EnemyHealth eHealth = enemyCollider.GetComponentInParent<EnemyHealth>();
@@ -86,7 +86,7 @@ public class Player_Spear : MonoBehaviour
                 int dmg = StatsManager.instance.CalculateHitDamage(out bool isCrit);
                 if (isCrit) Debug.Log($"[Combat] Spear CRIT for {dmg} damage!");
 
-                eHealth.changeHealth(-dmg);
+                eHealth.changeHealth(-dmg, isCrit ? DamagePopupType.Crit : DamagePopupType.Normal);
                 EnemyStatusController.TryTriggerPlayerPoison(eHealth);
                 eHealth.GetComponent<Enemy_Knockback>()?.Knockback(
                     Player.transform,

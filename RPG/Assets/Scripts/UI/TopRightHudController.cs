@@ -114,7 +114,7 @@ public class TopRightHudController : MonoBehaviour
             UIManager.Instance.OpenSkillMenu();
         else if (Keyboard.current.cKey.wasPressedThisFrame)
             UIManager.Instance.OpenStatsMenu();
-        else if (Keyboard.current.qKey.wasPressedThisFrame)
+        else if (Keyboard.current.jKey.wasPressedThisFrame)
             UIManager.Instance.OpenQuestMenu();
         else if (Keyboard.current.mKey.wasPressedThisFrame)
             UIManager.Instance.ToggleWorldMap();

@@ -98,7 +98,7 @@ public class MagicProjectile : MonoBehaviour
         RaycastHit2D[] pathHits = Physics2D.LinecastAll(prevPos, nextPos);
         foreach (RaycastHit2D hit in pathHits)
         {
-            if (hit.collider == null || hit.collider.isTrigger) continue;
+            if (hit.collider == null) continue; if (hit.collider.isTrigger && !EnemyHealth.IsHitCollider(hit.collider)) continue;
             if (IsCasterOrIgnored(hit.collider)) continue;
 
             EnemyHealth eh = hit.collider.GetComponentInParent<EnemyHealth>();
@@ -112,7 +112,7 @@ public class MagicProjectile : MonoBehaviour
                 continue;
             }
 
-            if (IsSolidObstacle(hit.collider))
+            if (!hit.collider.isTrigger && IsSolidObstacle(hit.collider))
             {
                 Detonate(hit.point);
                 return;
@@ -125,7 +125,7 @@ public class MagicProjectile : MonoBehaviour
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, hitRadius, enemyLayer);
         foreach (Collider2D c in hits)
         {
-            if (c == null || c.isTrigger) continue;
+            if (!EnemyHealth.IsHitCollider(c)) continue;
             EnemyHealth eh = c.GetComponentInParent<EnemyHealth>();
             if (eh != null && !eh.IsDead && Enemy_Movement.IsSameElevation(casterTransform, eh.transform))
             {
@@ -159,7 +159,7 @@ public class MagicProjectile : MonoBehaviour
 
         foreach (Collider2D col in aoeHits)
         {
-            if (col == null || col.isTrigger) continue;
+            if (!EnemyHealth.IsHitCollider(col)) continue;
             EnemyHealth eh = col.GetComponentInParent<EnemyHealth>();
             if (eh == null || eh.IsDead) continue;
             if (!Enemy_Movement.IsSameElevation(casterTransform, eh.transform)) continue;
@@ -167,7 +167,7 @@ public class MagicProjectile : MonoBehaviour
 
             if (spellKind == SpellKind.Fire)
             {
-                eh.changeHealth(-directAoeDamage);
+                eh.changeHealth(-directAoeDamage, DamagePopupType.Fire);
                 if (!eh.IsDead)
                 {
                     EnemyStatusController.GetOrAdd(eh)?.TriggerImpactFlash(new Color(1f, 0.55f, 0.25f, 1f), 0.10f);
@@ -177,7 +177,7 @@ public class MagicProjectile : MonoBehaviour
             else
             {
                 if (directAoeDamage > 0)
-                    eh.changeHealth(-directAoeDamage);
+                    eh.changeHealth(-directAoeDamage, DamagePopupType.Ice);
 
                 if (!eh.IsDead)
                 {
