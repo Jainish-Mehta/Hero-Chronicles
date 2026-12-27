@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Bone
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Bone
-  itemDescription: It's an Item... It's called Bone...
+  itemDescription: Sturdy goblin bone. Villagers and crafters are always looking
+    for these.
   icon: {fileID: -6270953770400647376, guid: fab788f9a1537084c85cf9ad843925f1, type: 3}
   isUsable: 1
   isGold: 0

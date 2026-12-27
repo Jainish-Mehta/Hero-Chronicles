@@ -64,8 +64,6 @@ public class PrefabOverrideSyncWindow : EditorWindow
         get => EditorPrefs.GetBool(SkipNpcPrefKey, true);
         set => EditorPrefs.SetBool(SkipNpcPrefKey, value);
     }
-
-    [MenuItem("Dungeon/Quest Tools/Prefab Override Sync & Auto-Apply", false, 28)]
     public static void OpenWindow()
     {
         var win = GetWindow<PrefabOverrideSyncWindow>("Prefab Override Sync");

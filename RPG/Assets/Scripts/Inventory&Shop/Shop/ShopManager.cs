@@ -1,62 +1,56 @@
-using UnityEngine;
-using System.Collections.Generic;
-using System.Collections;
-using TMPro;
-using UnityEngine.UI;
 using System;
-using UnityEngine.EventSystems;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class ShopManager : MonoBehaviour
 {
     public static event Action<ShopManager, bool> OnShopStateChanged;
 
-    
     [SerializeField] private ShopSlot[] shopSlots;
     [SerializeField] private InventoryManager inventoryManager;
     public Transform player;
-    public bool isShopOpen=false;
+    public bool isShopOpen = false;
     public CanvasGroup canvasGroup;
 
     private void Start()
     {
-        
         ToggleShop(isShopOpen);
-    }
-
-    private void Update()
-    {
-        
     }
 
     public void ToggleShop(bool isShopOpen)
     {
+        this.isShopOpen = isShopOpen;
         OnShopStateChanged?.Invoke(this, isShopOpen);
     }
 
     public void PopulateShopItems(List<ShopItems> shopItems)
     {
-        for (int i = 0; i < shopItems.Count && i < shopSlots.Length; i++)
+        int count = shopItems != null ? shopItems.Count : 0;
+
+        for (int i = 0; i < count && i < shopSlots.Length; i++)
         {
             ShopItems shopItem = shopItems[i];
             shopSlots[i].Initialize(shopItem.itemSO, shopItem.price);
             shopSlots[i].gameObject.SetActive(true);
         }
 
-        for (int i = shopItems.Count; i < shopSlots.Length; i++)
+        for (int i = count; i < shopSlots.Length; i++)
         {
+            shopSlots[i].ClearSlot();
             shopSlots[i].gameObject.SetActive(false);
         }
     }
 
     public void TryBuyItem(ItemSO itemSO, int price)
     {
-        if (inventoryManager.gold >= price && itemSO != null)
+        if (inventoryManager == null || itemSO == null) return;
+
+        if (inventoryManager.gold >= price)
         {
             if (HasSpaceInInventory(itemSO))
             {
-                inventoryManager.gold -= price;
-                inventoryManager.goldText.text = inventoryManager.gold.ToString();
-                inventoryManager.AddItem(itemSO, 1,player.position);
+                inventoryManager.AddGold(-price);
+                inventoryManager.AddItem(itemSO, 1, player != null ? player.position : Vector3.zero);
                 Debug.Log("Purchased " + itemSO.itemName);
             }
             else
@@ -72,30 +66,31 @@ public class ShopManager : MonoBehaviour
 
     private bool HasSpaceInInventory(ItemSO itemSO)
     {
+        if (inventoryManager == null || inventoryManager.inventorySlots == null) return false;
         foreach (var slot in inventoryManager.inventorySlots)
         {
+            if (slot == null) continue;
             if (slot.itemSO == null)
-            {
                 return true;
-            }
-            else if (slot.itemSO == itemSO && slot.quantity < itemSO.stackLimit)
-            {
+            if (slot.itemSO == itemSO && slot.quantity < itemSO.stackLimit)
                 return true;
-            }
         }
         return false;
     }
 
     public void SellItem(ItemSO itemSO)
     {
-        if(itemSO == null)
+        if (itemSO == null || inventoryManager == null)
             return;
-        foreach(var slot in shopSlots)
-        { 
-            if(slot.itemSO == itemSO)
+
+        foreach (var slot in shopSlots)
+        {
+            if (slot == null || !slot.gameObject.activeInHierarchy || slot.itemSO == null)
+                continue;
+
+            if (slot.itemSO == itemSO)
             {
-                inventoryManager.gold += slot.price/2;
-                inventoryManager.goldText.text = inventoryManager.gold.ToString();
+                inventoryManager.AddGold(slot.price / 2);
                 Debug.Log("Sold " + itemSO.itemName);
                 return;
             }

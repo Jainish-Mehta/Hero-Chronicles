@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mushroom
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Mushroom
-  itemDescription: It's an Item... It's called mushroom...
+  itemDescription: Wild red mushroom. Eat it to bump up your max health for good.
   icon: {fileID: 8793915729297761979, guid: aeaa6cff0bdba8d4a9bf9f101813e6d5, type: 3}
   isUsable: 1
   isGold: 0

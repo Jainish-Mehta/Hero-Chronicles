@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Purse
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Purse
-  itemDescription: Solomon's lost purse found on Floating Island SE.
+  itemDescription: Someone's lost coin purse. Probably belongs to a local.
   icon: {fileID: 9100265939887264376, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
   isUsable: 0
   isGold: 0

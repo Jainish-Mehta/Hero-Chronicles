@@ -5,30 +5,50 @@ public class UIManager : MonoBehaviour
 {
     public static UIManager Instance;
 
+    [Header("Modal Panels")]
     [SerializeField] private CanvasGroup menuBar;
-    private bool isMenuActive;
-    private bool hasExternalQuestPause;
-    private bool hasUiPause;
-
     [SerializeField] private CanvasGroup statsMenu;
     [SerializeField] private CanvasGroup skillMenu;
     [SerializeField] private CanvasGroup questMenu;
+    [SerializeField] private CanvasGroup worldMapMenu;
+    [SerializeField] private CanvasGroup bagMenu;
+    [SerializeField] private CanvasGroup settingsMenu;
 
+    [Header("Bag Docking (Centered Modal vs Left-Docked Sell Mode)")]
+    [SerializeField] private RectTransform bagWindowRect;
+    [SerializeField] private GridLayoutGroup bagSlotsGrid;
+    [SerializeField] private GameObject bagCloseButtonObj;
+
+    [Header("Legacy Toggle (Hidden in Pass B)")]
     [SerializeField] private Image menuToggleImage;
     [SerializeField] private Sprite openSprite;
     [SerializeField] private Sprite closeSprite;
 
-    [Header("Optional HUD Auto-Hide")]
+    [Header("HUD Auto-Hide Targets")]
     [SerializeField] private GameObject mobileControls;
     [SerializeField] private GameObject characterSwitchHud;
     [SerializeField] private GameObject inventoryHud;
     [SerializeField] private GameObject gameUiHud;
     [SerializeField] private GameObject expHud;
+    [SerializeField] private GameObject menuToggleHud;
+    [SerializeField] private GameObject minimapHud;
+    [SerializeField] private GameObject topRightHud;
+    [SerializeField] private GameObject quickUseHud;
+
+    private bool isMenuActive;
+    private bool hasExternalQuestPause;
+    private bool hasUiPause;
+    private bool isShopOpen;
 
     private CanvasGroup characterSwitchCanvasGroup;
-    private CanvasGroup inventoryCanvasGroup;
     private CanvasGroup gameUiCanvasGroup;
     private CanvasGroup expCanvasGroup;
+    private CanvasGroup menuToggleCanvasGroup;
+    private CanvasGroup minimapCanvasGroup;
+    private CanvasGroup topRightCanvasGroup;
+    private CanvasGroup quickUseCanvasGroup;
+
+    public bool IsAnyModalOpen => isMenuActive || hasExternalQuestPause;
 
     private void Awake()
     {
@@ -39,38 +59,95 @@ public class UIManager : MonoBehaviour
         if (inventoryHud == null) inventoryHud = GameObject.Find("Inventory Canvas");
         if (gameUiHud == null) gameUiHud = GameObject.Find("Game UI");
         if (expHud == null) expHud = GameObject.Find("ExpCanvas");
+        if (menuToggleHud == null) menuToggleHud = GameObject.Find("MenuToggle");
+        if (minimapHud == null) minimapHud = GameObject.Find("MinimapCanvas");
+        if (topRightHud == null) topRightHud = GameObject.Find("TopRightHudCanvas");
+        if (quickUseHud == null) quickUseHud = GameObject.Find("QuickUseHudCanvas");
 
         characterSwitchCanvasGroup = GetOrAddCanvasGroup(characterSwitchHud);
-        inventoryCanvasGroup = GetOrAddCanvasGroup(inventoryHud);
         gameUiCanvasGroup = GetOrAddCanvasGroup(gameUiHud);
         expCanvasGroup = GetOrAddCanvasGroup(expHud);
+        menuToggleCanvasGroup = GetOrAddCanvasGroup(menuToggleHud);
+        minimapCanvasGroup = GetOrAddCanvasGroup(minimapHud);
+        topRightCanvasGroup = GetOrAddCanvasGroup(topRightHud);
+        quickUseCanvasGroup = GetOrAddCanvasGroup(quickUseHud);
+    }
+
+    private void Start()
+    {
+        // Start with Bag & Settings cleanly closed
+        ApplyBagCenteredLayout();
+        SetMenuState(bagMenu, false);
+        SetMenuState(settingsMenu, false);
+        SetMenuState(menuBar, false);
     }
 
     private void OnEnable()
     {
         PauseManager.OnPauseStateChanged += HandlePauseStateChanged;
+        ShopManager.OnShopStateChanged += HandleShopStateChanged;
     }
 
     private void OnDisable()
     {
         PauseManager.OnPauseStateChanged -= HandlePauseStateChanged;
+        ShopManager.OnShopStateChanged -= HandleShopStateChanged;
         EnsureUnpaused();
     }
 
     private void HandlePauseStateChanged(bool isPaused)
     {
-        // Always hide touch joystick/attack when paused (menus, dialogue, shop, quest).
         if (mobileControls != null)
             mobileControls.SetActive(!isPaused);
+
+        if (isPaused && IsDialogueRunning())
+        {
+            SetHudVisible(false);
+        }
+        else if (!isPaused && !isMenuActive && !hasExternalQuestPause && !isShopOpen)
+        {
+            SetHudVisible(true);
+        }
+    }
+
+    private void HandleShopStateChanged(ShopManager shop, bool open)
+    {
+        isShopOpen = open;
+
+        if (open)
+        {
+            SetHudVisible(false);
+            // Dock 12-slot Bag neatly on the left side of ShopPanel for instant 1-tap selling
+            ApplyBagShopDockedLayout();
+            SetMenuState(bagMenu, true);
+        }
+        else
+        {
+            SetMenuState(bagMenu, false);
+            ApplyBagCenteredLayout();
+            if (!isMenuActive && !hasExternalQuestPause)
+                SetHudVisible(true);
+        }
+    }
+
+    public void OpenQuestMenu() => TogglePanelByHotkey(questMenu);
+    public void OpenSkillMenu() => TogglePanelByHotkey(skillMenu);
+    public void OpenStatsMenu() => TogglePanelByHotkey(statsMenu);
+    public void ToggleWorldMap() => TogglePanelByHotkey(worldMapMenu);
+    public void ToggleSettingsMenu() => TogglePanelByHotkey(settingsMenu);
+
+    public void ToggleBagMenu()
+    {
+        if (isShopOpen || IsDialogueRunning()) return;
+        ApplyBagCenteredLayout();
+        TogglePanelByHotkey(bagMenu);
     }
 
     public void ToggleMenu(CanvasGroup canvasGroup)
     {
-        if (IsDialogueRunning()) return;
+        if (isShopOpen || IsDialogueRunning()) return;
 
-        SetMenuState(statsMenu, false);
-        SetMenuState(skillMenu, false);
-        SetMenuState(questMenu, false);
+        HideAllModalPanels();
 
         if (canvasGroup != null)
         {
@@ -78,9 +155,11 @@ public class UIManager : MonoBehaviour
             hasExternalQuestPause = false;
             EnsurePaused();
 
+            if (canvasGroup == bagMenu) ApplyBagCenteredLayout();
             SetMenuState(canvasGroup, true);
             SetMenuState(menuBar, false);
             SetHudVisible(false);
+
             UpdateToggleSprite(true);
             RefreshPanelContents(canvasGroup);
         }
@@ -88,7 +167,7 @@ public class UIManager : MonoBehaviour
 
     public void TogglePanelByHotkey(CanvasGroup targetPanel)
     {
-        if (targetPanel == null || IsDialogueRunning()) return;
+        if (targetPanel == null || isShopOpen || IsDialogueRunning()) return;
 
         bool alreadyOpen = targetPanel.alpha > 0.5f && targetPanel.interactable;
         if (alreadyOpen)
@@ -98,46 +177,37 @@ public class UIManager : MonoBehaviour
         }
 
         SetMenuState(menuBar, false);
-        SetMenuState(statsMenu, false);
-        SetMenuState(skillMenu, false);
-        SetMenuState(questMenu, false);
+        HideAllModalPanels();
 
         isMenuActive = true;
         hasExternalQuestPause = false;
         EnsurePaused();
 
+        if (targetPanel == bagMenu) ApplyBagCenteredLayout();
         SetMenuState(targetPanel, true);
         SetHudVisible(false);
+
         UpdateToggleSprite(true);
         RefreshPanelContents(targetPanel);
     }
 
     public void ToggleMainMenu()
     {
+        if (isShopOpen) return;
+
         if (hasUiPause || hasExternalQuestPause || isMenuActive)
         {
             CloseAllMenus();
             return;
         }
 
-        if (IsDialogueRunning()) return;
-
-        isMenuActive = true;
-        EnsurePaused();
-
-        SetMenuState(menuBar, true);
-        SetMenuState(statsMenu, false);
-        SetMenuState(skillMenu, false);
-        SetMenuState(questMenu, false);
-        SetHudVisible(false);
-        UpdateToggleSprite(true);
+        ToggleSettingsMenu();
     }
 
     public void OpenQuestPanelExternal()
     {
         SetMenuState(menuBar, false);
-        SetMenuState(statsMenu, false);
-        SetMenuState(skillMenu, false);
+        HideAllModalPanels();
         SetHudVisible(false);
 
         hasExternalQuestPause = true;
@@ -148,23 +218,82 @@ public class UIManager : MonoBehaviour
         UpdateToggleSprite(true);
     }
 
-    public void CloseQuestPanel()
-    {
-        CloseAllMenus();
-    }
+    public void CloseQuestPanel() => CloseAllMenus();
 
     public void CloseAllMenus()
     {
         SetMenuState(menuBar, false);
-        SetMenuState(statsMenu, false);
-        SetMenuState(skillMenu, false);
-        SetMenuState(questMenu, false);
+        HideAllModalPanels();
 
         isMenuActive = false;
         hasExternalQuestPause = false;
         UpdateToggleSprite(false);
-        SetHudVisible(true);
+
+        if (!isShopOpen)
+            SetHudVisible(true);
+
         EnsureUnpaused();
+    }
+
+    private void HideAllModalPanels()
+    {
+        SetMenuState(statsMenu, false);
+        SetMenuState(skillMenu, false);
+        SetMenuState(questMenu, false);
+        SetMenuState(worldMapMenu, false);
+        SetMenuState(bagMenu, false);
+        SetMenuState(settingsMenu, false);
+    }
+
+    private void ApplyBagCenteredLayout()
+    {
+        if (bagWindowRect != null)
+        {
+            bagWindowRect.anchorMin = new Vector2(0.5f, 0.5f);
+            bagWindowRect.anchorMax = new Vector2(0.5f, 0.5f);
+            bagWindowRect.pivot = new Vector2(0.5f, 0.5f);
+            bagWindowRect.anchoredPosition = new Vector2(0f, -8f);
+            bagWindowRect.sizeDelta = new Vector2(740f, 640f);
+        }
+
+        if (bagSlotsGrid != null)
+        {
+            bagSlotsGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            bagSlotsGrid.constraintCount = 4;
+            bagSlotsGrid.cellSize = new Vector2(128f, 128f);
+            bagSlotsGrid.spacing = new Vector2(22f, 22f);
+            bagSlotsGrid.padding = new RectOffset(28, 28, 24, 24);
+            bagSlotsGrid.childAlignment = TextAnchor.MiddleCenter;
+        }
+
+        if (bagCloseButtonObj != null)
+            bagCloseButtonObj.SetActive(true);
+    }
+
+    private void ApplyBagShopDockedLayout()
+    {
+        if (bagWindowRect != null)
+        {
+            // Fits cleanly in the 459px left margin beside ShopPanel (no overlap!)
+            bagWindowRect.anchorMin = new Vector2(0f, 0.5f);
+            bagWindowRect.anchorMax = new Vector2(0f, 0.5f);
+            bagWindowRect.pivot = new Vector2(0f, 0.5f);
+            bagWindowRect.anchoredPosition = new Vector2(14f, -64f);
+            bagWindowRect.sizeDelta = new Vector2(432f, 756f);
+        }
+
+        if (bagSlotsGrid != null)
+        {
+            bagSlotsGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            bagSlotsGrid.constraintCount = 3;
+            bagSlotsGrid.cellSize = new Vector2(106f, 106f);
+            bagSlotsGrid.spacing = new Vector2(14f, 16f);
+            bagSlotsGrid.padding = new RectOffset(16, 16, 18, 18);
+            bagSlotsGrid.childAlignment = TextAnchor.MiddleCenter;
+        }
+
+        if (bagCloseButtonObj != null)
+            bagCloseButtonObj.SetActive(false);
     }
 
     private void RefreshPanelContents(CanvasGroup panel)
@@ -178,6 +307,11 @@ public class UIManager : MonoBehaviour
         {
             var statsUI = statsMenu.GetComponentInChildren<StatsUI>(true);
             if (statsUI != null) statsUI.UpdateAllStats();
+        }
+        else if (panel == bagMenu)
+        {
+            var inv = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
+            if (inv != null) inv.RefreshGoldUI();
         }
     }
 
@@ -207,16 +341,18 @@ public class UIManager : MonoBehaviour
 
     private void UpdateToggleSprite(bool isOpen)
     {
-        if (menuToggleImage != null)
+        if (menuToggleImage != null && openSprite != null && closeSprite != null)
             menuToggleImage.sprite = isOpen ? closeSprite : openSprite;
     }
 
     private void SetHudVisible(bool visible)
     {
         SetHudGroup(characterSwitchCanvasGroup, characterSwitchHud, visible);
-        SetHudGroup(inventoryCanvasGroup, inventoryHud, visible);
         SetHudGroup(gameUiCanvasGroup, gameUiHud, visible);
         SetHudGroup(expCanvasGroup, expHud, visible);
+        SetHudGroup(minimapCanvasGroup, minimapHud, visible);
+        SetHudGroup(topRightCanvasGroup, topRightHud, visible);
+        SetHudGroup(quickUseCanvasGroup, quickUseHud, visible);
     }
 
     private void SetHudGroup(CanvasGroup group, GameObject fallbackObj, bool visible)

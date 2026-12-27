@@ -15,4 +15,4 @@ MonoBehaviour:
   skillName: Fire Magic
   category: 3
   maxLevel: 5
-  skillIcon: {fileID: 6332592358215728142, guid: 373a89336d4525c47b5732237677e1d5, type: 3}
+  skillIcon: {fileID: 8461969254502743083, guid: 62b1376dcb25fcc49b7362cf43e5c3d9, type: 3}

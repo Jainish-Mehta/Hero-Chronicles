@@ -1,9 +1,14 @@
-using UnityEngine;
-using TMPro;
+using System;
 using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
 
 public class InventoryManager : MonoBehaviour
 {
+    public static event Action OnInventoryChanged;
+    public static event Action<int> OnGoldChanged;
+
     public InventorySlot[] inventorySlots;
     public UseItem useItem;
     public int gold;
@@ -13,12 +18,15 @@ public class InventoryManager : MonoBehaviour
 
     private void Start()
     {
-        foreach (var slot in inventorySlots)
+        if (inventorySlots != null)
         {
-            slot.UpdateUI();
+            foreach (var slot in inventorySlots)
+            {
+                if (slot != null) slot.UpdateUI();
+            }
         }
-        if (goldText != null)
-            goldText.text = gold.ToString();
+        RefreshGoldUI();
+        NotifyInventoryChanged();
     }
 
     private void OnEnable()
@@ -31,50 +39,82 @@ public class InventoryManager : MonoBehaviour
         Loot.OnItemLooted -= AddItem;
     }
 
+    public void NotifyInventoryChanged()
+    {
+        OnInventoryChanged?.Invoke();
+    }
+
+    public void RefreshGoldUI()
+    {
+        if (goldText != null)
+            goldText.text = gold.ToString();
+        OnGoldChanged?.Invoke(gold);
+    }
+
+    public void AddGold(int delta)
+    {
+        gold = Mathf.Max(0, gold + delta);
+        RefreshGoldUI();
+    }
+
     public void AddItem(ItemSO itemSO, int quantity, Vector3 lootPosition)
     {
         if (itemSO == null || quantity <= 0) return;
 
         if (itemSO.isGold)
         {
-            gold += quantity;
-            if (goldText != null) goldText.text = gold.ToString();
+            AddGold(quantity);
             return;
         }
+
+        bool changed = false;
 
         // 1. Stack onto existing matching slots first
         foreach (var slot in inventorySlots)
         {
+            if (slot == null) continue;
             if (slot.itemSO == itemSO && slot.quantity > 0 && slot.quantity < itemSO.stackLimit)
             {
                 int spaceLeft = itemSO.stackLimit - slot.quantity;
                 int quantityToAdd = Mathf.Min(spaceLeft, quantity);
                 slot.quantity += quantityToAdd;
                 quantity -= quantityToAdd;
+                changed = true;
 
                 slot.UpdateUI();
 
                 if (quantity <= 0)
+                {
+                    NotifyInventoryChanged();
                     return;
+                }
             }
         }
 
         // 2. Place into truly empty slots (skips slots currently finishing a consume cooldown)
         foreach (var slot in inventorySlots)
         {
+            if (slot == null) continue;
             if (slot.IsEmptyAndAvailable)
             {
                 int quantityToAdd = Mathf.Min(itemSO.stackLimit, quantity);
                 slot.itemSO = itemSO;
                 slot.quantity = quantityToAdd;
                 quantity -= quantityToAdd;
+                changed = true;
 
                 slot.UpdateUI();
 
                 if (quantity <= 0)
+                {
+                    NotifyInventoryChanged();
                     return;
+                }
             }
         }
+
+        if (changed)
+            NotifyInventoryChanged();
 
         if (quantity > 0)
         {
@@ -100,6 +140,7 @@ public class InventoryManager : MonoBehaviour
                 slot.quantity = 0;
             }
             slot.UpdateUI();
+            NotifyInventoryChanged();
         }
     }
 
@@ -144,7 +185,7 @@ public class InventoryManager : MonoBehaviour
         if (usedItem.isUsable)
         {
             Debug.Log(usedItem + " Item used");
-            useItem.ApplyItemEffect(usedItem);
+            if (useItem != null) useItem.ApplyItemEffect(usedItem);
             slot.quantity--;
 
             if (slot.quantity <= 0)
@@ -159,6 +200,7 @@ public class InventoryManager : MonoBehaviour
             }
 
             slot.UpdateUI();
+            NotifyInventoryChanged();
         }
         else
         {
@@ -166,26 +208,69 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
+    public bool TryUseItemBySO(ItemSO itemSO, out float cooldownDuration)
+    {
+        cooldownDuration = 0f;
+        if (itemSO == null || !itemSO.isUsable || itemSO.isGold) return false;
+
+        InventorySlot slot = FindFirstAvailableSlotWithItem(itemSO);
+        if (slot == null) return false;
+
+        cooldownDuration = itemSO.duration;
+        UseItem(slot);
+        return true;
+    }
+
+    public InventorySlot FindFirstAvailableSlotWithItem(ItemSO itemSO)
+    {
+        if (itemSO == null || inventorySlots == null) return null;
+        foreach (var slot in inventorySlots)
+        {
+            if (slot == null || slot.itemSO != itemSO || slot.quantity <= 0) continue;
+            if (slot.blockUseWhileCoolingDown && slot.IsCoolingDown) continue;
+            return slot;
+        }
+        return null;
+    }
+
+    public List<ItemSO> GetDistinctUsableItems()
+    {
+        var result = new List<ItemSO>();
+        if (inventorySlots == null) return result;
+
+        foreach (var slot in inventorySlots)
+        {
+            if (slot == null || slot.itemSO == null || slot.quantity <= 0) continue;
+            if (!slot.itemSO.isUsable || slot.itemSO.isGold) continue;
+            if (!result.Contains(slot.itemSO))
+                result.Add(slot.itemSO);
+        }
+        return result;
+    }
+
     public bool HasItem(ItemSO itemSO)
     {
-        foreach (var slots in inventorySlots)
+        if (inventorySlots == null) return false;
+        foreach (var slot in inventorySlots)
         {
-            if (slots.itemSO == itemSO && slots.quantity > 0)
-            {
+            if (slot != null && slot.itemSO == itemSO && slot.quantity > 0)
                 return true;
-            }
         }
         return false;
     }
 
     public void RemoveItem(ItemSO itemSO, int quantity)
     {
-        for (int i = 0; i < inventorySlots.Length; i++)
+        if (inventorySlots == null || itemSO == null || quantity <= 0) return;
+
+        bool changed = false;
+        for (int i = 0; i < inventorySlots.Length && quantity > 0; i++)
         {
             var slot = inventorySlots[i];
-            if (slot.itemSO != itemSO)
+            if (slot == null || slot.itemSO != itemSO)
                 continue;
 
+            changed = true;
             if (slot.quantity > quantity)
             {
                 slot.quantity -= quantity;
@@ -200,17 +285,18 @@ public class InventoryManager : MonoBehaviour
                 slot.UpdateUI();
             }
         }
+
+        if (changed) NotifyInventoryChanged();
     }
 
     public int GetItemQuantity(ItemSO itemSO)
     {
+        if (inventorySlots == null || itemSO == null) return 0;
         int total = 0;
-        foreach (var slots in inventorySlots)
+        foreach (var slot in inventorySlots)
         {
-            if (slots.itemSO == itemSO)
-            {
-                total += slots.quantity;
-            }
+            if (slot != null && slot.itemSO == itemSO)
+                total += slot.quantity;
         }
         return total;
     }

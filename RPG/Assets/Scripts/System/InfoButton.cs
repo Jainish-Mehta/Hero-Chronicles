@@ -12,37 +12,51 @@ public class InfoButton : MonoBehaviour
     public TMP_Text itemDescription;
     [SerializeField] public List<TextMeshProUGUI> itemBuffs;
 
-    void Start()
+    private ShopSlot parentSlot;
+
+    private void Awake()
     {
-        closeButton.onClick.AddListener(OnImageClicked);
+        parentSlot = GetComponentInParent<ShopSlot>();
     }
 
-    void OnImageClicked()
+    private void Start()
     {
-        infoCanvas.alpha = 1;
-        infoCanvas.blocksRaycasts = true;
-        infoCanvas.interactable = true;
+        if (closeButton != null)
+            closeButton.onClick.AddListener(OnImageClicked);
+    }
 
-        if (itemSO != null)
+    private void OnImageClicked()
+    {
+        ItemSO activeItem = (parentSlot != null && parentSlot.itemSO != null)
+            ? parentSlot.itemSO
+            : itemSO;
+
+        if (activeItem == null) return;
+
+        if (infoCanvas != null)
         {
-            itemName.text = itemSO.itemName;
-            itemDescription.text = itemSO.itemDescription;
+            infoCanvas.alpha = 1;
+            infoCanvas.blocksRaycasts = true;
+            infoCanvas.interactable = true;
+        }
 
-            int j = 0;
-            foreach (var kvp in itemSO.StatsDict)
-            {
-                if (kvp.Value != 0 && j < itemBuffs.Count)
-                {
-                    itemBuffs[j].text = $"  {kvp.Key}: +{kvp.Value}";
-                    j++;
-                }
-            }
+        if (itemName != null) itemName.text = activeItem.itemName;
+        if (itemDescription != null) itemDescription.text = activeItem.itemDescription;
 
-            // Clear remaining buff slots
-            for (; j < itemBuffs.Count; j++)
+        int j = 0;
+        foreach (var kvp in activeItem.StatsDict)
+        {
+            if (kvp.Value != 0 && j < itemBuffs.Count)
             {
-                itemBuffs[j].text = "";
+                itemBuffs[j].text = $"  {kvp.Key}: +{kvp.Value}";
+                j++;
             }
+        }
+
+        // Clear remaining buff slots
+        for (; j < itemBuffs.Count; j++)
+        {
+            itemBuffs[j].text = "";
         }
     }
 }

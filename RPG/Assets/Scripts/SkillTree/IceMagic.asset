@@ -15,4 +15,4 @@ MonoBehaviour:
   skillName: Ice Magic
   category: 4
   maxLevel: 5
-  skillIcon: {fileID: 2808737846089054199, guid: b588d96e289b7a149a25269ffca0e5fa, type: 3}
+  skillIcon: {fileID: -1945365506962455470, guid: 62b1376dcb25fcc49b7362cf43e5c3d9, type: 3}

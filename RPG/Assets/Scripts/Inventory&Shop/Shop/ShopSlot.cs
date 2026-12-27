@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 using TMPro;
 using UnityEngine.UI;
 
@@ -13,18 +12,37 @@ public class ShopSlot : MonoBehaviour
     [SerializeField] private ShopManager shopManager;
     public int price;
 
-    public void Initialize(ItemSO newItemSO, int price) 
+    private InfoButton infoButton;
+
+    private void Awake()
+    {
+        infoButton = GetComponentInChildren<InfoButton>(true);
+    }
+
+    public void Initialize(ItemSO newItemSO, int price)
     {
         itemSO = newItemSO;
-        itemImage.sprite = itemSO.icon;
-        itemNameText.text = itemSO.itemName;
+        if (itemImage != null && itemSO != null) itemImage.sprite = itemSO.icon;
+        if (itemNameText != null && itemSO != null) itemNameText.text = itemSO.itemName;
         this.price = price;
-        priceText.text = price.ToString();
+        if (priceText != null) priceText.text = price.ToString();
 
+        if (infoButton == null) infoButton = GetComponentInChildren<InfoButton>(true);
+        if (infoButton != null) infoButton.itemSO = newItemSO;
+    }
+
+    public void ClearSlot()
+    {
+        itemSO = null;
+        price = 0;
+
+        if (infoButton == null) infoButton = GetComponentInChildren<InfoButton>(true);
+        if (infoButton != null) infoButton.itemSO = null;
     }
 
     public void OnBuyButtonClicked()
     {
-        shopManager.TryBuyItem(itemSO, price);
+        if (shopManager != null && itemSO != null)
+            shopManager.TryBuyItem(itemSO, price);
     }
 }

@@ -96889,6 +96889,9 @@ MonoBehaviour:
   - {fileID: 7741067693606118326}
   groundColliders:
   - {fileID: 7329344535771399296}
+  elevatedSortingOrder: 20
+  initializeGroundStateOnStart: 1
+  logTransitions: 0
 --- !u!68 &1462923467046687757
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -105770,6 +105773,8 @@ MonoBehaviour:
   closeButton: {fileID: 4946557965109249706}
   shopManager: {fileID: 1282917638606169316}
   isShopOpen: 0
+  closesEntireShop: 0
+  secondaryPanelToClose: {fileID: 0}
 --- !u!1 &6242354420941323976
 GameObject:
   m_ObjectHideFlags: 0
@@ -120133,6 +120138,8 @@ MonoBehaviour:
   closeButton: {fileID: 3326747016621247702}
   shopManager: {fileID: 1282917638606169316}
   isShopOpen: 1
+  closesEntireShop: 0
+  secondaryPanelToClose: {fileID: 0}
 --- !u!1 &8216437278820383952
 GameObject:
   m_ObjectHideFlags: 0
@@ -121821,6 +121828,8 @@ MonoBehaviour:
   - {fileID: 7741067693606118326}
   groundColliders:
   - {fileID: 7329344535771399296}
+  groundSortingOrder: 9
+  logTransitions: 1
 --- !u!68 &8436314574419665027
 EdgeCollider2D:
   m_ObjectHideFlags: 0

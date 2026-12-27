@@ -8,27 +8,45 @@ public class CloseButton : MonoBehaviour
     [SerializeField] private ShopManager shopManager;
     public bool isShopOpen;
 
-    void Start()
+    [Tooltip("ON only for the main ShopCloseButton. Keep OFF on InfoPanel's close button.")]
+    public bool closesEntireShop = false;
+
+    [Tooltip("Optional child popup (like InfoPanel) to hide automatically when closing the main Shop.")]
+    public CanvasGroup secondaryPanelToClose;
+
+    private void Start()
     {
-        closeButton.onClick.AddListener(OnImageClicked);
+        if (closeButton != null)
+            closeButton.onClick.AddListener(OnImageClicked);
     }
 
-    void OnImageClicked()
+    private void OnImageClicked()
     {
-        infoCanvas.alpha = 0;
-        infoCanvas.blocksRaycasts = false;
-        infoCanvas.interactable = false;
-        Extra();
+        HideGroup(infoCanvas);
+
+        if (closesEntireShop)
+        {
+            HideGroup(secondaryPanelToClose);
+            CloseShopState();
+        }
     }
 
-    private void Extra()
+    private void CloseShopState()
     {
-        if (shopManager != null)
+        if (shopManager != null && shopManager.isShopOpen)
         {
             isShopOpen = false;
             shopManager.isShopOpen = false;
-            shopManager.ToggleShop(isShopOpen);
+            shopManager.ToggleShop(false);
             PauseManager.ReleasePause();
         }
+    }
+
+    private static void HideGroup(CanvasGroup group)
+    {
+        if (group == null) return;
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+        group.interactable = false;
     }
 }

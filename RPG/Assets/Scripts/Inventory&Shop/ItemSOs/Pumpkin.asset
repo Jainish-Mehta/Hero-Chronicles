@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Pumpkin
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Pumpkin
-  itemDescription: It's an Item... It's called pumpkin...
+  itemDescription: Big ripe pumpkin. Good for a quick bite when you're low.
   icon: {fileID: 8389134475083476877, guid: e1c29138ca5a0264d983c29fb3e99586, type: 3}
   isUsable: 1
   isGold: 0

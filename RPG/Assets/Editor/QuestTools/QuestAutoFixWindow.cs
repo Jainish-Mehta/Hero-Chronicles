@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -70,8 +70,6 @@ public class QuestAutoFixWindow : EditorWindow
         public int NewPriority;
         public string Reason;
     }
-
-    [MenuItem("Dungeon/Quest Tools/Auto-Fix Existing Quests", false, 27)]
     public static void OpenWindow()
     {
         var win = GetWindow<QuestAutoFixWindow>("Quest Auto-Fixer");

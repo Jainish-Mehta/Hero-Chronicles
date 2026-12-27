@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: MaxHealthBoost
   m_EditorClassIdentifier: 
   skillName: Max Health Boost
+  category: 0
   maxLevel: 5
-  skillIcon: {fileID: 5439035362923688692, guid: 4dc22a05ec609724e8f2ac1504f5a0cd, type: 3}
+  skillIcon: {fileID: 8186160777211905321, guid: 62b1376dcb25fcc49b7362cf43e5c3d9, type: 3}

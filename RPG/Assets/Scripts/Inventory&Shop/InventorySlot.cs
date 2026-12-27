@@ -1,8 +1,8 @@
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-using UnityEngine.EventSystems;
 using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class InventorySlot : MonoBehaviour, IPointerClickHandler
 {
@@ -26,9 +26,22 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
     public bool IsCoolingDown => borderRoutine != null;
     public bool IsEmptyAndAvailable => itemSO == null && !IsCoolingDown;
 
+    private void Awake()
+    {
+        ResolveManager();
+    }
+
     private void Start()
     {
-        inventoryManager = GetComponentInParent<InventoryManager>();
+        ResolveManager();
+    }
+
+    private void ResolveManager()
+    {
+        if (inventoryManager == null)
+            inventoryManager = GetComponentInParent<InventoryManager>();
+        if (inventoryManager == null)
+            inventoryManager = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
     }
 
     private void OnEnable()
@@ -60,11 +73,15 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
         if (quantity <= 0 || itemSO == null) return;
         if (eventData.button != PointerEventData.InputButton.Left) return;
 
+        ResolveManager();
+
         if (activeShop != null)
         {
             activeShop.SellItem(itemSO);
             quantity--;
             UpdateUI();
+            if (inventoryManager != null)
+                inventoryManager.NotifyInventoryChanged();
         }
         else
         {
@@ -118,7 +135,12 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
 
     public void StartBorderCountdown(float duration, Sprite consumedIcon = null)
     {
-        if (borderImage == null || duration <= 0f) return;
+        if (borderImage == null || duration <= 0f || !gameObject.activeInHierarchy) return;
+
+        borderImage.type = Image.Type.Filled;
+        borderImage.fillMethod = Image.FillMethod.Radial360;
+        borderImage.fillOrigin = (int)Image.Origin360.Top;
+        borderImage.fillClockwise = false; // Drains clockwise as fillAmount drops 1 -> 0
 
         cooldownGhostSprite = consumedIcon;
         if (borderRoutine != null) StopCoroutine(borderRoutine);

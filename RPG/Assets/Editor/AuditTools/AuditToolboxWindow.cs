@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -7,7 +8,9 @@ using UnityEngine.SceneManagement;
 public class AuditToolboxWindow : EditorWindow
 {
     private int selectedTab = 0;
-    private readonly string[] tabs = { "Exporters", "Scene & SO Fixes", "Combat Balance" };
+    private Vector2 scrollPos;
+
+    private readonly string[] tabs = { "Audits & Exports", "Quests & NPCs", "Scene & UI", "Balance" };
 
     private int playerBaseDamage = 4;
     private int goblinMaxHp = 20;
@@ -17,46 +20,45 @@ public class AuditToolboxWindow : EditorWindow
     public static void OpenHub()
     {
         var window = GetWindow<AuditToolboxWindow>("Dungeon Control Hub");
-        window.minSize = new Vector2(400, 340);
+        window.minSize = new Vector2(560, 460);
         window.Show();
     }
 
     private void OnGUI()
     {
-        EditorGUILayout.LabelField("Dungeon — Control Hub", EditorStyles.boldLabel);
-        selectedTab = GUILayout.Toolbar(selectedTab, tabs, GUILayout.Height(24));
+        EditorGUILayout.Space(4);
+        EditorGUILayout.LabelField("Dungeon Control Hub", EditorStyles.boldLabel);
+        selectedTab = GUILayout.Toolbar(selectedTab, tabs, GUILayout.Height(26));
         EditorGUILayout.Space(8);
 
+        scrollPos = EditorGUILayout.BeginScrollView(scrollPos);
         switch (selectedTab)
         {
-            case 0:
-                DrawExportersTab();
-                break;
-            case 1:
-                DrawFixesTab();
-                break;
-            case 2:
-                DrawBalanceTab();
-                break;
+            case 0: DrawAuditsTab(); break;
+            case 1: DrawQuestsTab(); break;
+            case 2: DrawSceneAndUiTab(); break;
+            case 3: DrawBalanceTab(); break;
         }
+        EditorGUILayout.EndScrollView();
     }
 
-    private void DrawExportersTab()
+    private void DrawAuditsTab()
     {
-        EditorGUILayout.HelpBox("Read-only diagnostic dumps saved to AuditBundles/.", MessageType.Info);
-        EditorGUILayout.Space(4);
+        EditorGUILayout.HelpBox("Read-only diagnostic reports saved into AuditBundles/. Safe to run anytime.", MessageType.Info);
+        EditorGUILayout.Space(6);
 
-        if (GUILayout.Button("1. ScriptableObject Exporter (Quests, Dialogues, Items...)", GUILayout.Height(28)))
-            SOAuditExporterWindow.ShowWindow();
+        DrawSectionHeader("Project & Scene Audits");
+        DrawToolRow("Export Full Scene Report", "Saves full Hierarchy & Inspector dump for active scenes.", SceneAuditExporter.ExportFullScene);
+        DrawToolRow("Find Missing References", "Lists every null Inspector field or missing script in the scene.", EmptyFieldScanner.ScanOpenScenes);
+        DrawToolRow("Export Game Data (SOs)", "Opens window to export Quests, Dialogues, Items & Actors.", SOAuditExporterWindow.ShowWindow);
 
-        if (GUILayout.Button("2. Export Full Scene (Hierarchy + Inspector)", GUILayout.Height(28)))
-            RunMenu("Dungeon/Audit/Export Full Scene (Hierarchy + Inspector)");
-
-        if (GUILayout.Button("3. Scan Empty Fields In Open Scene", GUILayout.Height(28)))
-            RunMenu("Dungeon/Audit/Find All Empty Fields In Open Scene");
+        EditorGUILayout.Space(8);
+        DrawSectionHeader("UI Audits");
+        DrawToolRow("Export UI Layout Snapshot", "Dumps UI panels, rects, sprites & text for quick bug fixing.", DumpUiBugTargetsTool.DumpTargets);
+        DrawToolRow("Export UI Sprite Contact Sheet", "Generates numbered PNG contact sheets + sprite usage report.", UISpriteAuditExporter.ExportUIAudit);
 
         EditorGUILayout.Space(10);
-        if (GUILayout.Button("Open AuditBundles Folder", GUILayout.Height(26)))
+        if (GUILayout.Button("Open AuditBundles Folder", GUILayout.Height(28)))
         {
             string dir = Path.Combine(Directory.GetCurrentDirectory(), "AuditBundles");
             Directory.CreateDirectory(dir);
@@ -64,69 +66,74 @@ public class AuditToolboxWindow : EditorWindow
         }
     }
 
-    private void DrawFixesTab()
+    private void DrawQuestsTab()
     {
-        EditorGUILayout.HelpBox("Undo-safe (Ctrl+Z) scene and asset repair utilities. Save scene (Ctrl+S) after running.", MessageType.None);
-        EditorGUILayout.Space(4);
+        EditorGUILayout.HelpBox("Quest creation, validation, NPC syncing, and cleanup tools.", MessageType.None);
+        EditorGUILayout.Space(6);
 
-        EditorGUILayout.LabelField("Quests & NPCs", EditorStyles.miniBoldLabel);
-        if (GUILayout.Button("Repair Quest & Dialogue SOs + Fix YellowNPC State", GUILayout.Height(28)))
+        DrawSectionHeader("Create & Validate");
+        DrawToolRow("AI Quest & NPC Generator", "Generate new Quests, Dialogues, and NPCs from JSON.", AIQuestGeneratorWindow.OpenWindow);
+        DrawToolRow("Audit All Quests (Read-Only)", "Checks all quests and dialogues for broken links or missing data.", QuestExistingAuditTool.RunReadOnlyQuestAudit);
+        DrawToolRow("Auto-Fix Broken Quests", "Opens fixer window to repair quest priorities and wiring.", QuestAutoFixWindow.OpenWindow);
+
+        EditorGUILayout.Space(8);
+        DrawSectionHeader("NPCs & Cleanup");
+        DrawToolRow("Sync NPC Names & Dialogue", "Aligns NPC display names across dialogue lines and assets.", NpcDialogueNameSyncWindow.OpenWindow);
+        DrawToolRow("Refresh NPC Overhead Tags", "Updates floating name tags and checks for duplicate NPC names.", NPCNameTagAutoSetup.AddOrRefreshAllNpcNameTags);
+        DrawToolRow("Repair Quest Assets & Stuck NPCs", "Fixes legacy quest/dialogue SOs and resets stuck Talker NPCs.", () =>
         {
             QuestSORepairAndBalanceTool.RepairAllQuestAndDialogueSOs();
             FixYellowNpcDefaultState();
-        }
+        });
+        DrawToolRow("Delete Quest & Linked Assets", "Safely removes a quest along with its linked dialogues/NPCs.", QuestCascadeDeleteWindow.OpenWindow);
+    }
 
-        if (GUILayout.Button("Add / Refresh Overhead Name Tags on All NPCs", GUILayout.Height(26)))
-            NPCNameTagAutoSetup.AddOrRefreshAllNpcNameTags();
-
-
+    private void DrawSceneAndUiTab()
+    {
+        EditorGUILayout.HelpBox("Undo-safe (Ctrl+Z) scene, UI, and prefab maintenance. Save scene (Ctrl+S) after running.", MessageType.None);
         EditorGUILayout.Space(6);
-        EditorGUILayout.LabelField("Scene Wiring & Cleanup", EditorStyles.miniBoldLabel);
-        if (GUILayout.Button("Auto-Wire Safe Inspector Fields (UIManager, Shop, Audio)", GUILayout.Height(26)))
-            SceneAutoWirerAndRenamer.AutoAssignInspectorFields();
 
-        if (GUILayout.Button("Fix NPC Rotation Lock & Attach Player_SortingSync", GUILayout.Height(26)))
-            FixNpcRotationsAndPlayerSortingSync();
+        DrawSectionHeader("UI & Canvas Maintenance");
+        DrawToolRow("Auto-Slice UI Frame Borders", "Applies 9-slice borders to BackingUI & MedievalUI sprite sheets.", NineSliceBorderAutoTool.AutoApplyAllNineSliceBorders);
+        DrawToolRow("Standardize 16:9 Canvases", "Sets 1920x1080 CanvasScalers and clean sorting order tiers.", CanvasLandscapeFixer.FixCanvasesInActiveScene);
 
-
-        if (GUILayout.Button("Auto-Wire Player Equipment & Weapon Switch Buttons", GUILayout.Height(26)))
-            PlayerEquipmentAutoWirer.AutoWireEquipment();
-
-        if (GUILayout.Button("Remove Disabled Duplicate 'StatsManager [OFF]'", GUILayout.Height(26)))
-            RemoveDisabledStatsManagerDuplicate();
-
-        if (GUILayout.Button("Fix Screen-Space Canvases (16:9 Landscape)", GUILayout.Height(26)))
-            RunMenu("Dungeon/Audit/Fix Screen-Space Canvases (16:9 Landscape)");
-
-        EditorGUILayout.Space(6);
-        EditorGUILayout.LabelField("Optional Tidying", EditorStyles.miniBoldLabel);
-        if (GUILayout.Button("Auto-Rename Scene Duplicates (Safe Only)", GUILayout.Height(24)))
-            SceneAutoWirerAndRenamer.AutoRenameSafeDuplicates();
-
-        GUILayout.Space(8);
-        EditorGUILayout.LabelField("AI Content Generation (Iteration C)", EditorStyles.boldLabel);
-        if (GUILayout.Button("Open AI Quest & Auto-NPC Generator", GUILayout.Height(28)))
-            AIQuestGeneratorWindow.OpenWindow();
-
-        if (GUILayout.Button("Open Quest Cascade Delete & Logger", GUILayout.Height(26)))
-            QuestCascadeDeleteWindow.OpenWindow();
-
-
+        EditorGUILayout.Space(8);
+        DrawSectionHeader("Scene & Prefab Wiring");
+        DrawToolRow("Auto-Wire Scene References", "Assigns UIManager, Shop InfoButton, Stats, and AudioListener.", SceneAutoWirerAndRenamer.AutoAssignInspectorFields);
+        DrawToolRow("Wire Player Weapons & Switch UI", "Connects Sword/Bow/Spear scripts and weapon switch buttons.", PlayerEquipmentAutoWirer.AutoWireEquipment);
+        DrawToolRow("Wire Magic VFX & Enemy Status", "Assigns all 9 magic VFX prefabs and EnemyStatusController.", StatusVfxWiringTool.WireAll);
+        DrawToolRow("Fix NPC Rotations & Player Sort", "Freezes NPC Z-rotation and ensures Player_SortingSync exists.", FixNpcRotationsAndPlayerSortingSync);
+        DrawToolRow("Sync Prefab Overrides", "Reviews and applies scene overrides back to prefabs.", PrefabOverrideSyncWindow.OpenWindow);
+        DrawToolRow("Clean Duplicate Scene Names", "Safely numbers duplicate enemies, slots, shops & pickups.", SceneAutoWirerAndRenamer.AutoRenameSafeDuplicates);
     }
 
     private void DrawBalanceTab()
     {
-        EditorGUILayout.HelpBox("Applies to active StatsCanvas -> StatsManager, all scene RedGoblins, and RedGoblin.prefab.", MessageType.Info);
-        EditorGUILayout.Space(4);
+        EditorGUILayout.HelpBox("Updates active StatsManager, all scene RedGoblins, and RedGoblin.prefab.", MessageType.Info);
+        EditorGUILayout.Space(6);
 
         playerBaseDamage = EditorGUILayout.IntField("Player Base Damage (Lv.1)", playerBaseDamage);
         goblinMaxHp = EditorGUILayout.IntField("RedGoblin Max HP", goblinMaxHp);
         goblinDamage = EditorGUILayout.IntField("RedGoblin Attack Damage", goblinDamage);
 
-        EditorGUILayout.Space(8);
-        if (GUILayout.Button("Apply Combat Balance Now", GUILayout.Height(30)))
-        {
+        EditorGUILayout.Space(10);
+        if (GUILayout.Button("Apply Combat Balance", GUILayout.Height(30)))
             QuestSORepairAndBalanceTool.RebalanceCombatDifficulty(playerBaseDamage, goblinMaxHp, goblinDamage);
+    }
+
+    private static void DrawSectionHeader(string title)
+    {
+        EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
+    }
+
+    private static void DrawToolRow(string buttonLabel, string description, Action onClick)
+    {
+        using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
+        {
+            if (GUILayout.Button(buttonLabel, GUILayout.Width(220), GUILayout.Height(26)))
+                onClick?.Invoke();
+
+            EditorGUILayout.LabelField(description, EditorStyles.wordWrappedMiniLabel);
         }
     }
 
@@ -136,7 +143,7 @@ public class AuditToolboxWindow : EditorWindow
         if (!scene.IsValid()) return;
 
         int fixedCount = 0;
-        foreach (NPC npc in Object.FindObjectsByType<NPC>(FindObjectsInactive.Include))
+        foreach (NPC npc in UnityEngine.Object.FindObjectsByType<NPC>(FindObjectsInactive.Include))
         {
             if (npc.currentState == NPC.NPCState.Talker)
             {
@@ -144,7 +151,6 @@ public class AuditToolboxWindow : EditorWindow
                 npc.currentState = NPC.NPCState.Idle;
                 fixedCount++;
             }
-
             if (npc.npcTalk != null && npc.npcTalk.enabled)
             {
                 Undo.RecordObject(npc.npcTalk, "Disable NPC_Talk in Edit Mode");
@@ -156,59 +162,8 @@ public class AuditToolboxWindow : EditorWindow
         if (fixedCount > 0)
         {
             EditorSceneManager.MarkSceneDirty(scene);
-            Debug.Log($"[ControlHub] Fixed {fixedCount} stuck Talker NPC state(s) to Idle. Press Ctrl+S to save.");
+            Debug.Log($"[ControlHub] Fixed {fixedCount} stuck Talker NPC state(s) to Idle.");
         }
-    }
-
-    private static void RemoveDisabledStatsManagerDuplicate()
-    {
-        Scene scene = SceneManager.GetActiveScene();
-        if (!scene.IsValid()) return;
-
-        GameObject disabledObj = null;
-        foreach (StatsManager sm in Object.FindObjectsByType<StatsManager>(FindObjectsInactive.Include))
-        {
-            if (!sm.gameObject.activeSelf && sm.gameObject.name == "StatsManager")
-            {
-                disabledObj = sm.gameObject;
-                break;
-            }
-        }
-
-        if (disabledObj == null)
-        {
-            Debug.Log("[ControlHub] Disabled duplicate StatsManager not found (already cleaned up).");
-            return;
-        }
-
-        // Remove reference from GameManager.persistentObjects first
-        GameManager gm = Object.FindAnyObjectByType<GameManager>();
-        if (gm != null)
-        {
-            using (SerializedObject so = new SerializedObject(gm))
-            {
-                SerializedProperty list = so.FindProperty("persistentObjects");
-                if (list != null && list.isArray)
-                {
-                    for (int i = list.arraySize - 1; i >= 0; i--)
-                    {
-                        if (list.GetArrayElementAtIndex(i).objectReferenceValue == disabledObj)
-                            list.DeleteArrayElementAtIndex(i);
-                    }
-                    so.ApplyModifiedProperties();
-                }
-            }
-        }
-
-        Undo.DestroyObjectImmediate(disabledObj);
-        EditorSceneManager.MarkSceneDirty(scene);
-        Debug.Log("[ControlHub] Deleted disabled duplicate MANAGER FOLDER/StatsManager [OFF]. Press Ctrl+S to save.");
-    }
-
-    private static void RunMenu(string menuPath)
-    {
-        if (!EditorApplication.ExecuteMenuItem(menuPath))
-            Debug.LogWarning($"[ControlHub] Menu item not found: '{menuPath}'.");
     }
 
     private static void FixNpcRotationsAndPlayerSortingSync()
@@ -220,19 +175,16 @@ public class AuditToolboxWindow : EditorWindow
         int undoGroup = Undo.GetCurrentGroup();
         int updates = 0;
 
-        // 1. Attach Player_SortingSync to player if missing
-        Player_Movement player = Object.FindAnyObjectByType<Player_Movement>();
+        Player_Movement player = UnityEngine.Object.FindAnyObjectByType<Player_Movement>();
         if (player != null && player.GetComponent<Player_SortingSync>() == null)
         {
             Undo.AddComponent<Player_SortingSync>(player.gameObject);
             updates++;
         }
 
-        // 2. Freeze Z rotation and reset any tilted NPC transforms in the scene
-        foreach (NPC npc in Object.FindObjectsByType<NPC>(FindObjectsInactive.Include))
+        foreach (NPC npc in UnityEngine.Object.FindObjectsByType<NPC>(FindObjectsInactive.Include))
         {
             if (npc == null) continue;
-
             Rigidbody2D rb = npc.GetComponent<Rigidbody2D>();
             if (rb != null && (rb.constraints & RigidbodyConstraints2D.FreezeRotation) == 0)
             {
@@ -240,7 +192,6 @@ public class AuditToolboxWindow : EditorWindow
                 rb.constraints |= RigidbodyConstraints2D.FreezeRotation;
                 updates++;
             }
-
             if (npc.transform.localRotation != Quaternion.identity)
             {
                 Undo.RecordObject(npc.transform, "Reset NPC Rotation");
@@ -251,7 +202,6 @@ public class AuditToolboxWindow : EditorWindow
 
         Undo.CollapseUndoOperations(undoGroup);
         if (updates > 0) EditorSceneManager.MarkSceneDirty(scene);
-        Debug.Log($"[ControlHub] Applied {updates} NPC rotation / Player_SortingSync fix(es). Press Ctrl+S to save.");
+        Debug.Log($"[ControlHub] Applied {updates} NPC rotation / Player_SortingSync fix(es).");
     }
-
 }

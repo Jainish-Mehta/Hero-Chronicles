@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Wood
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Wood
-  itemDescription: It's an Item... It's called Wood...
+  itemDescription: Chopped firewood. Handy for village errands and repairs.
   icon: {fileID: -8475518167817759937, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
   isUsable: 1
   isGold: 0

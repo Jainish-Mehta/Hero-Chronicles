@@ -18,6 +18,11 @@ public class SkillSlot : MonoBehaviour
     public Button skillButton;
     public TMP_Text skillLevelText;
 
+    [Header("Locked Visuals")]
+    public Color lockedIconTint = new Color(0.36f, 0.38f, 0.44f, 0.72f);
+    public Color lockedTextTint = new Color(0.66f, 0.68f, 0.74f, 0.85f);
+    public Color unlockedTextTint = new Color(1f, 0.96f, 0.86f, 1f);
+
     public static event Action<SkillSlot> OnAbilityPointSpent;
     public static event Action<SkillSlot> OnSkillMaxed;
 
@@ -74,17 +79,22 @@ public class SkillSlot : MonoBehaviour
         if (skillIcon != null)
             skillIcon.sprite = skillSO.skillIcon;
 
-        if (isUnlocked)
+        if (skillButton != null)
         {
-            if (skillButton != null) skillButton.interactable = true;
-            if (skillLevelText != null) skillLevelText.text = $"{currentLevel}/{skillSO.maxLevel}";
-            if (skillIcon != null) skillIcon.color = Color.white;
+            // Keep iron frame opaque when locked; only icon & counter dim
+            ColorBlock cb = skillButton.colors;
+            cb.disabledColor = Color.white;
+            skillButton.colors = cb;
+            skillButton.interactable = isUnlocked;
         }
-        else
+
+        if (skillLevelText != null)
         {
-            if (skillButton != null) skillButton.interactable = false;
-            if (skillLevelText != null) skillLevelText.text = "Locked";
-            if (skillIcon != null) skillIcon.color = Color.gray;
+            skillLevelText.text = $"{currentLevel}/{skillSO.maxLevel}";
+            skillLevelText.color = isUnlocked ? unlockedTextTint : lockedTextTint;
         }
+
+        if (skillIcon != null)
+            skillIcon.color = isUnlocked ? Color.white : lockedIconTint;
     }
 }

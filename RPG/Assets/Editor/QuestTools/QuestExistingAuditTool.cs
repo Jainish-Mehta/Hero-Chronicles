@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -15,8 +15,6 @@ public static class QuestExistingAuditTool
         string projectRoot = Directory.GetParent(Application.dataPath).FullName;
         return Path.Combine(projectRoot, "QuestLogs", "Audits");
     }
-
-    [MenuItem("Dungeon/Quest Tools/Audit Existing Quests (Read-Only)", false, 26)]
     public static void RunReadOnlyQuestAudit()
     {
         Scene scene = SceneManager.GetActiveScene();

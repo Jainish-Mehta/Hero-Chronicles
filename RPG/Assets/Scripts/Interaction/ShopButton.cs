@@ -7,19 +7,25 @@ public class ShopButton : MonoBehaviour
     public Button shopButton;
     public ShopManager shopManager;
 
-
-    void Start()
+    private void Start()
     {
-        shopButton.onClick.AddListener(OpenShop);
+        if (shopButton != null)
+            shopButton.onClick.AddListener(OpenShop);
     }
 
     private void OpenShop()
     {
+        if (shopManager == null || shopManager.isShopOpen) return;
+
         PauseManager.RequestPause();
-        shopManager.ToggleShop(true);
         shopManager.isShopOpen = true;
-        shopCanvas.alpha = 1;
-        shopCanvas.interactable = true;
-        shopCanvas.blocksRaycasts = true;
+        shopManager.ToggleShop(true);
+
+        if (shopCanvas != null)
+        {
+            shopCanvas.alpha = 1f;
+            shopCanvas.interactable = true;
+            shopCanvas.blocksRaycasts = true;
+        }
     }
 }

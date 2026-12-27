@@ -14,6 +14,9 @@ public class QuestManager : MonoBehaviour
     private readonly HashSet<QuestSO> completedQuests = new HashSet<QuestSO>();
     private readonly HashSet<string> claimedQuests = new HashSet<string>();
 
+    public QuestSO TrackedQuest { get; private set; }
+    public static event Action<QuestSO> OnTrackedQuestChanged;
+
     private void Awake()
     {
         if (Instance == null)
@@ -48,6 +51,16 @@ public class QuestManager : MonoBehaviour
             rewardHandler = GetComponent<QuestRewardHandler>();
         if (rewardHandler == null)
             rewardHandler = FindAnyObjectByType<QuestRewardHandler>();
+    }
+
+    public void SetTrackedQuest(QuestSO questSO)
+    {
+        if (questSO != null && !activeQuests.ContainsKey(questSO))
+            return;
+
+        if (TrackedQuest == questSO) return;
+        TrackedQuest = questSO;
+        OnTrackedQuestChanged?.Invoke(TrackedQuest);
     }
 
     private void HandleMonsterDead(string monsterId, int expWorth)
@@ -116,6 +129,9 @@ public class QuestManager : MonoBehaviour
             }
         }
 
+        if (TrackedQuest == null)
+            SetTrackedQuest(questSO);
+
         QuestEvents.OnQuestAccepted?.Invoke(questSO);
         Debug.Log($"[QuestManager] Accepted quest: {questSO.questName}");
     }
@@ -155,12 +171,18 @@ public class QuestManager : MonoBehaviour
 
         if (!IsQuestComplete(questSO))
         {
-            Debug.LogWarning($"[QuestManager] Cannot complete '{questSO.questName}' — objectives not yet met.");
+            Debug.LogWarning($"[QuestManager] Cannot complete '{questSO.questName}' - objectives not yet met.");
             return false;
         }
 
         activeQuests.Remove(questSO);
         completedQuests.Add(questSO);
+
+        if (TrackedQuest == questSO)
+        {
+            QuestSO nextActive = activeQuests.Keys.FirstOrDefault();
+            SetTrackedQuest(nextActive);
+        }
 
         if (!string.IsNullOrEmpty(questSO.questId))
         {
@@ -196,7 +218,7 @@ public class QuestManager : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning($"[QuestManager] QuestRewardHandler missing — could not drop rewards for '{questSO.questName}'.");
+            Debug.LogWarning($"[QuestManager] QuestRewardHandler missing - could not drop rewards for '{questSO.questName}'.");
         }
 
         // Grant EXP reward

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -47,8 +47,6 @@ public class QuestCascadeDeleteWindow : EditorWindow
         public readonly Dictionary<NPC_Talk, List<DialogueSO>> SceneNpcsToUnwire = new Dictionary<NPC_Talk, List<DialogueSO>>();
         public string EmptyDialogueFolderToDelete;
     }
-
-    [MenuItem("Dungeon/Quest Tools/Delete Quest & All Roots", false, 25)]
     public static void OpenWindow()
     {
         var win = GetWindow<QuestCascadeDeleteWindow>("Delete Quest & Roots");

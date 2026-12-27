@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -49,8 +49,6 @@ public class AIQuestGeneratorWindow : EditorWindow
     {
         "BlueWarrior", "Blue Warrior", "Warrior", "Player"
     };
-
-    [MenuItem("Dungeon/AI Quest & NPC Generator", false, 20)]
     public static void OpenWindow()
     {
         var win = GetWindow<AIQuestGeneratorWindow>("AI Quest Generator");

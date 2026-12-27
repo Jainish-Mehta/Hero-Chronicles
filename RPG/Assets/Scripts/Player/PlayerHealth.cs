@@ -10,6 +10,7 @@ public class PlayerHealth : NetworkBehaviour
     [SerializeField] private CanvasGroup respawnCanvas;
     public FadeInOut fadeController;
     public TMP_Text healthText;
+    public Slider healthSlider;
     public Animator hpAnim;
 
     [Header("Settings")]
@@ -51,11 +52,13 @@ public class PlayerHealth : NetworkBehaviour
     private void OnEnable()
     {
         StatsManager.OnMaxHealthChanged += HandleMaxHealthChanged;
+        StatsManager.OnHealthChanged += HandleStatsHealthChanged;
     }
 
     private void OnDisable()
     {
         StatsManager.OnMaxHealthChanged -= HandleMaxHealthChanged;
+        StatsManager.OnHealthChanged -= HandleStatsHealthChanged;
     }
 
     private void Start()
@@ -134,6 +137,17 @@ public class PlayerHealth : NetworkBehaviour
         }
     }
 
+    private void HandleStatsHealthChanged(int newCurrentHealth)
+    {
+        if (!HasLocalControl || !IsOffline) return;
+
+        if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
+            maxHealth = StatsManager.instance.maxHealth;
+
+        offlineHealth = Mathf.Clamp(newCurrentHealth, 0, maxHealth);
+        UpdateUI(offlineHealth, playAnim: false);
+    }
+
     private void BindLocalReferences()
     {
         if (respawnCanvas == null)
@@ -150,8 +164,21 @@ public class PlayerHealth : NetworkBehaviour
             }
             else
             {
-                GameObject textObj = GameObject.Find("HP_Text");
+                GameObject textObj = GameObject.Find("HealthText") ?? GameObject.Find("HP_Text");
                 if (textObj != null) healthText = textObj.GetComponent<TMP_Text>();
+            }
+        }
+
+        if (healthSlider == null)
+        {
+            if (StatsManager.instance != null && StatsManager.instance.healthSlider != null)
+            {
+                healthSlider = StatsManager.instance.healthSlider;
+            }
+            else
+            {
+                GameObject sliderObj = GameObject.Find("PlayerHpSlider");
+                if (sliderObj != null) healthSlider = sliderObj.GetComponent<Slider>();
             }
         }
 
@@ -210,7 +237,20 @@ public class PlayerHealth : NetworkBehaviour
 
     private void UpdateUI(int currentHealth, bool playAnim = true)
     {
-        if (healthText != null) healthText.text = "HP: " + currentHealth + "/" + maxHealth;
+        if (healthSlider != null)
+        {
+            healthSlider.minValue = 0f;
+            healthSlider.maxValue = Mathf.Max(1, maxHealth);
+            healthSlider.value = Mathf.Clamp(currentHealth, 0, maxHealth);
+        }
+
+        if (healthText != null)
+        {
+            healthText.text = healthSlider != null
+                ? $"{currentHealth} / {maxHealth}"
+                : $"HP: {currentHealth}/{maxHealth}";
+        }
+
         if (playAnim && hpAnim != null) hpAnim.Play("HP UI");
     }
 

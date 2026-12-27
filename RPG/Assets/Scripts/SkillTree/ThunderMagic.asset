@@ -15,4 +15,4 @@ MonoBehaviour:
   skillName: Thunder Magic
   category: 5
   maxLevel: 5
-  skillIcon: {fileID: -7516428369956724350, guid: 9845df676c6cb0741b748bc6b3c479f9, type: 3}
+  skillIcon: {fileID: 3975688552890270020, guid: 62b1376dcb25fcc49b7362cf43e5c3d9, type: 3}

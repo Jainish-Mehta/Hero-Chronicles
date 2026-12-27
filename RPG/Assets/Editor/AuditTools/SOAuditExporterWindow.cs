@@ -43,8 +43,6 @@ public class SOAuditExporterWindow : EditorWindow
     private string outputFileName = "SO_Audit_Dump.txt";
     private bool splitByType = false;
     private bool includeNonCustomAssemblies = false;
-
-    [MenuItem("Dungeon/Audit/Export ScriptableObjects (Window)...")]
     public static void ShowWindow()
     {
         var window = GetWindow<SOAuditExporterWindow>("SO Exporter");

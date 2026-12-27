@@ -155,11 +155,12 @@ public class HpSliderManager : MonoBehaviour
             fillImage = hpSlider.fillRect.GetComponent<Image>();
             if (fillImage != null)
             {
-                if (useSolidFlatBar)
+                if (useSolidFlatBar && fillImage.sprite != null && fillImage.sprite.name == "UISprite")
                     fillImage.sprite = null;
 
                 fillImage.type = Image.Type.Simple;
             }
+
         }
     }
 }

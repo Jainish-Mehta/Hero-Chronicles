@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class StatsManager : MonoBehaviour
 {
@@ -16,6 +17,7 @@ public class StatsManager : MonoBehaviour
     public static StatsManager instance;
     public StatsUI statsUI;
     public TMP_Text healthText;
+    public Slider healthSlider;
 
     public static event Action<int> OnMaxHealthChanged;
     public static event Action<int> OnHealthChanged;
@@ -88,6 +90,11 @@ public class StatsManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+    }
+
+    private void Start()
+    {
+        RefreshHealthUI();
     }
 
     private void Update()
@@ -324,7 +331,18 @@ public class StatsManager : MonoBehaviour
 
     private void RefreshHealthUI()
     {
+        if (healthSlider != null)
+        {
+            healthSlider.minValue = 0f;
+            healthSlider.maxValue = Mathf.Max(1, maxHealth);
+            healthSlider.value = Mathf.Clamp(currentHealth, 0, maxHealth);
+        }
+
         if (healthText != null)
-            healthText.text = "HP: " + currentHealth + "/" + maxHealth;
+        {
+            healthText.text = healthSlider != null
+                ? $"{currentHealth} / {maxHealth}"
+                : $"HP: {currentHealth}/{maxHealth}";
+        }
     }
 }

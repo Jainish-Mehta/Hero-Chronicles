@@ -21,7 +21,11 @@ public class Player_ChangeEquipment : MonoBehaviour
     public Button swordSwitchButton;
     public Button bowSwitchButton;
     public Button spearSwitchButton;
-    public Color lockedIconTint = new Color(0.35f, 0.35f, 0.35f, 0.65f);
+    public Color lockedIconTint = new Color(0.58f, 0.62f, 0.70f, 0.85f);
+
+    [Header("Slot Frame Sprites (Auto-Wired from BackingUI)")]
+    public Sprite activeSlotSprite;
+    public Sprite inactiveSlotSprite;
 
     [Header("Mobile Attack Button Sprite Swap (Auto-Wired)")]
     public Image mobileAttackButtonImage;
@@ -39,8 +43,6 @@ public class Player_ChangeEquipment : MonoBehaviour
 
     private void Start()
     {
-        RefreshWeaponSwitchUI();
-
         if (currentWeapon == WeaponType.Bow && bowUnlocked)
             EquipBow();
         else if (currentWeapon == WeaponType.Spear && spearUnlocked)
@@ -61,6 +63,22 @@ public class Player_ChangeEquipment : MonoBehaviour
             EquipSpear();
     }
 
+    [ContextMenu("Test: Unlock Bow & Spear")]
+    public void DebugUnlockAllWeapons()
+    {
+        bowUnlocked = true;
+        spearUnlocked = true;
+        RefreshWeaponSwitchUI();
+    }
+
+    [ContextMenu("Test: Lock Bow & Spear")]
+    public void DebugLockExtraWeapons()
+    {
+        bowUnlocked = false;
+        spearUnlocked = false;
+        EquipSword();
+    }
+
     public void UnlockBow()
     {
         if (bowUnlocked) return;
@@ -77,15 +95,29 @@ public class Player_ChangeEquipment : MonoBehaviour
 
     public void RefreshWeaponSwitchUI()
     {
-        ApplySwitchButtonState(swordSwitchButton, true);
-        ApplySwitchButtonState(bowSwitchButton, bowUnlocked);
-        ApplySwitchButtonState(spearSwitchButton, spearUnlocked);
+        ApplySwitchButtonState(swordSwitchButton, true, currentWeapon == WeaponType.Sword);
+        ApplySwitchButtonState(bowSwitchButton, bowUnlocked, currentWeapon == WeaponType.Bow);
+        ApplySwitchButtonState(spearSwitchButton, spearUnlocked, currentWeapon == WeaponType.Spear);
     }
 
-    private void ApplySwitchButtonState(Button btn, bool unlocked)
+    private void ApplySwitchButtonState(Button btn, bool unlocked, bool isEquipped)
     {
         if (btn == null) return;
+
+        // Keep slot frame (BackingUI_0) 100% opaque even while button is disabled
+        ColorBlock cb = btn.colors;
+        cb.disabledColor = Color.white;
+        btn.colors = cb;
+
         btn.interactable = unlocked;
+
+        if (activeSlotSprite != null && inactiveSlotSprite != null && btn.TryGetComponent(out Image slotBg))
+        {
+            slotBg.sprite = isEquipped ? activeSlotSprite : inactiveSlotSprite;
+            slotBg.type = Image.Type.Simple;
+            slotBg.preserveAspect = true;
+            slotBg.color = Color.white;
+        }
 
         Transform iconTf = btn.transform.Find("Button Icon");
         if (iconTf != null && iconTf.TryGetComponent(out Image iconImg))
@@ -103,6 +135,7 @@ public class Player_ChangeEquipment : MonoBehaviour
         ApplyAnimatorLayers(bowWeight: 0f, spearWeight: 0f);
         if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1f;
         UpdateMobileAttackSprite(swordAttackSprite);
+        RefreshWeaponSwitchUI();
     }
 
     public void EquipBow()
@@ -117,6 +150,7 @@ public class Player_ChangeEquipment : MonoBehaviour
 
         ApplyAnimatorLayers(bowWeight: 1f, spearWeight: 0f);
         UpdateMobileAttackSprite(bowAttackSprite);
+        RefreshWeaponSwitchUI();
     }
 
     public void EquipSpear()
@@ -132,6 +166,7 @@ public class Player_ChangeEquipment : MonoBehaviour
         ApplyAnimatorLayers(bowWeight: 0f, spearWeight: 1f);
         if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1.5f;
         UpdateMobileAttackSprite(spearAttackSprite);
+        RefreshWeaponSwitchUI();
     }
 
     private void UpdateMobileAttackSprite(Sprite sprite)

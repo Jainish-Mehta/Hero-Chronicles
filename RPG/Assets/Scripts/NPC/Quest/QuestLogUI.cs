@@ -21,6 +21,8 @@ public class QuestLogUI : MonoBehaviour
     [SerializeField] private CanvasGroup acceptCanvasGroup;
     [SerializeField] private CanvasGroup declineCanvasGroup;
     [SerializeField] private CanvasGroup completeCanvasGroup;
+    [SerializeField] private CanvasGroup trackCanvasGroup;
+    [SerializeField] private TMP_Text trackButtonText;
 
     private void OnEnable()
     {
@@ -28,6 +30,7 @@ public class QuestLogUI : MonoBehaviour
         QuestEvents.OnQuestTurnInRequested += ShowQuestTurnIn;
         QuestEvents.OnQuestCompleted += HandleQuestCompleted;
         QuestTracker.OnQuestProgressUpdated += HandleKillProgressUpdated;
+        QuestManager.OnTrackedQuestChanged += HandleTrackedQuestChanged;
     }
 
     private void OnDisable()
@@ -36,6 +39,7 @@ public class QuestLogUI : MonoBehaviour
         QuestEvents.OnQuestTurnInRequested -= ShowQuestTurnIn;
         QuestEvents.OnQuestCompleted -= HandleQuestCompleted;
         QuestTracker.OnQuestProgressUpdated -= HandleKillProgressUpdated;
+        QuestManager.OnTrackedQuestChanged -= HandleTrackedQuestChanged;
     }
 
     private void HandleQuestCompleted(QuestSO completedQuest)
@@ -47,6 +51,11 @@ public class QuestLogUI : MonoBehaviour
     {
         if (questSO == updatedQuest && canvasGroup != null && canvasGroup.alpha > 0.5f)
             HandleQuestClicked(questSO);
+    }
+
+    private void HandleTrackedQuestChanged(QuestSO _)
+    {
+        UpdateActionButtons();
     }
 
     public void RefreshCurrentQuestView()
@@ -139,6 +148,20 @@ public class QuestLogUI : MonoBehaviour
         }
     }
 
+    public void OnTrackQuestClicked()
+    {
+        var qm = QuestManager.Instance;
+        if (questSO == null || questSO == noAvailableQuestSO || qm == null) return;
+        if (!qm.IsQuestAccepted(questSO)) return;
+
+        if (qm.TrackedQuest == questSO)
+            qm.SetTrackedQuest(null);
+        else
+            qm.SetTrackedQuest(questSO);
+
+        UpdateActionButtons();
+    }
+
     public void RefreshQuestList()
     {
         var qm = QuestManager.Instance;
@@ -182,6 +205,7 @@ public class QuestLogUI : MonoBehaviour
             SetCanvasState(acceptCanvasGroup, false);
             SetCanvasState(declineCanvasGroup, false);
             SetCanvasState(completeCanvasGroup, false);
+            SetCanvasState(trackCanvasGroup, false);
             return;
         }
 
@@ -192,6 +216,13 @@ public class QuestLogUI : MonoBehaviour
         SetCanvasState(acceptCanvasGroup, isOfferMode && !isAccepted && !isHandedIn);
         SetCanvasState(declineCanvasGroup, isOfferMode && !isAccepted && !isHandedIn);
         SetCanvasState(completeCanvasGroup, isReadyToTurnIn);
+        SetCanvasState(trackCanvasGroup, isAccepted && !isHandedIn);
+
+        if (trackButtonText != null && isAccepted)
+        {
+            bool isTracked = qm.TrackedQuest == questSO;
+            trackButtonText.text = isTracked ? "TRACKING" : "TRACK";
+        }
     }
 
     private void DisplayObjectives()

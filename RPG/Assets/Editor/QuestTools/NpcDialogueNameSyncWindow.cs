@@ -61,8 +61,6 @@ public class NpcDialogueNameSyncWindow : EditorWindow
 
         public bool HasAnyIssue => ActorNeedsSync || TextFixes.Count > 0;
     }
-
-    [MenuItem("Dungeon/Quest Tools/Sync NPC Names & Dialogue Text", false, 29)]
     public static void OpenWindow()
     {
         var win = GetWindow<NpcDialogueNameSyncWindow>("NPC Name & Dialogue Sync");
