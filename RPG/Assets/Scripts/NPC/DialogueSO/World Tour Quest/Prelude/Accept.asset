@@ -20,7 +20,7 @@ MonoBehaviour:
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: So what to do?
   - actor: {fileID: 11400000, guid: 3e4f6af128f80df4fb0fa4b841714cc0, type: 2}
-    text: Meet Mr. Shin near Beach (located at NW of Main Land).
+    text: Meet Mr. Shin near Sunwashed Sands (located NW of Hearthvale Crossing).
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Ok then see you.
   dialogueOptions: []

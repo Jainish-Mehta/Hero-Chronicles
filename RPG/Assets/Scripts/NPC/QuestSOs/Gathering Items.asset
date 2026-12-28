@@ -13,15 +13,24 @@ MonoBehaviour:
   m_Name: Gathering Items
   m_EditorClassIdentifier: Assembly-CSharp::QuestSO
   questId: Gathering Items
-  questName: Gathering Items
+  questName: Provisions for the Watch
   questLevel: 1
-  description: Collect 2 Steak and Bone
+  description: Hearthvale's night watch is running low on rations and bone-charms.
+    Gather 2 Steak and 1 Bone for Garrick.
   lengthTier: 2
+  requiredPlayerLevel: 1
+  prerequisiteQuest: {fileID: 0}
+  parentQuest: {fileID: 0}
+  subQuests: []
+  involvedActors:
+  - {fileID: 11400000, guid: c3da93869ec6b7243b9e065048de735b, type: 2}
   targetMonsterId: 
   requiredAmount: 0
-  expReward: 12
+  expReward: 18
   rewardItems:
   - item: {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
+    amount: 15
+  - item: {fileID: 11400000, guid: 1eeb075e362a2f04f9a30439cafd6462, type: 2}
     amount: 2
   objectives:
   - description: Steak Collected
@@ -33,9 +42,13 @@ MonoBehaviour:
     requiredAmount: 1
     currentAmount: 0
   isEscortQuest: 0
+  isRepeatableOrDaily: 0
   escortActor: {fileID: 0}
   escortNpcNameOverride: 
   escortDestinationLocation: {fileID: 0}
   escortDestinationPoint: {x: 0, y: 0}
   escortArrivalRadius: 3.2
   escortObjectiveDescription: Escort companion safely to the destination
+  escortMaxHealth: 60
+  escortCheckpoints: []
+  escortAmbushZones: []

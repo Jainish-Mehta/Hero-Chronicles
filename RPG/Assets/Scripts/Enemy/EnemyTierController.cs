@@ -111,6 +111,32 @@ public class EnemyTierController : MonoBehaviour
             auraSr = groundAuraTransform.GetComponent<SpriteRenderer>();
             auraBaseScale = groundAuraTransform.localScale;
         }
+
+        HideVisualDecorFromMaps();
+    }
+
+    private void HideVisualDecorFromMaps()
+    {
+        int mapHidden = LayerMask.NameToLayer("MapHidden");
+        if (mapHidden < 0) return;
+
+        Transform[] children = GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < children.Length; i++)
+        {
+            Transform ch = children[i];
+            if (ch == null || ch == transform) continue;
+
+            string n = ch.name;
+            bool isDecor = n == "TierAuraRing" ||
+                           n == "EliteCrownBadge" ||
+                           n == "BossCrestBadge" ||
+                           n == "PixelFrameOverlay";
+
+            if (isDecor || (ch.gameObject.layer == 0 && ch.GetComponent<SpriteRenderer>() != null && ch.GetComponent<Collider2D>() == null))
+            {
+                ch.gameObject.layer = mapHidden;
+            }
+        }
     }
 
     private void OnEnable()

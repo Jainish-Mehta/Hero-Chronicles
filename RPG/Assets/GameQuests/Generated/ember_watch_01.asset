@@ -15,20 +15,32 @@ MonoBehaviour:
   questId: ember_watch_01
   questName: Clear the Torch Scouts
   questLevel: 1
-  description: Defeat 2 Torch Goblins prowling near the bridge and report back to
-    Elder Maren.
+  description: Redfang Torch Goblins have crept across Hearthvale Crossing's bridges.
+    Defeat 2 Torch Goblins and report back to Elder Maren.
   lengthTier: 1
+  requiredPlayerLevel: 1
+  prerequisiteQuest: {fileID: 0}
+  parentQuest: {fileID: 0}
+  subQuests: []
+  involvedActors:
+  - {fileID: 11400000, guid: 700732e480ce4bb4ba5d5f150e611f1e, type: 2}
   targetMonsterId: Torch Goblin
   requiredAmount: 2
-  expReward: 8
+  expReward: 14
   rewardItems:
+  - item: {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
+    amount: 10
   - item: {fileID: 11400000, guid: e5cb7ce39907c6642864b490bd916f71, type: 2}
-    amount: 1
+    amount: 2
   objectives: []
   isEscortQuest: 0
+  isRepeatableOrDaily: 0
   escortActor: {fileID: 0}
   escortNpcNameOverride: 
   escortDestinationLocation: {fileID: 0}
   escortDestinationPoint: {x: 0, y: 0}
   escortArrivalRadius: 3.2
   escortObjectiveDescription: Escort companion safely to the destination
+  escortMaxHealth: 60
+  escortCheckpoints: []
+  escortAmbushZones: []

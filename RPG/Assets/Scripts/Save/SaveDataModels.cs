@@ -56,9 +56,13 @@ public class GameSaveData
 
     // Quests, History, Waypoints, Escorts & One-Time Pickups
     public List<ActiveQuestSaveEntry> activeQuests = new List<ActiveQuestSaveEntry>();
+    public List<string> activeQuestOrder = new List<string>();
     public List<string> completedQuestIds = new List<string>();
     public List<string> claimedQuestIds = new List<string>();
+    public List<string> discoveredLockedQuestIds = new List<string>();
     public List<string> completedEscortQuestIds = new List<string>();
+    public List<EscortCheckpointSaveEntry> escortCheckpoints = new List<EscortCheckpointSaveEntry>();
+    public List<SettledEscortNpcSaveEntry> settledEscortNpcs = new List<SettledEscortNpcSaveEntry>();
     public string trackedQuestId = "";
     public List<string> visitedLocationIds = new List<string>();
     public List<string> spokenActorIds = new List<string>();
@@ -103,4 +107,20 @@ public class ActiveQuestSaveEntry
 {
     public string questId;
     public int killProgress;
+}
+
+[Serializable]
+public class EscortCheckpointSaveEntry
+{
+    public string questId;
+    public int checkpointIndex;
+}
+
+[Serializable]
+public class SettledEscortNpcSaveEntry
+{
+    public string questId;
+    public string npcName;
+    public float destX;
+    public float destY;
 }

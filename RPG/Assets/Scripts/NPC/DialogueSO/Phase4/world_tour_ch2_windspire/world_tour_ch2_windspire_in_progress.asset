@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: world_tour_ch2_windspire_in_progress
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
+    text: Have you scouted Redfang Camp and cleared 2 Torch Goblins near Windspire
+      Isle yet?
+  dialogueOptions: []
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 11400000, guid: a3d2fcf8b1475ea4dac507c5e5be922e, type: 2}
+  soQuestRequirementState: 1
+  requiredQuestId: 
+  stringQuestRequirementState: 0
+  priority: 40
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

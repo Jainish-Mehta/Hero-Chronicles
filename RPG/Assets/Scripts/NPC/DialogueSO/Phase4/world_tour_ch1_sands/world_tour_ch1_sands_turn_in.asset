@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: world_tour_ch1_sands_turn_in
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: 25c7ed1dfbeaa4e4dbb15d261b70d5a6, type: 2}
+    text: Ah, Alec sent you! Good eye on the coast - here's your chapter payout.
+      Next, scout Redfang Camp and meet Rio on Windspire Isle!
+  dialogueOptions: []
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 11400000, guid: ad274132d82bc1244b9c3cb505461281, type: 2}
+  soQuestRequirementState: 2
+  requiredQuestId: world_tour_ch1_sands
+  stringQuestRequirementState: 1
+  priority: 45
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

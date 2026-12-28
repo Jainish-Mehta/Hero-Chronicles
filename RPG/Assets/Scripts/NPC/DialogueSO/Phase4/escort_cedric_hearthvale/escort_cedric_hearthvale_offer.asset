@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: escort_cedric_hearthvale_offer
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: b1f44996fbfe2804fbd42f04e681e8a9, type: 2}
+    text: Thank goodness an armed traveler came by! Goblins have been ambushing anyone
+      heading south.
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: Need an escort to Hearthvale Crossing?
+  - actor: {fileID: 11400000, guid: b1f44996fbfe2804fbd42f04e681e8a9, type: 2}
+    text: Yes! Stay right beside me so I can keep moving - if you wander off I'll
+      hold position until you return.
+  dialogueOptions:
+  - optionText: Lead the way, Cedric.
+    nextDialogue: {fileID: 11400000, guid: 14e1450e31b18f642a44b6c08b2a2758, type: 2}
+  - optionText: Hold tight for now.
+    nextDialogue: {fileID: 11400000, guid: c94bf91368804164288e5154a34fb6b3, type: 2}
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 11400000, guid: c6cb33a7b86c1b647af99f5f0f04a354, type: 2}
+  soQuestRequirementState: 0
+  requiredQuestId: 
+  stringQuestRequirementState: 0
+  priority: 15
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

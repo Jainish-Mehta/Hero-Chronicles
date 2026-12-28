@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
   - actor: {fileID: 11400000, guid: c3da93869ec6b7243b9e065048de735b, type: 2}
-    text: Hello
+    text: Hail, traveler! Hearthvale's watchfires burn all night now that Redfang
+      raiders are bolder.
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []

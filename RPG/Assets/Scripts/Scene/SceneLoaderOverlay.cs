@@ -28,6 +28,7 @@ public class SceneLoaderOverlay : MonoBehaviour
     public float minimumLoadDisplaySeconds = 1.50f;
 
     private GameObject canvasRoot;
+    private Camera fallbackCamera;
     private CanvasGroup overlayGroup;
     private TMP_Text bannerTitleText;
     private TMP_Text bannerSubtitleText;
@@ -134,6 +135,7 @@ public class SceneLoaderOverlay : MonoBehaviour
     private IEnumerator BootIntroRoutine(Action onComplete)
     {
         isTransitioning = true;
+        SetFallbackCameraActive(true);
         RefreshConfigText();
         PickRandomTip();
         if (statusLabelText != null) statusLabelText.text = "PREPARING THE REALM...";
@@ -161,6 +163,7 @@ public class SceneLoaderOverlay : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.18f);
 
         yield return FadeAlpha(1f, 0f, fadeOutDuration);
+        SetFallbackCameraActive(false);
         isTransitioning = false;
         onComplete?.Invoke();
     }
@@ -175,6 +178,7 @@ public class SceneLoaderOverlay : MonoBehaviour
     private IEnumerator LoadSceneRoutine(string sceneName, string statusMessage, bool teardownGameplayBeforeLoad, bool waitForSaveRestore)
     {
         isTransitioning = true;
+        SetFallbackCameraActive(true);
         Time.timeScale = 1f;
         RefreshConfigText();
         PickRandomTip();
@@ -195,6 +199,7 @@ public class SceneLoaderOverlay : MonoBehaviour
         if (op == null)
         {
             yield return FadeAlpha(overlayGroup.alpha, 0f, fadeOutDuration);
+            SetFallbackCameraActive(false);
             isTransitioning = false;
             yield break;
         }
@@ -254,6 +259,7 @@ public class SceneLoaderOverlay : MonoBehaviour
 
         float revealFade = Mathf.Max(fadeOutDuration, sceneFadeOutDuration);
         yield return FadeAlpha(1f, 0f, revealFade);
+        SetFallbackCameraActive(false);
         isTransitioning = false;
     }
 
@@ -362,6 +368,31 @@ public class SceneLoaderOverlay : MonoBehaviour
     {
         if (tipText == null || LoaderTips.Length == 0) return;
         tipText.text = LoaderTips[UnityEngine.Random.Range(0, LoaderTips.Length)];
+    }
+
+    private void SetFallbackCameraActive(bool active)
+    {
+        if (active && fallbackCamera == null)
+        {
+            GameObject camGo = new GameObject("LoaderFallbackCamera", typeof(Camera));
+            camGo.transform.SetParent(transform, false);
+            fallbackCamera = camGo.GetComponent<Camera>();
+            fallbackCamera.depth = -100f;
+            fallbackCamera.cullingMask = 0;
+            fallbackCamera.clearFlags = CameraClearFlags.SolidColor;
+            fallbackCamera.backgroundColor = warmWhiteColor;
+            fallbackCamera.orthographic = true;
+            fallbackCamera.allowHDR = false;
+            fallbackCamera.allowMSAA = false;
+            fallbackCamera.useOcclusionCulling = false;
+            fallbackCamera.targetDisplay = 0;
+        }
+
+        if (fallbackCamera != null)
+        {
+            fallbackCamera.backgroundColor = warmWhiteColor;
+            fallbackCamera.enabled = active;
+        }
     }
 
     private void EnsureBuilt()

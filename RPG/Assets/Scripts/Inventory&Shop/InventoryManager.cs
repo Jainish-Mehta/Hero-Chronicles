@@ -364,7 +364,80 @@ public class InventoryManager : MonoBehaviour
 
         RefreshActiveTabUI();
         NotifyInventoryChanged();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
         return true;
+    }
+
+    public bool TrySellItemQuantity(ItemSO targetItem, int quantityToSell, out int goldEarned)
+    {
+        goldEarned = 0;
+        if (targetItem == null || quantityToSell <= 0) return false;
+        if (targetItem.isQuestItem || targetItem.isGold) return false;
+
+        int unitPrice = targetItem.EffectiveSellPrice;
+        if (unitPrice <= 0) return false;
+
+        int owned = GetItemQuantity(targetItem);
+        if (owned < quantityToSell) return false;
+
+        RemoveItem(targetItem, quantityToSell);
+        goldEarned = quantityToSell * unitPrice;
+        AddGold(goldEarned);
+        if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
+        return true;
+    }
+
+    public bool TrySellAllMaterials(out int totalItemsSold, out int totalGoldEarned)
+    {
+        totalItemsSold = 0;
+        totalGoldEarned = 0;
+        EnsureStorageInitialized();
+
+        BagItemEntry[] bucket = tabStorage[(int)ItemCategory.Material];
+        for (int i = 0; i < SlotsPerTab; i++)
+        {
+            BagItemEntry entry = bucket[i];
+            if (entry == null || entry.itemSO == null || entry.quantity <= 0) continue;
+            if (entry.itemSO.isQuestItem || entry.itemSO.isGold) continue;
+
+            int unitPrice = entry.itemSO.EffectiveSellPrice;
+            if (unitPrice <= 0) continue;
+
+            totalItemsSold += entry.quantity;
+            totalGoldEarned += entry.quantity * unitPrice;
+            entry.itemSO = null;
+            entry.quantity = 0;
+        }
+
+        if (totalItemsSold <= 0 || totalGoldEarned <= 0)
+            return false;
+
+        AddGold(totalGoldEarned);
+        RefreshActiveTabUI();
+        NotifyInventoryChanged();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
+        return true;
+    }
+
+    public void GetSellableMaterialsSummary(out int totalItems, out int totalGold)
+    {
+        totalItems = 0;
+        totalGold = 0;
+        EnsureStorageInitialized();
+
+        BagItemEntry[] bucket = tabStorage[(int)ItemCategory.Material];
+        for (int i = 0; i < SlotsPerTab; i++)
+        {
+            BagItemEntry entry = bucket[i];
+            if (entry == null || entry.itemSO == null || entry.quantity <= 0) continue;
+            if (entry.itemSO.isQuestItem || entry.itemSO.isGold) continue;
+
+            int unitPrice = entry.itemSO.EffectiveSellPrice;
+            if (unitPrice <= 0) continue;
+
+            totalItems += entry.quantity;
+            totalGold += entry.quantity * unitPrice;
+        }
     }
 
     public bool EquipFromBagSlot(InventorySlot slot)

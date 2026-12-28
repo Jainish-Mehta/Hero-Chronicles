@@ -98,11 +98,11 @@ public class AdventurerHandbookUI : MonoBehaviour
         switch (section)
         {
             case GuideSection.Controls:   return "GUIDE - BASICS & CONTROLS";
-            case GuideSection.Combat:     return "WEAPONS, STATS & COMBAT";
-            case GuideSection.Magic:      return "ELEMENTAL MAGIC & STATUS";
-            case GuideSection.Quests:     return "QUESTS, WORLD MAP & TELEPORT";
-            case GuideSection.BagAndShop: return "BAG, QUICK-USE & ECONOMY";
-            case GuideSection.Bestiary:   return "ENEMIES, ELITES & WARLORD BOSS";
+            case GuideSection.Combat:     return "WEAPONS, GEAR & STATS";
+            case GuideSection.Magic:      return "COMBAT ENERGY & MAGIC";
+            case GuideSection.Quests:     return "ISLANDS, QUESTS & FAST TRAVEL";
+            case GuideSection.BagAndShop: return "4-TAB BAG, QUICK-USE & SHOPS";
+            case GuideSection.Bestiary:   return "ENEMIES, BRACKETS & SURVIVAL";
             default:                      return "GUIDE";
         }
     }
@@ -122,22 +122,21 @@ public class AdventurerHandbookUI : MonoBehaviour
                     "  - Switch Weapons: <color=#8CE8FF>1</color> Sword   |   <color=#8CE8FF>2</color> Bow   |   <color=#8CE8FF>3</color> Spear\n" +
                     "  - Cast Magic: <color=#FF9966>Q</color> Fireball   |   <color=#7CE8FF>E</color> Ice Shard   |   <color=#FFF070>R</color> Thunder Drop\n\n" +
                     "<color=#FFD966>MENUS & NAVIGATION</color>\n" +
-                    "  - <color=#8CE8FF>B</color> or <color=#8CE8FF>I</color> : Full-Screen Bag & Item Inspector\n" +
+                    "  - <color=#8CE8FF>B</color> or <color=#8CE8FF>I</color> : 4-Tab Bag, Equipped Gear Bar & Inspector\n" +
                     "  - <color=#8CE8FF>K</color> : Skill Tree     |     <color=#8CE8FF>C</color> : Character Stats\n" +
                     "  - <color=#8CE8FF>J</color> : Quest Log      |     <color=#8CE8FF>M</color> : Interactive World Map\n" +
                     "  - <color=#8CE8FF>H</color> : Guide          |     <color=#8CE8FF>Esc</color> : Close Menu / Settings";
 
             case GuideSection.Combat:
                 return
-                    "<color=#FFD966>THREE WEAPON STYLES</color>\n" +
-                    "  - <color=#FFFFFF>Sword (Default):</color> Balanced close-range slashes with fast recovery.\n" +
-                    "  - <color=#FFFFFF>Bow (Unlock in Skills):</color> Ranged arrows to kite elites and trigger camps safely.\n" +
-                    "  - <color=#FFFFFF>Spear (Unlock in Skills):</color> Extended 1.5x melee reach for hitting across narrow gaps.\n\n" +
+                    "<color=#FFD966>WEAPONS & 8-SLOT EQUIPMENT</color>\n" +
+                    "  - <color=#FFFFFF>3 Weapon Slots ([1] Sword, [2] Bow, [3] Spear):</color> Only the weapon you are actively wielding contributes its stats.\n" +
+                    "  - <color=#FFFFFF>5 Gear Slots (Crest, Bracers, Boots, Armour, Crown):</color> Always active once equipped.\n" +
+                    "  - <color=#FFFFFF>Clean Stat Layers:</color> Base Stats + Equipment + Timed Food Buffs (5 min non-stacking; Vitality Brew 60s).\n\n" +
                     "<color=#FFD966>PROGRESSION & STATS</color>\n" +
-                    "  - Every Level-Up grants <color=#6EFF9A>+5 Max HP</color>, <color=#FFD966>+0.6 Base Attack</color>, and <color=#FFD966>+1 Skill Point</color>.\n" +
+                    "  - Every Level-Up grants <color=#6EFF9A>+5 Max Health</color>, <color=#FFD966>+0.6 Base Attack</color>, and <color=#FFD966>+1 Skill Point</color>.\n" +
                     "  - <color=#FFFFFF>Defence Formula:</color> Incoming damage is reduced by your Defence (always minimum 1).\n" +
-                    "  - <color=#FFFFFF>Critical Hits:</color> Deal Crits in <color=#FFD966>Gold (e.g. 12)</color> based on Crit Chance & Crit Damage.\n" +
-                    "  - <color=#FFFFFF>Passive Regen:</color> Slowly restores HP out of danger while alive.\n\n" +
+                    "  - <color=#FFFFFF>Critical Hits:</color> Deal Crits in <color=#FFD966>Gold (e.g. 12)</color> based on Crit Chance & Crit Damage.\n\n" +
                     "<color=#FFD966>DAMAGE NUMBER COLOR GUIDE</color>\n" +
                     "  - <color=#FFFFFF>White:</color> Physical Hit   |   <color=#FFD966>Gold:</color> Critical Hit   |   <color=#6EFF9A>+Green:</color> Heal\n" +
                     "  - <color=#FF7838>Orange:</color> Fire   |   <color=#7CE8FF>Cyan:</color> Ice   |   <color=#FFF070>Yellow:</color> Thunder   |   <color=#CC78FF>Purple:</color> Poison\n" +
@@ -145,55 +144,56 @@ public class AdventurerHandbookUI : MonoBehaviour
 
             case GuideSection.Magic:
                 return
-                    "<color=#FFD966>UNLOCKING & UPGRADING SPELLS</color>\n" +
-                    "  - Open the <color=#8CE8FF>Skills Panel (K)</color> when the golden badge appears on the Top-Right Skills icon.\n" +
-                    "  - Magic spells start dimmed on your HUD and unlock automatically at Rank 1.\n" +
-                    "  - Higher stages unlock once the prerequisite tier reaches its max rank.\n\n" +
-                    "<color=#FFD966>ELEMENTAL SKILLS (1.5s Global Cast Lock)</color>\n" +
-                    "  - <color=#FF7838>Fireball [Q]:</color> Launches an explosive orb dealing high AOE Fire damage.\n" +
-                    "  - <color=#7CE8FF>Ice Shard [E]:</color> Deals impact damage, freezes non-Boss foes, and inflicts 3 Chill DoT ticks.\n" +
-                    "  - <color=#FFF070>Thunder Drop [R]:</color> Strikes the nearest enemy from above with AOE damage and Stun.\n" +
-                    "  - <color=#CC78FF>Poison (Passive):</color> Applies damage-over-time and restores HP via Lifesteal.\n\n" +
-                    "<color=#FFD966>COMBAT TIP</color>\n" +
-                    "  - Spells automatically aim at the closest same-elevation enemy within range, or fire along your movement direction.";
+                    "<color=#FFD966>100 COMBAT ENERGY POOL</color>\n" +
+                    "  - Spells draw from a shared <color=#7CE8FF>100 Energy</color> bar above your HP bar (1.25s global cast lock).\n" +
+                    "  - <color=#FFFFFF>Passive Trickle:</color> +2 Energy/sec while unpaused.\n" +
+                    "  - <color=#FFFFFF>Weapon-Hit Recharge:</color> <color=#8CE8FF>+14E</color> Sword/Spear hit, <color=#8CE8FF>+10E</color> Bow arrow hit.\n" +
+                    "  - <color=#FFFFFF>Kill Bonus:</color> <color=#6EFF9A>+12E</color> Normal, <color=#FFD966>+20E</color> Elite, <color=#FF6B6B>+35E</color> Boss.\n\n" +
+                    "<color=#FFD966>ELEMENTAL SPELLS (COSTS & COOLDOWNS)</color>\n" +
+                    "  - <color=#FF7838>Fireball [Q] (35E | 6s-5s CD):</color> Explosive orb dealing high AOE Fire damage.\n" +
+                    "  - <color=#7CE8FF>Ice Shard [E] (40E | 9s-8s CD):</color> Impact damage, freezes non-Boss foes, and inflicts 3 Chill ticks.\n" +
+                    "  - <color=#FFF070>Thunder Drop [R] (45E | 8s-7s CD):</color> Strikes nearest foe from above with AOE damage and Stun.\n" +
+                    "  - <color=#CC78FF>Poison (Passive):</color> Applies damage-over-time and restores HP via Lifesteal.";
 
             case GuideSection.Quests:
                 return
-                    "<color=#FFD966>FINDING & TRACKING QUESTS</color>\n" +
-                    "  - Overhead markers above villagers: <color=#FFD966>Gold ! / ?</color> (Long or Mid Quest), <color=#5CE1FF>Blue ! / ?</color> (Quick or Regular Quest), <color=#CCCCCC>Grey ?</color> (In Progress).\n" +
-                    "  - Open <color=#8CE8FF>Quest Log (J)</color> and press <color=#FFD966>TRACK</color> to display a golden search area on your World Map and Minimap.\n" +
-                    "  - When your tracked objective is off the Minimap, follow the golden rim arrow around the compass ring.\n\n" +
-                    "<color=#FFD966>WORLD MAP & FAST TRAVEL</color>\n" +
-                    "  - Press <color=#8CE8FF>M</color> (or tap the Minimap) to open the zoomable, scrollable World Map.\n" +
-                    "  - Walk near any grey Waypoint Tower to unlock it permanently, then tap any unlocked blue Waypoint on the World Map to <color=#8CE8FF>TELEPORT</color>.\n\n" +
-                    "<color=#FFD966>ELEVATION & ESCORT QUESTS</color>\n" +
-                    "  - Use stairs to climb onto high plateaus. Attacks and spells only strike foes on your current elevation.\n" +
-                    "  - During Escort quests, stay close to your companion so they navigate bridges and clear enemies with you.";
+                    "<color=#FFD966>THE SEVEN ISLANDS</color>\n" +
+                    "  - <color=#FFFFFF>Hearthvale Crossing</color> (Center-West Village)  |  <color=#FFFFFF>Sunwashed Sands</color> (NW Coast)\n" +
+                    "  - <color=#FFFFFF>Redfang Camp</color> (East Stronghold)  |  <color=#FFFFFF>Windspire Isle</color> (NE Floating Isle)\n" +
+                    "  - <color=#FFFFFF>Stormridge</color> (SE Highlands)  |  <color=#FFFFFF>Shattered Skyreach</color> (Far SE Floating Isle)\n" +
+                    "  - <color=#FFFFFF>Tidewatch Port</color> (SW Harbour & Elite Grounds)\n\n" +
+                    "<color=#FFD966>QUEST MARKERS & TRACKING</color>\n" +
+                    "  - Overhead markers: <color=#FFD966>Gold ! / ?</color> (Long or Mid Quest), <color=#5CE1FF>Blue ! / ?</color> (Quick or Regular Quest), <color=#CCCCCC>Grey ?</color> (In Progress).\n" +
+                    "  - Open <color=#8CE8FF>Quest Log [J]</color> and press <color=#FFD966>TRACK</color> to mark the target area on your World Map and Minimap.\n\n" +
+                    "<color=#FFD966>FAST TRAVEL & ESCORTS</color>\n" +
+                    "  - Walk near any grey Waypoint Tower to unlock it permanently, then press <color=#8CE8FF>F</color> (or <color=#8CE8FF>M</color>) to <color=#8CE8FF>TELEPORT</color>.\n" +
+                    "  - During Escort quests, stay close to your companion so they cross bridges and plateaus safely with you.";
 
             case GuideSection.BagAndShop:
                 return
-                    "<color=#FFD966>FULL-SCREEN BAG (UP TO 2000 PER STACK)</color>\n" +
-                    "  - Press <color=#8CE8FF>B</color> or <color=#8CE8FF>I</color> to open your 12-slot Bag with your live Gold total in the top banner.\n" +
-                    "  - Tap any slot to inspect exact healing/buff values in the right-hand Inspector, double-click (or press <color=#6EFF9A>USE ITEM</color>) to consume, or press <color=#FFD966>PIN TO QUICK-USE</color>.\n\n" +
-                    "<color=#FFD966>NRE QUICK-USE SLOT [V]</color>\n" +
-                    "  - Docked left of your bottom-center HP bar for instant mid-battle healing.\n" +
-                    "  - <color=#FFFFFF>Tap (or press V):</color> Consumes 1 equipped item and starts its radial cooldown.\n" +
-                    "  - <color=#FFFFFF>Hold (0.35s):</color> Opens the Quick-Pick strip above the slot to swap consumables without pausing.\n\n" +
-                    "<color=#FFD966>VILLAGE SHOPS</color>\n" +
-                    "  - Approach any Shop from any side and press <color=#8CE8FF>F</color> (or tap OPEN SHOP).\n" +
-                    "  - Your Bag automatically docks on the left side: tap any item inside the docked Bag to sell it for 50% of its shop price.";
+                    "<color=#FFD966>4-TAB BAG (48 SLOTS) & EQUIPPED GEAR BAR</color>\n" +
+                    "  - Press <color=#8CE8FF>B</color> or <color=#8CE8FF>I</color> to browse <color=#FFD966>ITEMS</color>, <color=#FFD966>WEAPONS</color>, <color=#FFD966>GEAR</color>, and <color=#FFD966>MATS</color> (consumables stack up to 2000).\n" +
+                    "  - Tap any item to inspect stats and green/red gear comparisons; double-click to equip or consume.\n" +
+                    "  - Click any of the 8 slots on the top Equipped Gear Bar to inspect or double-click to unequip.\n\n" +
+                    "<color=#FFD966>QUICK-USE SLOT [V] (CONSUMABLES ONLY)</color>\n" +
+                    "  - Docked left of your HP bar for instant mid-battle healing and food buffs.\n" +
+                    "  - <color=#FFFFFF>Tap (or press V):</color> Uses 1 pinned consumable.  <color=#FFFFFF>Hold (0.35s):</color> Opens the Quick-Pick swap strip.\n\n" +
+                    "<color=#FFD966>REGIONAL BUY-ONLY SHOPS</color>\n" +
+                    "  - Visit <color=#FFFFFF>Hearthvale Shop</color> (Hearthvale Crossing) and <color=#FFFFFF>Stormridge Shop</color> (Stormridge) and press <color=#8CE8FF>F</color>.\n" +
+                    "  - Regional shops are <color=#FFD966>Buy-Only</color> with unique regional food, weapons, and armour.";
 
             case GuideSection.Bestiary:
                 return
-                    "<color=#FFD966>DYNAMIC WORLD SCALING</color>\n" +
-                    "  - Enemies scale with your Player Level so every island stays rewarding as you grow stronger.\n" +
-                    "  - If you retreat out of an enemy's aggro range for <color=#6EFF9A>5 seconds</color>, it clears debuffs and heals back to full HP.\n\n" +
+                    "<color=#FFD966>WORLD BRACKET SCALING & ANTI-KITE REGEN</color>\n" +
+                    "  - Normal goblins match your Player Level. Elites and Bosses scale in world brackets (<color=#FF615C>Lv. 20 / 40 / 60</color> per 10 player levels).\n" +
+                    "  - Damaged enemies regenerate <color=#6EFF9A>5% Max Health/s</color> after <color=#FFD966>4.5 seconds</color> without taking a hit.\n" +
+                    "  - Retreating out of aggro range for <color=#6EFF9A>5 seconds</color> clears debuffs and heals the enemy back to full.\n\n" +
                     "<color=#FFD966>ENEMY TIERS</color>\n" +
-                    "  - <color=#FFFFFF>Torch Goblin (Normal):</color> 1.0x HP, 1.0x Damage, 1.0x EXP. Vulnerable to Knockback, Freeze, Slow, and Stun.\n" +
-                    "  - <color=#FFD966>Elite Goblin (Crowned):</color> 2.5x HP, 2.0x Damage, 2.4x EXP, +5 Bonus Gold. <color=#FF9E8A>Immune to Knockback</color>. Moves at 75% player speed with fast swings.\n" +
-                    "  - <color=#FF6B6B>Goblin Warlord (Boss):</color> 4.7x HP, 3.0x Damage, 6.0x EXP, +21 Bonus Gold. <color=#FF9E8A>Immune to Knockback, Freeze, Slow & Stun</color> (Ice still applies Chill DoT). Returns to its stronghold if left alone for 7 seconds.\n\n" +
+                    "  - <color=#FFFFFF>Torch Goblin (Normal):</color> Vulnerable to Knockback, Freeze, Slow, and Stun.\n" +
+                    "  - <color=#FFD966>Elite Goblin (Crowned):</color> High HP & Damage, bonus Gold. <color=#FF9E8A>Immune to Knockback</color>.\n" +
+                    "  - <color=#FF6B6B>Goblin Warlord (Boss):</color> Stronghold boss with high EXP & Gold. <color=#FF9E8A>Immune to Knockback, Freeze, Slow & Stun</color> (Ice still applies Chill DoT).\n\n" +
                     "<color=#FFD966>SAVING & SURVIVAL</color>\n" +
-                    "  - Your world auto-saves silently after quests, level-ups, waypoints, and shop visits. If defeated, you respawn cleanly at the sanctuary respawn point.";
+                    "  - Your world auto-saves silently (including 4-tab Bag, 8 equipped slots, and real-clock food buff timers).";
 
             default:
                 return "";

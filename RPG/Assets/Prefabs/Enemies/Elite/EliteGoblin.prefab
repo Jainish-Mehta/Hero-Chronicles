@@ -334,6 +334,9 @@ MonoBehaviour:
   elevationSortingThreshold: 15
   enemySeparationRadius: 1.15
   enemySeparationStrength: 0.65
+  usePathfinding: 1
+  repathInterval: 0.35
+  waypointReachDistance: 0.36
 --- !u!58 &8302412034856609433
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -386,6 +389,8 @@ MonoBehaviour:
   currentHealth: 20
   maxHealth: 20
   expWorth: 5
+  noHitRegenDelay: 4.5
+  regenPercentPerSecond: 0.05
   useGlobalRespawnManager: 1
   hpSliderManager: {fileID: 7930071236487149690}
   logDamageSources: 1
@@ -456,6 +461,9 @@ MonoBehaviour:
   tier: 1
   displayName: Elite Goblin
   scaledLevel: 1
+  useWorldBracketForElitesAndBosses: 1
+  playerLevelsPerBracket: 10
+  enemyLevelStepPerBracket: 20
   scaleWithPlayerLevel: 1
   baseLv1Health: 24
   healthPerPlayerLevel: 5
@@ -751,7 +759,7 @@ GameObject:
   - component: {fileID: 8873857244287723475}
   - component: {fileID: 414642862766593739}
   - component: {fileID: 6198356596285766679}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: EliteCrownBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1024,7 +1032,7 @@ GameObject:
   - component: {fileID: 430300154360827945}
   - component: {fileID: 2701655249466317244}
   - component: {fileID: 7667231420903901031}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: PixelFrameOverlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1198,7 +1206,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6911170241725794329}
   - component: {fileID: 7901571948918182102}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: TierAuraRing
   m_TagString: Untagged
   m_Icon: {fileID: 0}

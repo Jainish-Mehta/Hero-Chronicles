@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45e951b311fe10245a29dfba3c74fb1b, type: 3}
+  m_Name: warlord_ch2_vanguard
+  m_EditorClassIdentifier: Assembly-CSharp::QuestSO
+  questId: warlord_ch2_vanguard
+  questName: Break the Redfang Vanguard
+  questLevel: 8
+  description: Shatter the Warlord's outer guard by defeating 1 Elite Goblin, then
+    report back to Elder Maren.
+  lengthTier: 3
+  requiredPlayerLevel: 8
+  prerequisiteQuest: {fileID: 0}
+  parentQuest: {fileID: 11400000, guid: 940b5f499666bcb4dba72c298cec5872, type: 2}
+  subQuests: []
+  involvedActors:
+  - {fileID: 11400000, guid: 700732e480ce4bb4ba5d5f150e611f1e, type: 2}
+  targetMonsterId: Elite Goblin
+  requiredAmount: 1
+  expReward: 50
+  rewardItems:
+  - item: {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
+    amount: 38
+  - item: {fileID: 11400000, guid: 0c9317336902e4b47bbb2a1ff909b14d, type: 2}
+    amount: 1
+  - item: {fileID: 11400000, guid: caf5d773615101c47acf03c7d5517c60, type: 2}
+    amount: 1
+  objectives: []
+  isEscortQuest: 0
+  isRepeatableOrDaily: 0
+  escortActor: {fileID: 0}
+  escortNpcNameOverride: 
+  escortDestinationLocation: {fileID: 0}
+  escortDestinationPoint: {x: 0, y: 0}
+  escortArrivalRadius: 3.2
+  escortObjectiveDescription: Escort companion safely to the destination
+  escortMaxHealth: 60
+  escortCheckpoints: []
+  escortAmbushZones: []

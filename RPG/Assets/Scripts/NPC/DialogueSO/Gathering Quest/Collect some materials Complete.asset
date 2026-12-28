@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
   - actor: {fileID: 11400000, guid: c3da93869ec6b7243b9e065048de735b, type: 2}
-    text: 'Thanks for collecting materials.
-
-'
+    text: Fine work! This will keep the night patrol fed and sharp. Take your coin
+      and potions.
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []

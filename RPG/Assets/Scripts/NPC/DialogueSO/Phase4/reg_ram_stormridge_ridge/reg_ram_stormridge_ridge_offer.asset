@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: reg_ram_stormridge_ridge_offer
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: 688d0bbbc0ff1b6499c719f85887083a, type: 2}
+    text: Welcome to Stormridge! Few travelers climb this far while Redfang patrols
+      own the cliffs.
+  - actor: {fileID: 11400000, guid: 688d0bbbc0ff1b6499c719f85887083a, type: 2}
+    text: Thin out 4 Torch Goblins along the ridge and I'll share our garrison's
+      Fortitude Brew and coin.
+  dialogueOptions:
+  - optionText: I'll clear the ridge.
+    nextDialogue: {fileID: 11400000, guid: f4ed9da8ea13c584ba6e16a73088dcfa, type: 2}
+  - optionText: Maybe later.
+    nextDialogue: {fileID: 11400000, guid: 77e266546916e3246be514da148d7c9d, type: 2}
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 11400000, guid: f6f82e01dcb194a4dac9e3947f79fcc7, type: 2}
+  soQuestRequirementState: 0
+  requiredQuestId: 
+  stringQuestRequirementState: 0
+  priority: 15
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

@@ -9,6 +9,7 @@ public class GameManager : MonoBehaviour
     public LocationHistoryTracker LocationHistoryTracker;
     public ExpManager expManager;
     public InventoryManager inventoryManager;
+    public GameCycleManager gameCycleManager;
 
     [Header("Persistent Objects")]
     public GameObject[] persistentObjects;
@@ -31,6 +32,11 @@ public class GameManager : MonoBehaviour
 
         if (transform.parent == null)
             DontDestroyOnLoad(gameObject);
+
+        if (gameCycleManager == null)
+            gameCycleManager = GetComponent<GameCycleManager>();
+        if (gameCycleManager == null)
+            gameCycleManager = gameObject.AddComponent<GameCycleManager>();
 
         MarkPersistentObjects();
     }

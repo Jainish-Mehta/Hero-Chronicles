@@ -14,11 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
   - actor: {fileID: 11400000, guid: 18d8dea1088e4f44982f8f12d778c748, type: 2}
-    text: Can you help me?
+    text: Traveler, wait! Goblin scouts chased me off the eastern bridge and I lost
+      my ledger-purse!
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
-    text: Yes,what can i do for you?
+    text: Where did you drop it?
   - actor: {fileID: 11400000, guid: 18d8dea1088e4f44982f8f12d778c748, type: 2}
-    text: Can you go and collect my purse lost at floating Island SE
+    text: Somewhere on Shattered Skyreach, to the southeast. Please bring it back
+      before the tide takes it.
   dialogueOptions:
   - optionText: sure
     nextDialogue: {fileID: 11400000, guid: 747afd9da8c19054fb1efabab6e87122, type: 2}

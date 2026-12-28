@@ -224,21 +224,71 @@ public class NPC_Talk : MonoBehaviour
         currentConversation = null;
         if (Conversations == null || Conversations.Count == 0) return;
 
-        Conversations.Sort((a, b) =>
+        // Determine if an active FIFO quest currently owns this NPC's primary actor
+        QuestSO fifoOwner = null;
+        QuestManager qm = QuestManager.Instance;
+        if (qm != null)
         {
-            int pa = a != null ? a.priority : int.MinValue;
-            int pb = b != null ? b.priority : int.MinValue;
-            return pb.CompareTo(pa);
-        });
+            ActorSO primaryActor = ResolvePrimaryNpcActor();
+            if (primaryActor != null)
+                fifoOwner = qm.GetFifoOwnerQuestForActor(primaryActor);
+        }
 
-        foreach (var convo in Conversations)
+        DialogueSO best = null;
+        int bestScore = int.MinValue;
+
+        for (int i = 0; i < Conversations.Count; i++)
         {
-            if (convo != null && convo.isConditionMet())
+            DialogueSO convo = Conversations[i];
+            if (convo == null || !convo.isConditionMet()) continue;
+
+            int score = convo.priority;
+
+            // Boost dialogue belonging to the earliest FIFO quest that owns this NPC
+            if (fifoOwner != null &&
+                (convo.requiredQuestSO == fifoOwner || convo.questSOToTrigger == fifoOwner ||
+                 (fifoOwner.parentQuest != null && (convo.requiredQuestSO == fifoOwner.parentQuest || convo.questSOToTrigger == fifoOwner.parentQuest))))
             {
-                currentConversation = convo;
-                break;
+                score += 1000;
+            }
+
+            // Slightly deprioritize offers for level-locked quests if an unlocked quest is also ready
+            if (qm != null && convo.questSOToTrigger != null && qm.IsQuestLocked(convo.questSOToTrigger, out _))
+            {
+                score -= 50;
+            }
+
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = convo;
             }
         }
+
+        currentConversation = best;
+    }
+
+    private ActorSO ResolvePrimaryNpcActor()
+    {
+        if (Conversations == null) return null;
+        for (int i = 0; i < Conversations.Count; i++)
+        {
+            DialogueSO c = Conversations[i];
+            if (c == null || c.dialogueLines == null) continue;
+            for (int j = 0; j < c.dialogueLines.Length; j++)
+            {
+                ActorSO a = c.dialogueLines[j] != null ? c.dialogueLines[j].actor : null;
+                if (a == null || string.IsNullOrWhiteSpace(a.actorName)) continue;
+                string an = a.actorName.Trim();
+                if (!an.Equals("Warrior", System.StringComparison.OrdinalIgnoreCase) &&
+                    !an.Equals("Player", System.StringComparison.OrdinalIgnoreCase) &&
+                    an != "???")
+                {
+                    return a;
+                }
+            }
+        }
+        return null;
     }
 
     private void OnQuestAccepted_RemoveOfferings(QuestSO acceptedQuest)

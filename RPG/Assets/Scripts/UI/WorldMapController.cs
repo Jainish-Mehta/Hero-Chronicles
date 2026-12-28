@@ -107,7 +107,12 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             minimapController = FindAnyObjectByType<MinimapController>(FindObjectsInactive.Include);
 
         if (worldMapCamera != null)
+        {
             worldMapCamera.enabled = false;
+            int mapHiddenLayer = LayerMask.NameToLayer("MapHidden");
+            if (mapHiddenLayer >= 0)
+                worldMapCamera.cullingMask &= ~(1 << mapHiddenLayer);
+        }
 
         if (zoomInButton != null) zoomInButton.onClick.AddListener(() => SetZoom(currentZoom + buttonZoomStep));
         if (zoomOutButton != null) zoomOutButton.onClick.AddListener(() => SetZoom(currentZoom - buttonZoomStep));
@@ -666,6 +671,14 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             return;
         }
 
+        // Resolve parent multi-chapter quest to its active sub-quest chapter
+        if (tracked.HasSubQuests)
+        {
+            QuestSO activeSub = qm.GetActiveSubQuest(tracked);
+            if (activeSub != null) tracked = activeSub;
+        }
+
+        // 1. Ready to turn in -> circle the EXACT turn-in NPC!
         if (qm.IsQuestComplete(tracked))
         {
             if (TryFindQuestNpcPosition(tracked, forTurnIn: true, out Vector3 npcPos))
@@ -676,8 +689,19 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             }
         }
 
+        // 2. Active Escort -> circle escort destination (or waiting companion)
         if (tracked.isEscortQuest && !qm.IsEscortArrived(tracked))
         {
+            if (EscortQuestManager.Instance != null &&
+                EscortQuestManager.Instance.HasActiveEscort &&
+                EscortQuestManager.Instance.ActiveEscortQuest == tracked &&
+                EscortQuestManager.Instance.ActiveCompanion.IsWaitingForPlayer)
+            {
+                SetQuestSearchCircle(EscortQuestManager.Instance.ActiveCompanion.transform.position, 6.0f, tracked.questId + "_wait", applyOffset: false);
+                UpdateQuestCircleVisual();
+                return;
+            }
+
             if (EscortQuestManager.TryResolveDestination(tracked, out Vector3 escortDest))
             {
                 SetQuestSearchCircle(escortDest, Mathf.Clamp(tracked.escortArrivalRadius * 2f, 6f, 12f), tracked.questId + "_escort", applyOffset: false);
@@ -686,12 +710,46 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             }
         }
 
+        // 3. Prioritize unvisited TargetLocation & TargetActor objectives FIRST
+        //    (so quests like "Charts of Sunwashed Sands" lead you to Sunwashed Sands, NOT Hearthvale's bridge goblins!)
+        Vector3? questRegionAnchor = null;
+        if (tracked.objectives != null)
+        {
+            foreach (OtherObjectives obj in tracked.objectives)
+            {
+                if (obj == null) continue;
+                qm.UpdateObjectiveProgress(tracked, obj);
+
+                if (obj.TargetLocation != null && TryFindLocationBounds(obj.TargetLocation, out Vector3 locPos, out float locRad))
+                {
+                    if (!questRegionAnchor.HasValue) questRegionAnchor = locPos;
+                    if (qm.GetCurrentAmount(tracked, obj) < obj.requiredAmount)
+                    {
+                        SetQuestSearchCircle(locPos, Mathf.Clamp(locRad, 7f, 16f), tracked.questId + "_loc", applyOffset: false);
+                        UpdateQuestCircleVisual();
+                        return;
+                    }
+                }
+
+                if (obj.TargetActor != null && qm.GetCurrentAmount(tracked, obj) < obj.requiredAmount)
+                {
+                    if (TryFindActorNpcPosition(obj.TargetActor, out Vector3 actorPos))
+                    {
+                        SetQuestSearchCircle(actorPos, 6.5f, tracked.questId + "_actor");
+                        UpdateQuestCircleVisual();
+                        return;
+                    }
+                }
+            }
+        }
+
+        // 4. Monster Kill Objective (anchored to quest's TargetLocation if one exists, otherwise nearest to player)
         if (!string.IsNullOrEmpty(tracked.targetMonsterId) && tracked.requiredAmount > 0)
         {
             QuestTracker tracker = qm.GetActiveTracker(tracked.questId);
             if (tracker == null || !tracker.IsGoalReached())
             {
-                if (TryFindNearestEnemyPosition(tracked.targetMonsterId, out Vector3 enemyPos))
+                if (TryFindNearestEnemyPosition(tracked.targetMonsterId, out Vector3 enemyPos, questRegionAnchor))
                 {
                     SetQuestSearchCircle(enemyPos, 8.5f, tracked.questId + "_kill");
                     UpdateQuestCircleVisual();
@@ -700,6 +758,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             }
         }
 
+        // 5. Remaining TargetItem objectives
         if (tracked.objectives != null)
         {
             foreach (OtherObjectives obj in tracked.objectives)
@@ -708,23 +767,9 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
                 qm.UpdateObjectiveProgress(tracked, obj);
                 if (qm.GetCurrentAmount(tracked, obj) >= obj.requiredAmount) continue;
 
-                if (obj.TargetLocation != null && TryFindLocationBounds(obj.TargetLocation, out Vector3 locPos, out float locRad))
-                {
-                    SetQuestSearchCircle(locPos, Mathf.Clamp(locRad, 7f, 16f), tracked.questId + "_loc", applyOffset: false);
-                    UpdateQuestCircleVisual();
-                    return;
-                }
-
-                if (obj.TargetActor != null && TryFindActorNpcPosition(obj.TargetActor, out Vector3 actorPos))
-                {
-                    SetQuestSearchCircle(actorPos, 6.5f, tracked.questId + "_actor");
-                    UpdateQuestCircleVisual();
-                    return;
-                }
-
                 if (obj.TargetItem != null && TryFindItemSearchPosition(obj.TargetItem, out Vector3 itemPos))
                 {
-                    SetQuestSearchCircle(itemPos, 7.5f, tracked.questId + "_item");
+                    SetQuestSearchCircle(itemPos, 8.0f, tracked.questId + "_item");
                     UpdateQuestCircleVisual();
                     return;
                 }
@@ -739,9 +784,26 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         Vector3 center = exactTarget;
         if (applyOffset)
         {
-            int hash = string.IsNullOrEmpty(seedKey) ? 17 : seedKey.GetHashCode();
-            float angle = ((hash & 0xFFFF) / 65535f) * Mathf.PI * 2f;
-            float offsetDist = radius * 0.35f;
+            // Deterministic FNV-1a hash from quest key + quantized target position
+            // Places target 55%..74% away from circle center so it is never at the bullseye
+            // while remaining strictly inside the golden search ring.
+            uint h = 2166136261u;
+            string key = string.IsNullOrEmpty(seedKey) ? "quest" : seedKey;
+            for (int i = 0; i < key.Length; i++)
+            {
+                h ^= key[i];
+                h *= 16777619u;
+            }
+            int qx = Mathf.RoundToInt(exactTarget.x * 10f);
+            int qy = Mathf.RoundToInt(exactTarget.y * 10f);
+            h ^= (uint)(qx * 73856093);
+            h *= 16777619u;
+            h ^= (uint)(qy * 19349663);
+            h *= 16777619u;
+
+            float angle = ((h & 0xFFFFu) / 65535f) * Mathf.PI * 2f;
+            float distFrac = Mathf.Lerp(0.55f, 0.74f, (((h >> 16) & 0xFFFFu) / 65535f));
+            float offsetDist = radius * distFrac;
             center += new Vector3(Mathf.Cos(angle) * offsetDist, Mathf.Sin(angle) * offsetDist, 0f);
         }
 
@@ -770,24 +832,48 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         questCircleRect.localScale = Vector3.one;
     }
 
-    private bool TryFindNearestEnemyPosition(string monsterId, out Vector3 result)
+    private bool TryFindNearestEnemyPosition(string monsterId, out Vector3 result, Vector3? anchorOverride = null)
     {
         result = Vector3.zero;
-        Vector3 refPos = player != null ? player.position : Vector3.zero;
-        float bestDistSq = float.MaxValue;
-        bool found = false;
+        Vector3 playerPos = player != null ? player.position : Vector3.zero;
 
         EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(FindObjectsInactive.Include);
+
+        // 1. If the quest has a regional island anchor, ONLY prefer enemies actually on that island (<= 22u).
+        if (anchorOverride.HasValue)
+        {
+            float bestAnchorDistSq = 22f * 22f;
+            bool foundOnIsland = false;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                EnemyHealth e = enemies[i];
+                if (e == null || e.IsDead || !e.gameObject.activeInHierarchy) continue;
+                if (!string.Equals(e.monsterId, monsterId, StringComparison.OrdinalIgnoreCase)) continue;
+
+                float dSq = (e.transform.position - anchorOverride.Value).sqrMagnitude;
+                if (dSq < bestAnchorDistSq)
+                {
+                    bestAnchorDistSq = dSq;
+                    result = e.transform.position;
+                    foundOnIsland = true;
+                }
+            }
+            if (foundOnIsland) return true;
+        }
+
+        // 2. Otherwise pick the closest live matching enemy to the Player so we NEVER point to an empty beach!
+        float bestPlayerDistSq = float.MaxValue;
+        bool found = false;
         for (int i = 0; i < enemies.Length; i++)
         {
             EnemyHealth e = enemies[i];
             if (e == null || e.IsDead || !e.gameObject.activeInHierarchy) continue;
             if (!string.Equals(e.monsterId, monsterId, StringComparison.OrdinalIgnoreCase)) continue;
 
-            float dSq = (e.transform.position - refPos).sqrMagnitude;
-            if (dSq < bestDistSq)
+            float dSq = (e.transform.position - playerPos).sqrMagnitude;
+            if (dSq < bestPlayerDistSq)
             {
-                bestDistSq = dSq;
+                bestPlayerDistSq = dSq;
                 result = e.transform.position;
                 found = true;
             }
@@ -844,18 +930,40 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
     {
         pos = Vector3.zero;
         NPC_Talk[] talks = FindObjectsByType<NPC_Talk>(FindObjectsInactive.Include);
+
+        // Pass 1: exact turn-in dialogue (soQuestRequirementState == Completed) or direct offer
         foreach (NPC_Talk talk in talks)
         {
             if (talk == null || !talk.gameObject.activeInHierarchy || talk.Conversations == null) continue;
             foreach (DialogueSO convo in talk.Conversations)
             {
                 if (convo == null) continue;
-                if (forTurnIn && convo.requiredQuestSO == quest)
+                if (forTurnIn && convo.requiredQuestSO == quest && convo.soQuestRequirementState == QuestState.Completed)
                 {
                     pos = talk.transform.position;
                     return true;
                 }
                 if (!forTurnIn && convo.questSOToTrigger == quest)
+                {
+                    pos = talk.transform.position;
+                    return true;
+                }
+            }
+        }
+
+        // Pass 2: fallback to involvedActors or any matching requiredQuestSO
+        if (forTurnIn && quest.involvedActors != null && quest.involvedActors.Count > 0)
+        {
+            if (TryFindActorNpcPosition(quest.involvedActors[0], out pos))
+                return true;
+        }
+
+        foreach (NPC_Talk talk in talks)
+        {
+            if (talk == null || !talk.gameObject.activeInHierarchy || talk.Conversations == null) continue;
+            foreach (DialogueSO convo in talk.Conversations)
+            {
+                if (convo != null && forTurnIn && convo.requiredQuestSO == quest)
                 {
                     pos = talk.transform.position;
                     return true;

@@ -96,18 +96,16 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
 
         ResolveManager();
 
-        // 1. At Shop: only Material Merchants buy materials; regular Shops are Buy-Only
+        // 1. At Shop: no accidental click-to-sell; focus item row in Merchant panel
         if (activeShop != null)
         {
             if (!activeShop.CanSellHere)
             {
-                GameToastUI.Show("BUY-ONLY SHOP", "This shop does not buy items. Visit a Material Merchant to sell mats.");
+                GameToastUI.Show("BUY-ONLY SHOP", "This shop does not buy items. Visit a Merchant to sell.");
                 return;
             }
-            if (inventoryManager != null && inventoryManager.TrySellSlot(this, out int earned))
-            {
-                if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
-            }
+            activeShop.FocusMerchantItem(itemSO);
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
             return;
         }
 

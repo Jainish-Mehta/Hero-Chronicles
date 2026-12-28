@@ -177,6 +177,11 @@ public class DialogueManager : MonoBehaviour
         {
             QuestSO turnInQuest = currentDialogue.requiredQuestSO;
             EndDialogue(triggerQuestSO: false);
+            if (qm.TryGetBusyConflict(turnInQuest, out ActorSO busyActor, out QuestSO blocker))
+            {
+                string who = busyActor != null ? busyActor.actorName : "This NPC";
+                GameToastUI.Show("NPC BUSY", who + " is currently occupied in \"" + blocker.questName + "\".");
+            }
             QuestEvents.OnQuestTurnInRequested?.Invoke(turnInQuest);
         }
         else if (currentDialogue.questSOToTrigger != null &&

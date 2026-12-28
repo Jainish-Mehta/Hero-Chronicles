@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: quick_rowan_scouts_offer
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: e4987d754cc5cfc4f900f89971930358, type: 2}
+    text: Hold up, warrior! Two Torch Goblins just chased a merchant back across
+      the southern bridge.
+  - actor: {fileID: 11400000, guid: e4987d754cc5cfc4f900f89971930358, type: 2}
+    text: Clear out 2 Torch Goblins so the road to Tidewatch Port stays open.
+  dialogueOptions:
+  - optionText: Consider them cleared.
+    nextDialogue: {fileID: 11400000, guid: 7fc2a51eca5d66d4b9c99fa8dd5eade2, type: 2}
+  - optionText: Busy right now.
+    nextDialogue: {fileID: 11400000, guid: f5583d0fa48d176428ac4d4ce3debf05, type: 2}
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 11400000, guid: bcafde69484ca04468f254db4d11a0c2, type: 2}
+  soQuestRequirementState: 0
+  requiredQuestId: 
+  stringQuestRequirementState: 0
+  priority: 15
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

@@ -40,6 +40,10 @@ public class Enemy_Movement : MonoBehaviour
     public float enemySeparationRadius = 1.15f;
     public float enemySeparationStrength = 0.65f;
 
+    [Header("Escort Ambush Targeting")]
+    public bool isEscortAmbushEnemy = false;
+    public bool preferEscortTarget = false;
+
     [Header("Smart A* Obstacle Pathfinding")]
     public bool usePathfinding = true;
     public float repathInterval = 0.35f;
@@ -542,6 +546,19 @@ public class Enemy_Movement : MonoBehaviour
 
     private Transform FindPlayerInRange(Vector2 detectOrigin)
     {
+        // 1. If actively provoked (e.g. Player struck this enemy), prioritize attacker so Player can tank!
+        if (provokedTimer > 0f && provokedTarget != null && provokedTarget.gameObject.activeInHierarchy)
+        {
+            float maxProvokeRange = Mathf.Max(playerDetectionRange + 2.5f, 10f);
+            if (Vector2.Distance(transform.position, provokedTarget.position) <= maxProvokeRange &&
+                (!requireSameElevation || IsSameElevation(transform, provokedTarget, elevationSortingThreshold)))
+            {
+                return provokedTarget;
+            }
+        }
+
+        // 2. Detect Player in range
+        Transform detectedPlayer = null;
         if (playerLayer.value != 0)
         {
             Collider2D[] hits = Physics2D.OverlapCircleAll(detectOrigin, playerDetectionRange, playerLayer);
@@ -554,30 +571,54 @@ public class Enemy_Movement : MonoBehaviour
                     candidate = h.attachedRigidbody.transform;
 
                 if (candidate != null && (!requireSameElevation || IsSameElevation(transform, candidate, elevationSortingThreshold)))
-                    return candidate;
+                {
+                    detectedPlayer = candidate;
+                    break;
+                }
             }
         }
 
-        GameObject taggedPlayer = GameObject.FindGameObjectWithTag("Player");
-        if (taggedPlayer != null &&
-            taggedPlayer.activeInHierarchy &&
-            Vector2.Distance(detectOrigin, taggedPlayer.transform.position) <= playerDetectionRange &&
-            (!requireSameElevation || IsSameElevation(transform, taggedPlayer.transform, elevationSortingThreshold)))
+        if (detectedPlayer == null)
         {
-            return taggedPlayer.transform;
-        }
-
-        if (provokedTimer > 0f && provokedTarget != null && provokedTarget.gameObject.activeInHierarchy)
-        {
-            float maxProvokeRange = Mathf.Max(playerDetectionRange + 2.5f, 10f);
-            if (Vector2.Distance(transform.position, provokedTarget.position) <= maxProvokeRange &&
-                (!requireSameElevation || IsSameElevation(transform, provokedTarget, elevationSortingThreshold)))
+            GameObject taggedPlayer = GameObject.FindGameObjectWithTag("Player");
+            if (taggedPlayer != null &&
+                taggedPlayer.activeInHierarchy &&
+                Vector2.Distance(detectOrigin, taggedPlayer.transform.position) <= playerDetectionRange &&
+                (!requireSameElevation || IsSameElevation(transform, taggedPlayer.transform, elevationSortingThreshold)))
             {
-                return provokedTarget;
+                detectedPlayer = taggedPlayer.transform;
             }
         }
 
-        return null;
+        // 3. Detect active, vulnerable Escort NPC (only targetable while Player is nearby!)
+        Transform detectedEscort = null;
+        if (EscortQuestManager.Instance != null && EscortQuestManager.Instance.HasVulnerableEscort)
+        {
+            EscortCompanion comp = EscortQuestManager.Instance.ActiveCompanion;
+            if (comp != null && comp.gameObject.activeInHierarchy)
+            {
+                float escortDetectRange = isEscortAmbushEnemy ? Mathf.Max(playerDetectionRange, 11.5f) : playerDetectionRange;
+                if (Vector2.Distance(detectOrigin, comp.transform.position) <= escortDetectRange &&
+                    (!requireSameElevation || IsSameElevation(transform, comp.transform, elevationSortingThreshold)))
+                {
+                    detectedEscort = comp.transform;
+                }
+            }
+        }
+
+        // 4. Target selection: NPC-focused ambushers prioritize Escort; others attack closest contact
+        if (detectedEscort != null && detectedPlayer != null)
+        {
+            if (preferEscortTarget)
+                return detectedEscort;
+
+            float dPlayer = Vector2.SqrMagnitude((Vector2)detectedPlayer.position - detectOrigin);
+            float dEscort = Vector2.SqrMagnitude((Vector2)detectedEscort.position - detectOrigin);
+            return dEscort < dPlayer ? detectedEscort : detectedPlayer;
+        }
+
+        if (detectedEscort != null) return detectedEscort;
+        return detectedPlayer;
     }
 
     public void ChangeState(EnemyState newState)

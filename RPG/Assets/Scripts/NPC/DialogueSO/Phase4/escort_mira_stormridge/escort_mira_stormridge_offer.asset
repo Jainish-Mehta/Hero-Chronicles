@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfffeee6698ad8428befb5be3e6e742, type: 3}
+  m_Name: escort_mira_stormridge_offer
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
+  dialogueLines:
+  - actor: {fileID: 11400000, guid: ea218877f33a39347b82a5fdbea39c02, type: 2}
+    text: These medicine crates from Tidewatch Port are bound for Stormridge, but
+      goblin raiders are watching the ridge.
+  - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
+    text: I'll walk beside you and clear the road.
+  - actor: {fileID: 11400000, guid: ea218877f33a39347b82a5fdbea39c02, type: 2}
+    text: Bless you! Keep your eyes peeled ahead - if we hit a checkpoint I'll catch
+      my breath there.
+  dialogueOptions:
+  - optionText: Let's move out, Mira.
+    nextDialogue: {fileID: 11400000, guid: e66190ba013c7ad4aa38f1ce71f61a04, type: 2}
+  - optionText: Give me a moment.
+    nextDialogue: {fileID: 11400000, guid: 15ac6d26f5331f74081d6dcee16691fa, type: 2}
+  requiredActors: []
+  requiredLocations: []
+  requiredItems: []
+  requiredQuestSO: {fileID: 11400000, guid: 2e8656f0535f0504e9687a4f1b2d282f, type: 2}
+  soQuestRequirementState: 0
+  requiredQuestId: 
+  stringQuestRequirementState: 0
+  priority: 15
+  questSOToTrigger: {fileID: 0}
+  soTriggerState: 0
+  questIdToTrigger: 
+  stringTriggerState: 0

@@ -13,25 +13,36 @@ MonoBehaviour:
   m_Name: Defeat Monsters
   m_EditorClassIdentifier: Assembly-CSharp::QuestSO
   questId: Defeat Monsters
-  questName: Defeat Monsters
-  questLevel: 1
-  description: Defeat Monsters that are roaming in this area.
+  questName: Windspire Ridge Sweep
+  questLevel: 3
+  description: Torch Goblins have been raiding supplies near Windspire Isle. Defeat
+    3 Torch Goblins so Rio can keep the northern passage open.
   lengthTier: 2
+  requiredPlayerLevel: 3
+  prerequisiteQuest: {fileID: 0}
+  parentQuest: {fileID: 0}
+  subQuests: []
+  involvedActors:
+  - {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
   targetMonsterId: Torch Goblin
   requiredAmount: 3
-  expReward: 10
+  expReward: 28
   rewardItems:
   - item: {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
-    amount: 5
-  - item: {fileID: 11400000, guid: 136a9072003c049438bab271ce9e4d5b, type: 2}
-    amount: 1
-  - item: {fileID: 11400000, guid: 43792f6d40a08964096353e5434e8737, type: 2}
+    amount: 22
+  - item: {fileID: 11400000, guid: 1eeb075e362a2f04f9a30439cafd6462, type: 2}
     amount: 2
+  - item: {fileID: 11400000, guid: ea2d568dba4ed8347a5e8b0462d1892a, type: 2}
+    amount: 1
   objectives: []
   isEscortQuest: 0
+  isRepeatableOrDaily: 0
   escortActor: {fileID: 0}
   escortNpcNameOverride: 
   escortDestinationLocation: {fileID: 0}
   escortDestinationPoint: {x: 0, y: 0}
   escortArrivalRadius: 3.2
   escortObjectiveDescription: Escort companion safely to the destination
+  escortMaxHealth: 60
+  escortCheckpoints: []
+  escortAmbushZones: []

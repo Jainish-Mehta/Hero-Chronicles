@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 755103541950082266}
   - component: {fileID: 3420415348178292565}
   - component: {fileID: 5442266460486828308}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: PixelFrameOverlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -117,7 +117,7 @@ GameObject:
   - component: {fileID: 5307340046019754698}
   - component: {fileID: 704249012062581071}
   - component: {fileID: 3967862621184619018}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: BossCrestBadge
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -191,7 +191,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3285003936124967648}
   - component: {fileID: 7847345265119565496}
-  m_Layer: 0
+  m_Layer: 11
   m_Name: TierAuraRing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -707,6 +707,9 @@ MonoBehaviour:
   elevationSortingThreshold: 15
   enemySeparationRadius: 1.15
   enemySeparationStrength: 0.65
+  usePathfinding: 1
+  repathInterval: 0.35
+  waypointReachDistance: 0.36
 --- !u!58 &2910352189940912247
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -759,6 +762,8 @@ MonoBehaviour:
   currentHealth: 20
   maxHealth: 20
   expWorth: 5
+  noHitRegenDelay: 4.5
+  regenPercentPerSecond: 0.05
   useGlobalRespawnManager: 0
   hpSliderManager: {fileID: 7484721136419183129}
   logDamageSources: 1
@@ -829,6 +834,9 @@ MonoBehaviour:
   tier: 2
   displayName: Goblin Warlord
   scaledLevel: 1
+  useWorldBracketForElitesAndBosses: 1
+  playerLevelsPerBracket: 10
+  enemyLevelStepPerBracket: 20
   scaleWithPlayerLevel: 1
   baseLv1Health: 24
   healthPerPlayerLevel: 5

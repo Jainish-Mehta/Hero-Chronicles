@@ -11,6 +11,21 @@ public class PersistentPickup : MonoBehaviour
     private float lastPlayerTouchTime = -10f;
     private bool consumedByLoad;
 
+    private void Awake()
+    {
+        int mapHidden = LayerMask.NameToLayer("MapHidden");
+        if (mapHidden >= 0)
+        {
+            gameObject.layer = mapHidden;
+            Transform[] children = GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (children[i] != null)
+                    children[i].gameObject.layer = mapHidden;
+            }
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other != null && other.CompareTag("Player"))

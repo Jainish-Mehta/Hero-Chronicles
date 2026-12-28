@@ -18,6 +18,21 @@ public class Loot : MonoBehaviour
     void Awake()
     {
         lootPosition = transform.position;
+        ApplyMapHiddenLayer();
+    }
+
+    private void ApplyMapHiddenLayer()
+    {
+        int mapHidden = LayerMask.NameToLayer("MapHidden");
+        if (mapHidden < 0) return;
+
+        gameObject.layer = mapHidden;
+        Transform[] children = GetComponentsInChildren<Transform>(true);
+        for (int i = 0; i < children.Length; i++)
+        {
+            if (children[i] != null)
+                children[i].gameObject.layer = mapHidden;
+        }
     }
 
     private void OnValidate()
@@ -33,6 +48,7 @@ public class Loot : MonoBehaviour
         this.quantity = quantity;
         canBeLooted = lootNow;
         isPickedUp = false;
+        ApplyMapHiddenLayer();
         UpdateAppearance();
     }
 
@@ -43,7 +59,8 @@ public class Loot : MonoBehaviour
             sr.sprite = itemSO.icon;
             this.name = itemSO.itemName;
 
-            SpriteRenderer playerSR = GameObject.FindGameObjectWithTag("Player")?.GetComponent<SpriteRenderer>();
+            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+            SpriteRenderer playerSR = playerObj != null ? playerObj.GetComponent<SpriteRenderer>() : null;
             if (playerSR != null)
             {
                 sr.sortingOrder = playerSR.sortingOrder - 1;

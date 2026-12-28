@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class QuestLogUI : MonoBehaviour
 {
@@ -15,6 +17,8 @@ public class QuestLogUI : MonoBehaviour
     private QuestTracker questTracker;
     private QuestSO questSO;
     private bool isOfferMode;
+    private bool isTurnInMode;
+    private QuestSO activeTurnInQuest;
 
     [SerializeField] private QuestSO noAvailableQuestSO;
     [SerializeField] private QuestLogSlot[] questLogSlots;
@@ -27,6 +31,16 @@ public class QuestLogUI : MonoBehaviour
     [SerializeField] private CanvasGroup trackCanvasGroup;
     [SerializeField] private TMP_Text trackButtonText;
 
+    private readonly List<QuestLogSlot> dynamicSlotPool = new List<QuestLogSlot>(24);
+    private readonly HashSet<string> collapsedParentIds = new HashSet<string>();
+    private bool lockedSectionExpanded = true;
+    private bool poolInitialized;
+
+    private void Awake()
+    {
+        EnsureSlotPool();
+    }
+
     private void OnEnable()
     {
         QuestEvents.OnQuestOfferRequested += ShowQuestOffer;
@@ -34,6 +48,7 @@ public class QuestLogUI : MonoBehaviour
         QuestEvents.OnQuestCompleted += HandleQuestCompleted;
         QuestTracker.OnQuestProgressUpdated += HandleKillProgressUpdated;
         QuestManager.OnTrackedQuestChanged += HandleTrackedQuestChanged;
+        ExpManager.OnLevelUp += HandleLevelUp;
     }
 
     private void OnDisable()
@@ -43,11 +58,59 @@ public class QuestLogUI : MonoBehaviour
         QuestEvents.OnQuestCompleted -= HandleQuestCompleted;
         QuestTracker.OnQuestProgressUpdated -= HandleKillProgressUpdated;
         QuestManager.OnTrackedQuestChanged -= HandleTrackedQuestChanged;
+        ExpManager.OnLevelUp -= HandleLevelUp;
+    }
+
+    private void EnsureSlotPool()
+    {
+        if (poolInitialized) return;
+        poolInitialized = true;
+        dynamicSlotPool.Clear();
+        if (questLogSlots != null)
+        {
+            for (int i = 0; i < questLogSlots.Length; i++)
+            {
+                if (questLogSlots[i] != null)
+                {
+                    questLogSlots[i].questLogUI = this;
+                    dynamicSlotPool.Add(questLogSlots[i]);
+                }
+            }
+        }
+    }
+
+    private QuestLogSlot GetSlotAt(int index)
+    {
+        EnsureSlotPool();
+        while (dynamicSlotPool.Count <= index)
+        {
+            if (dynamicSlotPool.Count == 0) return null;
+            QuestLogSlot template = dynamicSlotPool[0];
+            QuestLogSlot clone = Instantiate(template, template.transform.parent);
+            clone.name = "QuestSlot_Dyn_" + dynamicSlotPool.Count;
+            clone.questLogUI = this;
+            dynamicSlotPool.Add(clone);
+        }
+        return dynamicSlotPool[index];
     }
 
     private void HandleQuestCompleted(QuestSO completedQuest)
     {
+        if (completedQuest == activeTurnInQuest)
+        {
+            isTurnInMode = false;
+            activeTurnInQuest = null;
+        }
         RefreshQuestList();
+    }
+
+    private void HandleLevelUp(int _)
+    {
+        if (canvasGroup != null && canvasGroup.alpha > 0.5f)
+        {
+            RefreshQuestList();
+            if (questSO != null) HandleQuestClicked(questSO);
+        }
     }
 
     private void HandleKillProgressUpdated(QuestSO updatedQuest)
@@ -64,10 +127,12 @@ public class QuestLogUI : MonoBehaviour
     public void RefreshCurrentQuestView()
     {
         isOfferMode = false;
+        isTurnInMode = false;
+        activeTurnInQuest = null;
         RefreshQuestList();
 
         var qm = QuestManager.Instance;
-        var activeQuests = qm != null ? qm.GetActiveQuests() : new List<QuestSO>();
+        var activeQuests = qm != null ? qm.GetTopLevelActiveQuests() : new List<QuestSO>();
 
         if (questSO != null && questSO != noAvailableQuestSO && qm != null && qm.IsQuestAccepted(questSO))
         {
@@ -76,6 +141,10 @@ public class QuestLogUI : MonoBehaviour
         else if (activeQuests.Count > 0)
         {
             HandleQuestClicked(activeQuests[0]);
+        }
+        else if (qm != null && qm.GetLockedQuests().Count > 0)
+        {
+            HandleQuestClicked(qm.GetLockedQuests()[0]);
         }
         else if (noAvailableQuestSO != null)
         {
@@ -87,6 +156,14 @@ public class QuestLogUI : MonoBehaviour
     {
         var qm = QuestManager.Instance;
         if (incomingQuestSO == null || qm == null) return;
+
+        isTurnInMode = false;
+        activeTurnInQuest = null;
+
+        if (!qm.IsQuestAccepted(incomingQuestSO) && !qm.IsQuestHandedIn(incomingQuestSO) && qm.IsQuestLocked(incomingQuestSO, out _))
+        {
+            qm.RecordDiscoveredLockedQuest(incomingQuestSO);
+        }
 
         RefreshQuestList();
 
@@ -112,6 +189,8 @@ public class QuestLogUI : MonoBehaviour
         if (incomingQuestSO == null || qm == null) return;
 
         isOfferMode = false;
+        isTurnInMode = true;
+        activeTurnInQuest = incomingQuestSO;
         RefreshQuestList();
         HandleQuestClicked(incomingQuestSO);
         OpenQuestCanvas();
@@ -121,8 +200,17 @@ public class QuestLogUI : MonoBehaviour
     {
         var qm = QuestManager.Instance;
         if (questSO == null || questSO == noAvailableQuestSO || qm == null) return;
+        if (qm.IsQuestLocked(questSO, out string reason))
+        {
+            qm.RecordDiscoveredLockedQuest(questSO);
+            GameToastUI.Show("QUEST LOCKED", reason);
+            RefreshQuestList();
+            return;
+        }
 
         isOfferMode = false;
+        isTurnInMode = false;
+        activeTurnInQuest = null;
         qm.AcceptQuest(questSO);
 
         RefreshQuestList();
@@ -132,6 +220,8 @@ public class QuestLogUI : MonoBehaviour
     public void OnDeclineQuestClicked()
     {
         isOfferMode = false;
+        isTurnInMode = false;
+        activeTurnInQuest = null;
         CloseQuestCanvas();
     }
 
@@ -140,10 +230,27 @@ public class QuestLogUI : MonoBehaviour
         var qm = QuestManager.Instance;
         if (questSO == null || questSO == noAvailableQuestSO || qm == null) return;
 
+        // Enforce in-person NPC hand-in (cannot complete remotely from [J] Quest Log!)
+        if (!isTurnInMode || questSO != activeTurnInQuest)
+        {
+            string who = ResolveTurnInNpcName(questSO);
+            GameToastUI.Show("RETURN TO NPC", "Deliver to " + who + " to complete this quest.");
+            return;
+        }
+
+        if (qm.TryGetBusyConflict(questSO, out ActorSO busyActor, out QuestSO blocker))
+        {
+            string who = busyActor != null ? busyActor.actorName : "An NPC";
+            GameToastUI.Show("NPC BUSY", who + " is currently occupied in \"" + blocker.questName + "\".");
+            return;
+        }
+
         if (qm.CompleteQuest(questSO))
         {
+            isTurnInMode = false;
+            activeTurnInQuest = null;
             RefreshQuestList();
-            var remaining = qm.GetActiveQuests();
+            var remaining = qm.GetTopLevelActiveQuests();
             if (remaining.Count > 0)
                 HandleQuestClicked(remaining[0]);
             else if (noAvailableQuestSO != null)
@@ -167,17 +274,193 @@ public class QuestLogUI : MonoBehaviour
 
     public void RefreshQuestList()
     {
+        EnsureSlotPool();
         var qm = QuestManager.Instance;
-        if (qm == null || questLogSlots == null) return;
+        if (qm == null || dynamicSlotPool.Count == 0) return;
 
-        List<QuestSO> activeQuests = qm.GetActiveQuests();
-        for (int i = 0; i < questLogSlots.Length; i++)
+        int slotIdx = 0;
+        List<QuestSO> topActive = qm.GetTopLevelActiveQuests();
+
+        for (int i = 0; i < topActive.Count; i++)
         {
-            if (questLogSlots[i] == null) continue;
-            if (i < activeQuests.Count)
-                questLogSlots[i].SetQuest(activeQuests[i]);
+            QuestSO q = topActive[i];
+            if (q == null) continue;
+
+            if (q.HasSubQuests)
+            {
+                string key = SaveAssetRegistry.GetQuestKey(q);
+                bool isCollapsed = collapsedParentIds.Contains(key);
+
+                int doneSubs = 0;
+                var visibleSubs = new List<QuestSO>();
+                for (int s = 0; s < q.subQuests.Count; s++)
+                {
+                    QuestSO sub = q.subQuests[s];
+                    if (sub == null) continue;
+                    bool subDone = qm.IsQuestHandedIn(sub);
+                    bool subActive = qm.IsQuestAccepted(sub);
+                    if (subDone) doneSubs++;
+                    if (subDone || subActive || s <= doneSubs)
+                        visibleSubs.Add(sub);
+                }
+
+                bool showChildren = !isCollapsed && visibleSubs.Count > 0;
+                string toggleIcon = isCollapsed ? "[+]" : "[-]";
+
+                QuestLogSlot parentSlot = GetSlotAt(slotIdx++);
+                if (parentSlot != null)
+                {
+                    QuestSO capturedParent = q;
+                    string capturedKey = key;
+                    parentSlot.SetTreeEntry(
+                        capturedParent,
+                        toggleIcon + "  " + q.questName,
+                        doneSubs + "/" + q.subQuests.Count,
+                        new Color(1.00f, 0.90f, 0.44f, 1f),
+                        new Color(0.84f, 0.94f, 1.00f, 1f),
+                        new Color(1.00f, 0.97f, 0.88f, 1f),
+                        isChildNode: false,
+                        isLastChild: true,
+                        isExpandedParent: showChildren,
+                        onClickOverride: () =>
+                        {
+                            if (collapsedParentIds.Contains(capturedKey))
+                                collapsedParentIds.Remove(capturedKey);
+                            else
+                                collapsedParentIds.Add(capturedKey);
+
+                            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+                            RefreshQuestList();
+                            HandleQuestClicked(capturedParent);
+                        });
+                }
+
+                if (showChildren)
+                {
+                    for (int c = 0; c < visibleSubs.Count; c++)
+                    {
+                        QuestSO sub = visibleSubs[c];
+                        bool isLast = (c == visibleSubs.Count - 1);
+                        bool subDone = qm.IsQuestHandedIn(sub);
+                        bool subActive = qm.IsQuestAccepted(sub);
+
+                        string subBadge = subDone ? "SAVED" : (subActive ? "ACTIVE" : "NEXT");
+                        Color subCol = subDone
+                            ? new Color(0.58f, 0.92f, 0.66f, 1f)
+                            : (subActive ? Color.white : new Color(0.76f, 0.78f, 0.84f, 0.92f));
+
+                        QuestLogSlot subSlot = GetSlotAt(slotIdx++);
+                        if (subSlot == null) continue;
+
+                        QuestSO capturedSub = sub;
+                        subSlot.SetTreeEntry(
+                            capturedSub,
+                            sub.questName,
+                            subBadge,
+                            subCol,
+                            subCol,
+                            new Color(0.92f, 0.94f, 0.98f, 0.96f),
+                            isChildNode: true,
+                            isLastChild: isLast,
+                            isExpandedParent: false,
+                            onClickOverride: () =>
+                            {
+                                if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+                                HandleQuestClicked(capturedSub);
+                            });
+                    }
+                }
+            }
             else
-                questLogSlots[i].ClearSlot();
+            {
+                QuestLogSlot slot = GetSlotAt(slotIdx++);
+                if (slot != null)
+                {
+                    bool busy = qm.TryGetBusyConflict(q, out _, out _);
+                    Color titleCol = busy
+                        ? new Color(1.00f, 0.78f, 0.36f, 1f)
+                        : (q.UsesGoldenMarker() ? new Color(1.00f, 0.90f, 0.48f, 1f) : Color.white);
+                    string badge = busy ? "BUSY" : ("LV. " + q.EffectiveRequiredLevel);
+                    Color badgeCol = busy ? new Color(1.00f, 0.74f, 0.34f, 1f) : new Color(0.86f, 0.90f, 0.96f, 1f);
+
+                    QuestSO capturedQ = q;
+                    slot.SetTreeEntry(
+                        capturedQ,
+                        q.questName,
+                        badge,
+                        titleCol,
+                        badgeCol,
+                        Color.white,
+                        isChildNode: false,
+                        isLastChild: true,
+                        isExpandedParent: false,
+                        onClickOverride: () => HandleQuestClicked(capturedQ));
+                }
+            }
+        }
+
+        List<QuestSO> lockedQuests = qm.GetLockedQuests();
+        if (lockedQuests.Count > 0)
+        {
+            bool showLockedChildren = lockedSectionExpanded && lockedQuests.Count > 0;
+            QuestLogSlot hdrSlot = GetSlotAt(slotIdx++);
+            if (hdrSlot != null)
+            {
+                string hdrArrow = lockedSectionExpanded ? "[-]" : "[+]";
+                hdrSlot.SetTreeEntry(
+                    null,
+                    hdrArrow + "  LOCKED QUESTS (" + lockedQuests.Count + ")",
+                    "LOCKED",
+                    new Color(1.00f, 0.56f, 0.52f, 1f),
+                    new Color(1.00f, 0.56f, 0.52f, 1f),
+                    new Color(0.86f, 0.78f, 0.78f, 0.95f),
+                    isChildNode: false,
+                    isLastChild: true,
+                    isExpandedParent: showLockedChildren,
+                    onClickOverride: () =>
+                    {
+                        lockedSectionExpanded = !lockedSectionExpanded;
+                        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+                        RefreshQuestList();
+                    });
+            }
+
+            if (showLockedChildren)
+            {
+                for (int i = 0; i < lockedQuests.Count; i++)
+                {
+                    QuestSO lq = lockedQuests[i];
+                    bool isLast = (i == lockedQuests.Count - 1);
+                    QuestLogSlot lSlot = GetSlotAt(slotIdx++);
+                    if (lSlot == null) continue;
+
+                    QuestSO capturedLocked = lq;
+                    lSlot.SetTreeEntry(
+                        capturedLocked,
+                        lq.questName,
+                        "REQ LV." + lq.EffectiveRequiredLevel,
+                        new Color(0.92f, 0.80f, 0.80f, 1f),
+                        new Color(1.00f, 0.56f, 0.52f, 1f),
+                        new Color(0.85f, 0.82f, 0.84f, 0.94f),
+                        isChildNode: true,
+                        isLastChild: isLast,
+                        isExpandedParent: false,
+                        onClickOverride: () =>
+                        {
+                            isOfferMode = false;
+                            isTurnInMode = false;
+                            activeTurnInQuest = null;
+                            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+                            HandleQuestClicked(capturedLocked);
+                        });
+                }
+            }
+        }
+
+        for (int i = slotIdx; i < dynamicSlotPool.Count; i++)
+        {
+            if (dynamicSlotPool[i] != null)
+                dynamicSlotPool[i].ClearSlot();
         }
     }
 
@@ -185,17 +468,75 @@ public class QuestLogUI : MonoBehaviour
     {
         if (clickedQuest == null) return;
 
+        // Switching to a different quest cancels NPC turn-in context so you cannot remote-complete another quest
+        if (isTurnInMode && clickedQuest != activeTurnInQuest)
+        {
+            isTurnInMode = false;
+            activeTurnInQuest = null;
+        }
+
         this.questSO = clickedQuest;
         if (questNameText != null) questNameText.text = questSO.questName;
-        if (questDescriptionText != null) questDescriptionText.text = questSO.description;
 
         var qm = QuestManager.Instance;
         questTracker = qm != null ? qm.GetActiveTracker(questSO.questId) : null;
+
+        if (questDescriptionText != null)
+        {
+            StringBuilder sb = new StringBuilder();
+            bool isPlaceholder = questSO == noAvailableQuestSO || questSO.questName == "No Quest Available";
+
+            if (!isPlaceholder && qm != null)
+            {
+                bool isDone = qm.IsQuestHandedIn(questSO);
+                bool isAcc = qm.IsQuestAccepted(questSO);
+
+                if (isDone)
+                {
+                    sb.AppendLine("<color=#6EFF9A>Chapter Completed & Saved</color>");
+                }
+                else if (!isAcc && qm.IsQuestLocked(questSO, out string lockReason))
+                {
+                    sb.AppendLine("<color=#FF746E>" + lockReason + "</color>");
+                }
+
+                if (!isDone && qm.TryGetBusyConflict(questSO, out ActorSO busyActor, out QuestSO blocker))
+                {
+                    string who = busyActor != null ? busyActor.actorName : "An NPC";
+                    sb.AppendLine("<color=#FFD466>NPC Busy: " + who + " is currently in \"" + blocker.questName + "\"</color>");
+                }
+
+                if (!isDone && isAcc && qm.IsQuestComplete(questSO) && (!isTurnInMode || questSO != activeTurnInQuest))
+                {
+                    string npcName = ResolveTurnInNpcName(questSO);
+                    sb.AppendLine("<color=#FFD95A>Objectives Complete! Return to " + npcName + " to turn in.</color>");
+                }
+
+                if (!isDone && questSO.isEscortQuest && isAcc)
+                {
+                    int cp = qm.GetEscortCheckpointIndex(questSO);
+                    string cpTxt = cp >= 0 ? ("Save Point " + (cp + 1) + " Reached") : "Start of Route";
+                    sb.AppendLine("<color=#6CEEFF>Escort Checkpoint: " + cpTxt + "</color>");
+                }
+
+                if (sb.Length > 0) sb.AppendLine();
+            }
+
+            sb.Append(questSO.description);
+            questDescriptionText.text = sb.ToString();
+        }
 
         DisplayObjectives();
         DisplayRewards();
         UpdateActionButtons();
         SetCanvasState(detailsCanvasGroup, true);
+    }
+
+    private static string ResolveTurnInNpcName(QuestSO q)
+    {
+        if (q != null && q.involvedActors != null && q.involvedActors.Count > 0 && q.involvedActors[0] != null)
+            return q.involvedActors[0].actorName;
+        return "the quest giver";
     }
 
     private void UpdateActionButtons()
@@ -213,17 +554,22 @@ public class QuestLogUI : MonoBehaviour
         }
 
         bool isAccepted = qm.IsQuestAccepted(questSO);
-        bool isReadyToTurnIn = isAccepted && qm.IsQuestComplete(questSO);
         bool isHandedIn = qm.IsQuestHandedIn(questSO);
+        bool isLocked = !isAccepted && !isHandedIn && qm.IsQuestLocked(questSO, out _);
+        bool isBusy = qm.TryGetBusyConflict(questSO, out _, out _);
+        bool isReadyToTurnIn = isAccepted && qm.IsQuestComplete(questSO) && !isBusy;
 
-        SetCanvasState(acceptCanvasGroup, isOfferMode && !isAccepted && !isHandedIn);
+        // COMPLETE button ONLY appears when actively talking to the turn-in NPC!
+        bool canCompleteNow = isTurnInMode && questSO == activeTurnInQuest && isReadyToTurnIn;
+
+        SetCanvasState(acceptCanvasGroup, isOfferMode && !isAccepted && !isHandedIn && !isLocked);
         SetCanvasState(declineCanvasGroup, isOfferMode && !isAccepted && !isHandedIn);
-        SetCanvasState(completeCanvasGroup, isReadyToTurnIn);
-        SetCanvasState(trackCanvasGroup, isAccepted && !isHandedIn);
+        SetCanvasState(completeCanvasGroup, canCompleteNow);
+        SetCanvasState(trackCanvasGroup, isAccepted && !isHandedIn && !isBusy);
 
         if (trackButtonText != null && isAccepted)
         {
-            bool isTracked = qm.TrackedQuest == questSO;
+            bool isTracked = qm.TrackedQuest == questSO || (questSO.HasSubQuests && qm.TrackedQuest == qm.GetActiveSubQuest(questSO));
             trackButtonText.text = isTracked ? "TRACKING" : "TRACK";
         }
     }
@@ -234,10 +580,26 @@ public class QuestLogUI : MonoBehaviour
 
         int slotIndex = 0;
         var qm = QuestManager.Instance;
+        bool alreadyHandedIn = qm != null && qm.IsQuestHandedIn(questSO);
+
+        if (questSO.HasSubQuests && qm != null)
+        {
+            for (int i = 0; i < questSO.subQuests.Count && slotIndex < questObjectiveSlots.Length; i++)
+            {
+                QuestSO sub = questSO.subQuests[i];
+                if (sub == null) continue;
+                bool done = alreadyHandedIn || qm.IsQuestHandedIn(sub);
+                bool active = !done && qm.IsQuestAccepted(sub);
+                string status = done ? "Complete" : (active ? "Active" : "Locked");
+                questObjectiveSlots[slotIndex].gameObject.SetActive(true);
+                questObjectiveSlots[slotIndex].RefreshObjectives("Ch. " + (i + 1) + ": " + sub.questName, status, done);
+                slotIndex++;
+            }
+        }
 
         if (questSO.isEscortQuest && slotIndex < questObjectiveSlots.Length)
         {
-            bool arrived = qm != null && qm.IsEscortArrived(questSO);
+            bool arrived = alreadyHandedIn || (qm != null && qm.IsEscortArrived(questSO));
             string desc = string.IsNullOrWhiteSpace(questSO.escortObjectiveDescription)
                 ? "Escort companion safely to the destination"
                 : questSO.escortObjectiveDescription;
@@ -247,28 +609,20 @@ public class QuestLogUI : MonoBehaviour
             slotIndex++;
         }
 
-        if (!string.IsNullOrEmpty(questSO.targetMonsterId) && questSO.requiredAmount > 0 && slotIndex < questObjectiveSlots.Length)
-        {
-            string progress = questTracker != null
-                ? questTracker.GetProgressText()
-                : $"0/{questSO.requiredAmount}";
-            bool isComplete = questTracker != null && questTracker.IsGoalReached();
-
-            questObjectiveSlots[slotIndex].gameObject.SetActive(true);
-            questObjectiveSlots[slotIndex].RefreshObjectives(
-                $"Defeat {questSO.requiredAmount} {questSO.targetMonsterId}",
-                progress,
-                isComplete
-            );
-            slotIndex++;
-        }
-
         if (questSO.objectives != null && qm != null)
         {
             for (int i = 0; i < questSO.objectives.Count && slotIndex < questObjectiveSlots.Length; i++)
             {
                 var objective = questSO.objectives[i];
                 if (objective == null) continue;
+
+                if (alreadyHandedIn)
+                {
+                    questObjectiveSlots[slotIndex].gameObject.SetActive(true);
+                    questObjectiveSlots[slotIndex].RefreshObjectives(objective.description, "Complete", true);
+                    slotIndex++;
+                    continue;
+                }
 
                 qm.UpdateObjectiveProgress(questSO, objective);
 
@@ -280,6 +634,30 @@ public class QuestLogUI : MonoBehaviour
                 questObjectiveSlots[slotIndex].RefreshObjectives(objective.description, progress, isComplete);
                 slotIndex++;
             }
+        }
+
+        if (!string.IsNullOrEmpty(questSO.targetMonsterId) && questSO.requiredAmount > 0 && slotIndex < questObjectiveSlots.Length)
+        {
+            string progress;
+            bool isComplete;
+            if (alreadyHandedIn)
+            {
+                progress = "Complete";
+                isComplete = true;
+            }
+            else
+            {
+                progress = questTracker != null ? questTracker.GetProgressText() : ("0/" + questSO.requiredAmount);
+                isComplete = questTracker != null && questTracker.IsGoalReached();
+            }
+
+            questObjectiveSlots[slotIndex].gameObject.SetActive(true);
+            questObjectiveSlots[slotIndex].RefreshObjectives(
+                "Defeat " + questSO.requiredAmount + " " + questSO.targetMonsterId,
+                progress,
+                isComplete
+            );
+            slotIndex++;
         }
 
         for (; slotIndex < questObjectiveSlots.Length; slotIndex++)
@@ -295,7 +673,6 @@ public class QuestLogUI : MonoBehaviour
 
         int slotIndex = 0;
 
-        // Show EXP reward inside the Reward Box whenever the quest grants EXP
         if (questSO != null && questSO.expReward > 0 && slotIndex < questRewardSlots.Length && questRewardSlots[slotIndex] != null)
         {
             questRewardSlots[slotIndex].DisplayExpReward(expRewardIcon, questSO.expReward);
@@ -333,6 +710,8 @@ public class QuestLogUI : MonoBehaviour
 
     private void CloseQuestCanvas()
     {
+        isTurnInMode = false;
+        activeTurnInQuest = null;
         if (UIManager.Instance != null)
             UIManager.Instance.CloseQuestPanel();
         else

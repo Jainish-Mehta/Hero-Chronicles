@@ -16,9 +16,9 @@ MonoBehaviour:
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: Not Now
   - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}
-    text: Sad to hear that anyways for your route go to Mountain Land (South of Enemy
-      Base) then to Floating Island (SE of Mountain Land), and from there go West
-      You will reach to Ship Harbour.
+    text: Sad to hear that anyways for your route go to Stormridge (South of Redfang
+      Camp) then to Shattered Skyreach (SE of Stormridge), and from there go West
+      You will reach to Tidewatch Port.
   - actor: {fileID: 11400000, guid: 90def920bd84f5440a7328c3d376265d, type: 2}
     text: ok
   - actor: {fileID: 11400000, guid: cf4710a9448c5134c9771c692519581b, type: 2}

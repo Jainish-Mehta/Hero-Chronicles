@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 public class ShopInteraction : MonoBehaviour
 {
@@ -11,11 +10,20 @@ public class ShopInteraction : MonoBehaviour
     public ShopManager shopManager;
     public ShopMode shopMode = ShopMode.BuyOnlyShop;
 
+    [Header("Merchant Identity")]
+    [Tooltip("Stable unique ID used for daily buyback limits (e.g. 'hearthvale_merchant').")]
+    public string merchantId = "";
+    [Tooltip("Shown on [F] prompt & Merchant header (e.g. 'Tolan' -> 'MERCHANT - TOLAN').")]
+    public string merchantDisplayName = "";
+
     [SerializeField] public List<ShopItems> shopItems;
     [SerializeField] public List<ShopItems> shopWeapons;
     [SerializeField] public List<ShopItems> shopArmours;
 
     private bool playerInRange;
+
+    public string EffectiveMerchantId =>
+        string.IsNullOrWhiteSpace(merchantId) ? gameObject.name : merchantId.Trim();
 
     private void Start()
     {
@@ -37,8 +45,21 @@ public class ShopInteraction : MonoBehaviour
     private bool CanOpenShopNow()
     {
         return playerInRange &&
-               currentShopInteraction == this &&
                (shopManager == null || !shopManager.isShopOpen);
+    }
+
+    private string GetInteractPromptLabel()
+    {
+        if (shopMode == ShopMode.MaterialMerchant)
+        {
+            return string.IsNullOrWhiteSpace(merchantDisplayName)
+                ? "MERCHANT"
+                : "MERCHANT  -  " + merchantDisplayName.Trim().ToUpperInvariant();
+        }
+
+        return string.IsNullOrWhiteSpace(merchantDisplayName)
+            ? "OPEN SHOP"
+            : "OPEN  -  " + merchantDisplayName.Trim().ToUpperInvariant();
     }
 
     private void Update()
@@ -60,8 +81,9 @@ public class ShopInteraction : MonoBehaviour
 
         if (shopManager != null)
         {
-            shopManager.SetShopMode(shopMode);
-            OpenItemShop();
+            shopManager.SetShopMode(shopMode, merchantDisplayName, EffectiveMerchantId);
+            if (shopMode != ShopMode.MaterialMerchant)
+                OpenItemShop();
             shopManager.ToggleShop(true);
             if (shopManager.canvasGroup != null)
             {
@@ -105,7 +127,7 @@ public class ShopInteraction : MonoBehaviour
             InteractPromptUI.RegisterTarget(
                 this,
                 InteractPromptUI.PromptKind.Shop,
-                () => "OPEN SHOP",
+                GetInteractPromptLabel,
                 TriggerShopOpen,
                 CanOpenShopNow);
         }

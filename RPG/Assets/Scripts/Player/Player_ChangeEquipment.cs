@@ -1,3 +1,5 @@
+using UnityEngine.EventSystems;
+using TMPro;
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -55,6 +57,7 @@ public class Player_ChangeEquipment : MonoBehaviour
 
     private void Update()
     {
+        if (PauseManager.IsPaused || IsTypingInUiInputField()) return;
         if (Keyboard.current == null) return;
 
         if (Keyboard.current.digit1Key.wasPressedThisFrame)
@@ -186,5 +189,14 @@ public class Player_ChangeEquipment : MonoBehaviour
         if (animator.layerCount > 0) animator.SetLayerWeight(0, 1f);
         if (animator.layerCount > 1) animator.SetLayerWeight(1, bowWeight);
         if (animator.layerCount > 2) animator.SetLayerWeight(2, spearWeight);
+    }
+
+    private static bool IsTypingInUiInputField()
+    {
+        if (EventSystem.current == null) return false;
+        GameObject sel = EventSystem.current.currentSelectedGameObject;
+        if (sel == null) return false;
+        return sel.GetComponent<TMP_InputField>() != null ||
+               sel.GetComponentInParent<TMP_InputField>() != null;
     }
 }

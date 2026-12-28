@@ -12,7 +12,8 @@ public class NPCQuestMarker : MonoBehaviour
         AvailableBlue = 2,       // Blue ! (Quick / Regular quest)
         ReadyTurnInGold = 3,     // Gold ? (Long / Mid quest ready)
         ReadyTurnInBlue = 4,     // Blue ? (Quick / Regular quest ready)
-        InProgressGrey = 5       // Grey ? (In progress)
+        InProgressGrey = 5,      // Grey ? (In progress)
+        LockedGrey = 6           // Dimmed Grey ! (Level/prereq locked)
     }
 
     [Header("Layout")]
@@ -139,6 +140,12 @@ public class NPCQuestMarker : MonoBehaviour
                 symbolText.color = inProgressGreyColor;
                 break;
 
+            case MarkerVisualState.LockedGrey:
+                markerRoot.gameObject.SetActive(true);
+                symbolText.text = "!";
+                symbolText.color = new Color(0.68f, 0.70f, 0.75f, 0.85f);
+                break;
+
             default:
                 markerRoot.gameObject.SetActive(false);
                 break;
@@ -156,6 +163,7 @@ public class NPCQuestMarker : MonoBehaviour
         bool hasAvailableGold = false;
         bool hasAvailableBlue = false;
         bool hasInProgress = false;
+        bool hasLocked = false;
 
         if (questBoard != null)
         {
@@ -194,12 +202,28 @@ public class NPCQuestMarker : MonoBehaviour
                 }
 
                 QuestSO offer = convo.questSOToTrigger;
+                if (offer == null && convo.dialogueOptions != null)
+                {
+                    for (int o = 0; o < convo.dialogueOptions.Length; o++)
+                    {
+                        DialogueOption opt = convo.dialogueOptions[o];
+                        if (opt != null && opt.nextDialogue != null && opt.nextDialogue.questSOToTrigger != null)
+                        {
+                            offer = opt.nextDialogue.questSOToTrigger;
+                            break;
+                        }
+                    }
+                }
                 if (IsValidQuest(offer) && !qm.IsQuestAccepted(offer) && !qm.IsQuestHandedIn(offer))
                 {
                     if (convo.isConditionMet())
                     {
-                        if (offer.UsesGoldenMarker()) hasAvailableGold = true;
-                        else hasAvailableBlue = true;
+                        if (qm.IsQuestLocked(offer, out _))
+                            hasLocked = true;
+                        else if (offer.UsesGoldenMarker())
+                            hasAvailableGold = true;
+                        else
+                            hasAvailableBlue = true;
                     }
                 }
             }
@@ -226,6 +250,7 @@ public class NPCQuestMarker : MonoBehaviour
         if (hasAvailableGold) return MarkerVisualState.AvailableGold;
         if (hasAvailableBlue) return MarkerVisualState.AvailableBlue;
         if (hasInProgress) return MarkerVisualState.InProgressGrey;
+        if (hasLocked) return MarkerVisualState.LockedGrey;
         return MarkerVisualState.Hidden;
     }
 

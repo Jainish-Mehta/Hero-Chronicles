@@ -25,11 +25,11 @@ MonoBehaviour:
   requiredActors: []
   requiredLocations: []
   requiredItems: []
-  requiredQuestSO: {fileID: 0}
+  requiredQuestSO: {fileID: 11400000, guid: ef3cdaa10c776a74dbf796cc4b9e00e2, type: 2}
   soQuestRequirementState: 0
-  requiredQuestId: Meeting with Rio
+  requiredQuestId: 
   stringQuestRequirementState: 2
-  priority: 5
+  priority: 14
   questSOToTrigger: {fileID: 11400000, guid: ef3cdaa10c776a74dbf796cc4b9e00e2, type: 2}
   soTriggerState: 1
   questIdToTrigger: 

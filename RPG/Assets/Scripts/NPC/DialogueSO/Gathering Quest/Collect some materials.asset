@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
   - actor: {fileID: 11400000, guid: c3da93869ec6b7243b9e065048de735b, type: 2}
-    text: Collect a steak and bone from monster
+    text: Could you spare a hand? Bring me 2 Steak and 1 Bone for the watchmen, and
+      I'll pay you well.
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []

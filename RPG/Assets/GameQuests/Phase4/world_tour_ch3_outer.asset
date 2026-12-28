@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45e951b311fe10245a29dfba3c74fb1b, type: 3}
+  m_Name: world_tour_ch3_outer
+  m_EditorClassIdentifier: Assembly-CSharp::QuestSO
+  questId: world_tour_ch3_outer
+  questName: The Outer Isles Circuit
+  questLevel: 2
+  description: Chart Stormridge, Shattered Skyreach, and Tidewatch Port, then return
+    to Alec in Hearthvale Crossing to complete the realm atlas.
+  lengthTier: 3
+  requiredPlayerLevel: 2
+  prerequisiteQuest: {fileID: 0}
+  parentQuest: {fileID: 11400000, guid: 0eefd86d64f84dc41944fd34a77baad3, type: 2}
+  subQuests: []
+  involvedActors:
+  - {fileID: 11400000, guid: 3e4f6af128f80df4fb0fa4b841714cc0, type: 2}
+  targetMonsterId: 
+  requiredAmount: 0
+  expReward: 36
+  rewardItems:
+  - item: {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
+    amount: 30
+  - item: {fileID: 11400000, guid: 52a69f78e6f204d4596fb7a8c4933d4c, type: 2}
+    amount: 2
+  objectives:
+  - description: Chart Stormridge
+    target: {fileID: 11400000, guid: 26f88f43fade23245a806fd7e48b0dd4, type: 2}
+    requiredAmount: 1
+    currentAmount: 0
+  - description: Chart Shattered Skyreach
+    target: {fileID: 11400000, guid: f0bbf527ca0a36e4fa805dbf07aebb61, type: 2}
+    requiredAmount: 1
+    currentAmount: 0
+  - description: Chart Tidewatch Port
+    target: {fileID: 11400000, guid: 18f6880e64bc00e4cbe11be2fedd845b, type: 2}
+    requiredAmount: 1
+    currentAmount: 0
+  isEscortQuest: 0
+  isRepeatableOrDaily: 0
+  escortActor: {fileID: 0}
+  escortNpcNameOverride: 
+  escortDestinationLocation: {fileID: 0}
+  escortDestinationPoint: {x: 0, y: 0}
+  escortArrivalRadius: 3.2
+  escortObjectiveDescription: Escort companion safely to the destination
+  escortMaxHealth: 60
+  escortCheckpoints: []
+  escortAmbushZones: []

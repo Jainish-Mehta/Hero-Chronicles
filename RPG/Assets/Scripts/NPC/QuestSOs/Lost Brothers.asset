@@ -13,16 +13,28 @@ MonoBehaviour:
   m_Name: Lost Brothers
   m_EditorClassIdentifier: Assembly-CSharp::QuestSO
   questId: LostBrothers
-  questName: Lost Brothers
-  questLevel: 1
-  description: 'Find Purple Bob''s missing brothers: Blue Bob and Red Bob.'
+  questName: The Scattered Bob Brothers
+  questLevel: 2
+  description: When the Redfang alarm bells rang, Purple Bob got separated from his
+    brothers. Locate Blue Bob first, then speak with Red Bob and return to Purple
+    Bob.
   lengthTier: 3
+  requiredPlayerLevel: 2
+  prerequisiteQuest: {fileID: 0}
+  parentQuest: {fileID: 0}
+  subQuests: []
+  involvedActors:
+  - {fileID: 11400000, guid: d50280b64d8fbf2418688a2c18f809d6, type: 2}
+  - {fileID: 11400000, guid: 90ad3bdb49602bd4a91e36ffe7bdb419, type: 2}
+  - {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
   targetMonsterId: 
   requiredAmount: 0
-  expReward: 15
+  expReward: 26
   rewardItems:
   - item: {fileID: 11400000, guid: b2a2ebea52cfb6b4eb475bf849d706db, type: 2}
-    amount: 3
+    amount: 22
+  - item: {fileID: 11400000, guid: 52a69f78e6f204d4596fb7a8c4933d4c, type: 2}
+    amount: 2
   - item: {fileID: 11400000, guid: f755ff077df78394ab2903f9ad43ca9e, type: 2}
     amount: 2
   objectives:
@@ -35,9 +47,13 @@ MonoBehaviour:
     requiredAmount: 1
     currentAmount: 0
   isEscortQuest: 0
+  isRepeatableOrDaily: 0
   escortActor: {fileID: 0}
   escortNpcNameOverride: 
   escortDestinationLocation: {fileID: 0}
   escortDestinationPoint: {x: 0, y: 0}
   escortArrivalRadius: 3.2
   escortObjectiveDescription: Escort companion safely to the destination
+  escortMaxHealth: 60
+  escortCheckpoints: []
+  escortAmbushZones: []

@@ -100,29 +100,40 @@ public class Enemy_Combat : MonoBehaviour
             if (hit == null || hit.isTrigger) continue;
 
             GameObject playerObj = ResolvePlayerObject(hit);
-            if (playerObj == null) continue;
-
-            if (requireSameElevation && !Enemy_Movement.IsSameElevation(transform, playerObj.transform, elevationSortingThreshold))
+            if (playerObj != null)
             {
-                if (logAttackChecks)
-                    Debug.Log($"[Enemy_Combat] {name} swing ({source}) blocked: target on different elevation.");
+                if (requireSameElevation && !Enemy_Movement.IsSameElevation(transform, playerObj.transform, elevationSortingThreshold))
+                    continue;
+
+                if (requireTargetInFront && !IsTargetInsideFlameArc(playerObj.transform, origin))
+                    continue;
+
+                if (DealHitToPlayer(playerObj))
+                {
+                    hasHitThisSwing = true;
+                    if (logAttackChecks)
+                        Debug.Log("[Enemy_Combat] " + name + " HIT " + playerObj.name + " via " + source + " for " + damage + " dmg.");
+                }
                 return;
             }
 
-            if (requireTargetInFront && !IsTargetInsideFlameArc(playerObj.transform, origin))
+            EscortCompanion escortComp = hit.GetComponentInParent<EscortCompanion>();
+            if (escortComp != null && escortComp.IsVulnerableToEnemies)
             {
-                if (logAttackChecks)
-                    Debug.Log($"[Enemy_Combat] {name} swing ({source}, t={normTime:F2}) dodged: player outside front/vertical flame arc.");
+                if (requireSameElevation && !Enemy_Movement.IsSameElevation(transform, escortComp.transform, elevationSortingThreshold))
+                    continue;
+
+                if (requireTargetInFront && !IsTargetInsideFlameArc(escortComp.transform, origin))
+                    continue;
+
+                if (Time.time >= nextHitTime)
+                {
+                    nextHitTime = Time.time + hitCooldown;
+                    escortComp.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(damage)), transform);
+                    hasHitThisSwing = true;
+                }
                 return;
             }
-
-            if (DealHitToPlayer(playerObj))
-            {
-                hasHitThisSwing = true;
-                if (logAttackChecks)
-                    Debug.Log($"[Enemy_Combat] {name} HIT {playerObj.name} via {source} (clip='{activeClip}', t={normTime:F2}) for {damage} dmg.");
-            }
-            return;
         }
 
         if (logAttackChecks)

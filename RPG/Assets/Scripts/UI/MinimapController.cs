@@ -73,6 +73,9 @@ public class MinimapController : MonoBehaviour
         {
             minimapCamera.orthographic = true;
             minimapCamera.orthographicSize = minimapOrthoSize;
+            int mapHiddenLayer = LayerMask.NameToLayer("MapHidden");
+            if (mapHiddenLayer >= 0)
+                minimapCamera.cullingMask &= ~(1 << mapHiddenLayer);
         }
 
         if (minimapOpenButton != null)
@@ -443,22 +446,53 @@ public class MinimapController : MonoBehaviour
 
     private static string BuildQuestSummaryLine(QuestManager qm, QuestSO quest)
     {
+        if (quest == null) return "";
+        if (quest.HasSubQuests)
+        {
+            QuestSO activeSub = qm.GetActiveSubQuest(quest);
+            if (activeSub != null) quest = activeSub;
+        }
+
         if (qm.IsQuestComplete(quest))
-            return "<color=#FFD95A>Ready to turn in!</color>";
+        {
+            string turnInWho = (quest.involvedActors != null && quest.involvedActors.Count > 0 && quest.involvedActors[0] != null)
+                ? quest.involvedActors[0].actorName
+                : "";
+            return string.IsNullOrEmpty(turnInWho)
+                ? "<color=#FFD95A>Ready to turn in!</color>"
+                : "<color=#FFD95A>Report to " + turnInWho + "</color>";
+        }
 
         if (quest.isEscortQuest && !qm.IsEscortArrived(quest))
         {
             string destName = quest.escortDestinationLocation != null
                 ? quest.escortDestinationLocation.displayName
                 : "Destination";
-            return $"<color=#6CEEFF>Escort to {destName}</color>";
+            return "<color=#6CEEFF>Escort to " + destName + "</color>";
+        }
+
+        // Prioritize unvisited Location & Actor objectives before kill count
+        if (quest.objectives != null)
+        {
+            foreach (var obj in quest.objectives)
+            {
+                if (obj == null) continue;
+                qm.UpdateObjectiveProgress(quest, obj);
+                if (qm.GetCurrentAmount(quest, obj) >= obj.requiredAmount) continue;
+
+                if (obj.TargetLocation != null)
+                    return !string.IsNullOrWhiteSpace(obj.description) ? obj.description : ("Visit " + obj.TargetLocation.displayName);
+
+                if (obj.TargetActor != null)
+                    return !string.IsNullOrWhiteSpace(obj.description) ? obj.description : ("Speak to " + obj.TargetActor.actorName);
+            }
         }
 
         if (!string.IsNullOrEmpty(quest.targetMonsterId) && quest.requiredAmount > 0)
         {
             QuestTracker tracker = qm.GetActiveTracker(quest.questId);
-            string prog = tracker != null ? tracker.GetProgressText() : $"0/{quest.requiredAmount}";
-            return $"{quest.targetMonsterId}: {prog}";
+            string prog = tracker != null ? tracker.GetProgressText() : ("0/" + quest.requiredAmount);
+            return quest.targetMonsterId + ": " + prog;
         }
 
         if (quest.objectives != null)
@@ -471,7 +505,7 @@ public class MinimapController : MonoBehaviour
                 if (prog == "Complete") continue;
 
                 if (obj.TargetItem != null)
-                    return $"{obj.TargetItem.itemName}: {prog}";
+                    return obj.TargetItem.itemName + ": " + prog;
 
                 return prog;
             }
