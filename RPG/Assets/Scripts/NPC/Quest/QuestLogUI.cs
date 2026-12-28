@@ -9,6 +9,9 @@ public class QuestLogUI : MonoBehaviour
     [SerializeField] private QuestObjectiveSlot[] questObjectiveSlots;
     [SerializeField] private QuestRewardSlot[] questRewardSlots;
 
+    [Header("EXP Reward Display Icon")]
+    public Sprite expRewardIcon;
+
     private QuestTracker questTracker;
     private QuestSO questSO;
     private bool isOfferMode;
@@ -232,7 +235,19 @@ public class QuestLogUI : MonoBehaviour
         int slotIndex = 0;
         var qm = QuestManager.Instance;
 
-        if (!string.IsNullOrEmpty(questSO.targetMonsterId) && questSO.requiredAmount > 0)
+        if (questSO.isEscortQuest && slotIndex < questObjectiveSlots.Length)
+        {
+            bool arrived = qm != null && qm.IsEscortArrived(questSO);
+            string desc = string.IsNullOrWhiteSpace(questSO.escortObjectiveDescription)
+                ? "Escort companion safely to the destination"
+                : questSO.escortObjectiveDescription;
+
+            questObjectiveSlots[slotIndex].gameObject.SetActive(true);
+            questObjectiveSlots[slotIndex].RefreshObjectives(desc, arrived ? "Complete" : "Escorting", arrived);
+            slotIndex++;
+        }
+
+        if (!string.IsNullOrEmpty(questSO.targetMonsterId) && questSO.requiredAmount > 0 && slotIndex < questObjectiveSlots.Length)
         {
             string progress = questTracker != null
                 ? questTracker.GetProgressText()
@@ -277,21 +292,34 @@ public class QuestLogUI : MonoBehaviour
     private void DisplayRewards()
     {
         if (questRewardSlots == null) return;
-        int rewardCount = (questSO != null && questSO.rewardItems != null) ? questSO.rewardItems.Count : 0;
 
-        for (int i = 0; i < questRewardSlots.Length; i++)
+        int slotIndex = 0;
+
+        // Show EXP reward inside the Reward Box whenever the quest grants EXP
+        if (questSO != null && questSO.expReward > 0 && slotIndex < questRewardSlots.Length && questRewardSlots[slotIndex] != null)
         {
-            if (questRewardSlots[i] == null) continue;
-            if (i < rewardCount && questSO.rewardItems[i] != null && questSO.rewardItems[i].item != null)
+            questRewardSlots[slotIndex].DisplayExpReward(expRewardIcon, questSO.expReward);
+            questRewardSlots[slotIndex].gameObject.SetActive(true);
+            slotIndex++;
+        }
+
+        if (questSO != null && questSO.rewardItems != null)
+        {
+            for (int i = 0; i < questSO.rewardItems.Count && slotIndex < questRewardSlots.Length; i++)
             {
                 var reward = questSO.rewardItems[i];
-                questRewardSlots[i].DisplayReward(reward.item.icon, reward.amount);
-                questRewardSlots[i].gameObject.SetActive(true);
+                if (reward == null || reward.item == null || questRewardSlots[slotIndex] == null) continue;
+
+                questRewardSlots[slotIndex].DisplayReward(reward.item.icon, reward.amount);
+                questRewardSlots[slotIndex].gameObject.SetActive(true);
+                slotIndex++;
             }
-            else
-            {
-                questRewardSlots[i].gameObject.SetActive(false);
-            }
+        }
+
+        for (; slotIndex < questRewardSlots.Length; slotIndex++)
+        {
+            if (questRewardSlots[slotIndex] != null)
+                questRewardSlots[slotIndex].gameObject.SetActive(false);
         }
     }
 

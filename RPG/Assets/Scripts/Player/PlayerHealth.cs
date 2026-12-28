@@ -42,6 +42,7 @@ public class PlayerHealth : NetworkBehaviour
     private bool HasLocalControl => IsOffline || IsOwner;
 
     public int CurrentHealth => IsOffline ? offlineHealth : netHealth.Value;
+    public bool IsDead => isDead;
 
     private void Awake()
     {
@@ -103,6 +104,49 @@ public class PlayerHealth : NetworkBehaviour
             regenAccumulator -= healAmount;
             ChangeHealth(healAmount, showPassiveRegenPopups);
         }
+    }
+
+    // Called by SaveSystem behind the opaque loader without triggering damage/heal popups
+    public void ApplySavedHealth(int savedHp, bool wasSavedDead)
+    {
+        if (!IsOffline) return;
+        BindLocalReferences();
+
+        if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
+            maxHealth = StatsManager.instance.maxHealth;
+
+        isDead = false;
+        isRespawning = false;
+        regenAccumulator = 0f;
+
+        if (respawnCanvas != null)
+        {
+            respawnCanvas.alpha = 0f;
+            respawnCanvas.blocksRaycasts = false;
+            respawnCanvas.interactable = false;
+        }
+
+        if (wasSavedDead || savedHp <= 0)
+        {
+            offlineHealth = maxHealth;
+            if (respawnPoint != null)
+                MoveAndSnapCamera(respawnPoint.position);
+        }
+        else
+        {
+            offlineHealth = Mathf.Clamp(savedHp, 1, maxHealth);
+        }
+
+        SyncStatsManager(offlineHealth);
+        ToggleVisuals(true);
+        UpdateUI(offlineHealth, playAnim: false);
+        if (StatsManager.instance != null)
+            StatsManager.instance.RefreshHealthUI();
+    }
+
+    public void WarpToSavedPosition(Vector3 targetPos)
+    {
+        MoveAndSnapCamera(targetPos);
     }
 
     public override void OnNetworkSpawn()
@@ -194,9 +238,7 @@ public class PlayerHealth : NetworkBehaviour
         }
 
         if (hpAnim == null && healthText != null)
-        {
             hpAnim = healthText.GetComponent<Animator>();
-        }
 
         if (respawnPoint == null)
         {
@@ -206,9 +248,7 @@ public class PlayerHealth : NetworkBehaviour
         }
 
         if (fadeController == null)
-        {
             fadeController = FindAnyObjectByType<FadeInOut>(FindObjectsInactive.Include);
-        }
 
         GameObject btnObj = GameObject.Find("RespawnButton");
         if (btnObj == null) btnObj = GameObject.Find("Respawn");
@@ -231,9 +271,7 @@ public class PlayerHealth : NetworkBehaviour
     private void SyncStatsManager(int currentHp)
     {
         if (StatsManager.instance != null)
-        {
             StatsManager.instance.currentHealth = Mathf.Clamp(currentHp, 0, StatsManager.instance.maxHealth);
-        }
     }
 
     private void OnHealthChanged(int previousValue, int newValue)
@@ -274,10 +312,7 @@ public class PlayerHealth : NetworkBehaviour
         return transform.position + new Vector3(0f, 0.75f, 0f);
     }
 
-    public void ChangeHealth(int amount)
-    {
-        ChangeHealth(amount, true);
-    }
+    public void ChangeHealth(int amount) => ChangeHealth(amount, true);
 
     public void ChangeHealth(int amount, bool showPopup)
     {
@@ -291,9 +326,7 @@ public class PlayerHealth : NetworkBehaviour
 
             int finalAmount = amount;
             if (amount < 0 && StatsManager.instance != null)
-            {
                 finalAmount = -StatsManager.instance.ApplyDefence(-amount);
-            }
 
             int prevHp = offlineHealth;
             offlineHealth = Mathf.Clamp(offlineHealth + finalAmount, 0, maxHealth);
@@ -313,29 +346,18 @@ public class PlayerHealth : NetworkBehaviour
             return;
         }
 
-        if (IsServer)
-        {
-            ModifyHealth(amount);
-        }
-        else
-        {
-            RequestHealthChangeRpc(amount);
-        }
+        if (IsServer) ModifyHealth(amount);
+        else RequestHealthChangeRpc(amount);
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    private void RequestHealthChangeRpc(int amount)
-    {
-        ModifyHealth(amount);
-    }
+    private void RequestHealthChangeRpc(int amount) => ModifyHealth(amount);
 
     private void ModifyHealth(int amount)
     {
         int finalAmount = amount;
         if (amount < 0 && StatsManager.instance != null)
-        {
             finalAmount = -StatsManager.instance.ApplyDefence(-amount);
-        }
 
         int newHealth = netHealth.Value + finalAmount;
         netHealth.Value = Mathf.Clamp(newHealth, 0, maxHealth);
@@ -406,7 +428,10 @@ public class PlayerHealth : NetworkBehaviour
             }
 
             if (respawnPoint != null)
+            {
                 MoveAndSnapCamera(respawnPoint.position);
+                NewElevationEntry.RestorePlayerElevation(gameObject, isElevated: false, sortingOrder: 9);
+            }
 
             if (StatsManager.instance != null && StatsManager.instance.maxHealth > 0)
                 maxHealth = StatsManager.instance.maxHealth;
@@ -420,13 +445,9 @@ public class PlayerHealth : NetworkBehaviour
         }
 
         if (fadeController != null)
-        {
             yield return StartCoroutine(fadeController.FadeRespawnSequence(PerformHiddenRespawn, respawnWhiteHoldDuration));
-        }
         else
-        {
             PerformHiddenRespawn();
-        }
 
         isRespawning = false;
     }
@@ -457,13 +478,9 @@ public class PlayerHealth : NetworkBehaviour
         }
 
         if (fadeController != null)
-        {
             yield return StartCoroutine(fadeController.FadeRespawnSequence(PerformHiddenNetworkRespawn, respawnWhiteHoldDuration));
-        }
         else
-        {
             PerformHiddenNetworkRespawn();
-        }
 
         isRespawning = false;
     }

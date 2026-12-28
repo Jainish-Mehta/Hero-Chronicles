@@ -1,7 +1,10 @@
+using System;
 using UnityEngine;
 
 public class NewElevationExit : MonoBehaviour
 {
+    public static event Action OnElevationChanged;
+
     public Collider2D[] mountainColliders;
     public Collider2D[] groundColliders;
 
@@ -16,8 +19,8 @@ public class NewElevationExit : MonoBehaviour
         GameObject playerRoot = ResolvePlayerRoot(collision);
         Collider2D[] playerColliders = playerRoot.GetComponentsInChildren<Collider2D>();
 
-        ToggleGroup(playerColliders, mountainColliders, ignore: false); // Cliff solid
-        ToggleGroup(playerColliders, groundColliders, ignore: true);    // Upper boundary ghost
+        ToggleGroup(playerColliders, mountainColliders, ignore: false);
+        ToggleGroup(playerColliders, groundColliders, ignore: true);
 
         Player_SortingSync syncScript = playerRoot.GetComponentInChildren<Player_SortingSync>();
         if (syncScript != null)
@@ -26,10 +29,12 @@ public class NewElevationExit : MonoBehaviour
         }
         else
         {
-            SpriteRenderer sr = playerRoot.GetComponent<SpriteRenderer>()
-                ?? playerRoot.GetComponentInChildren<SpriteRenderer>();
+            SpriteRenderer sr = playerRoot.GetComponent<SpriteRenderer>();
+            if (sr == null) sr = playerRoot.GetComponentInChildren<SpriteRenderer>();
             if (sr != null) sr.sortingOrder = groundSortingOrder;
         }
+
+        OnElevationChanged?.Invoke();
 
         if (logTransitions)
             Debug.Log($"[Elevation] EXIT '{name}' -> Order {groundSortingOrder} | Mountain=Solid | BoundaryWalls=Ghost");

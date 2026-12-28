@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255ae51a03b1fe24ca0043c1655dce9e, type: 3}
+  m_Name: CorsairsSabre
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemName: Corsair's Sabre
+  itemDescription: Curved sea-raider blade built for swift critical slashes. Active
+    with Sword [1].
+  icon: {fileID: 6459995976471389771, guid: be424f0a16f09874983a8c0bf7e9d7d7, type: 3}
+  isUsable: 0
+  isGold: 0
+  stackLimit: 1
+  category: 1
+  equipSlot: 1
+  buyPrice: 115
+  sellPrice: 57
+  isQuestItem: 0
+  regionTag: Stormridge
+  currentHealth: 0
+  maxHealth: 0
+  speed: 0
+  damage: 5
+  defence: 0
+  critChance: 10
+  critDamage: 0
+  stunTime: 0
+  hpRegen: 0
+  damageBoostPercent: 0
+  speedBoostPercent: 5
+  regenBoostPercent: 0
+  duration: 0
+  useCooldown: 0

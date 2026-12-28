@@ -70,7 +70,7 @@ public class SkillManager : MonoBehaviour
                 float regenGain = stage == 1 ? 0.08f : (stage == 2 ? 0.12f : 0.16f);
                 sm.UpdateMaxHealth(hpGain, true);
                 sm.UpdateHpRegen(regenGain, true);
-                LogUpgrade(slot, $"+{hpGain} Max HP, +{regenGain:0.##}/s Regen");
+                LogUpgrade(slot, $"+{hpGain} Max Health, +{regenGain:0.##}/s Health Regen");
                 break;
 
             case SkillCategory.BrokenHeart:
@@ -99,7 +99,7 @@ public class SkillManager : MonoBehaviour
                 sm.IncrementMagicRank("Ice");
                 OnSkillRankChanged?.Invoke(category, sm.iceMagicRank);
                 GetIceStats(sm.iceMagicRank, out int iceHitDmg, out float freezeSec, out int chillTick, out float iCd, out float iAoe);
-                LogUpgrade(slot, $"Ice Rank {sm.iceMagicRank} ({iceHitDmg} Hit + {chillTick}×3 Chill, {freezeSec:0.##}s Freeze, {iCd:0.#}s CD)");
+                LogUpgrade(slot, $"Ice Rank {sm.iceMagicRank} ({iceHitDmg} Hit + {chillTick}x3 Chill, {freezeSec:0.##}s Freeze, {iCd:0.#}s CD)");
                 break;
 
             case SkillCategory.ThunderMagic:
@@ -126,9 +126,9 @@ public class SkillManager : MonoBehaviour
     public static void GetFireStats(int rank, out int damage, out float cooldown, out float aoeRadius)
     {
         int r = Mathf.Clamp(rank, 1, 15);
-        if (r <= 5) { damage = 10 + (r - 1) * 3; cooldown = 10f; aoeRadius = 1.6f; }
-        else if (r <= 10) { damage = 28 + (r - 6) * 6; cooldown = 9f; aoeRadius = 2.0f; }
-        else { damage = 62 + (r - 11) * 10; cooldown = 8f; aoeRadius = 2.4f; }
+        if (r <= 5) { damage = 10 + (r - 1) * 3; cooldown = 6f; aoeRadius = 1.6f; }
+        else if (r <= 10) { damage = 28 + (r - 6) * 6; cooldown = 5.5f; aoeRadius = 2.0f; }
+        else { damage = 62 + (r - 11) * 10; cooldown = 5f; aoeRadius = 2.4f; }
     }
 
     public static void GetIceStats(int rank, out int impactDamage, out float freezeDuration, out int chillDamagePerTick, out float cooldown, out float aoeRadius)
@@ -139,7 +139,7 @@ public class SkillManager : MonoBehaviour
             impactDamage = 4 + (r - 1);
             freezeDuration = 1.6f + (r - 1) * 0.15f;
             chillDamagePerTick = 2;
-            cooldown = 16f;
+            cooldown = 9f;
             aoeRadius = 1.8f;
         }
         else if (r <= 10)
@@ -147,7 +147,7 @@ public class SkillManager : MonoBehaviour
             impactDamage = 10 + (r - 6) * 2;
             freezeDuration = 2.4f + (r - 6) * 0.20f;
             chillDamagePerTick = 4;
-            cooldown = 15f;
+            cooldown = 8.5f;
             aoeRadius = 2.2f;
         }
         else
@@ -155,7 +155,7 @@ public class SkillManager : MonoBehaviour
             impactDamage = 21 + (r - 11) * 3;
             freezeDuration = 3.45f + (r - 11) * 0.25f;
             chillDamagePerTick = 6;
-            cooldown = 14f;
+            cooldown = 8f;
             aoeRadius = 2.6f;
         }
     }
@@ -163,9 +163,9 @@ public class SkillManager : MonoBehaviour
     public static void GetThunderStats(int rank, out int damage, out float stunDuration, out float cooldown, out float aoeRadius)
     {
         int r = Mathf.Clamp(rank, 1, 15);
-        if (r <= 5) { damage = 10 + (r - 1) * 3; stunDuration = 1.0f + (r - 1) * 0.10f; cooldown = 14f; aoeRadius = 1.7f; }
-        else if (r <= 10) { damage = 28 + (r - 6) * 6; stunDuration = 1.52f + (r - 6) * 0.12f; cooldown = 13f; aoeRadius = 2.1f; }
-        else { damage = 62 + (r - 11) * 10; stunDuration = 2.15f + (r - 11) * 0.15f; cooldown = 12f; aoeRadius = 2.5f; }
+        if (r <= 5) { damage = 10 + (r - 1) * 3; stunDuration = 1.0f + (r - 1) * 0.10f; cooldown = 8f; aoeRadius = 1.7f; }
+        else if (r <= 10) { damage = 28 + (r - 6) * 6; stunDuration = 1.52f + (r - 6) * 0.12f; cooldown = 7.5f; aoeRadius = 2.1f; }
+        else { damage = 62 + (r - 11) * 10; stunDuration = 2.15f + (r - 11) * 0.15f; cooldown = 7f; aoeRadius = 2.5f; }
     }
 
     public static void GetPoisonStats(int rank, out int dps, out float duration, out float lifestealRatio, out float icd)

@@ -16,6 +16,7 @@ MonoBehaviour:
   questName: Defeat Monsters
   questLevel: 1
   description: Defeat Monsters that are roaming in this area.
+  lengthTier: 2
   targetMonsterId: Torch Goblin
   requiredAmount: 3
   expReward: 10
@@ -27,3 +28,10 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 43792f6d40a08964096353e5434e8737, type: 2}
     amount: 2
   objectives: []
+  isEscortQuest: 0
+  escortActor: {fileID: 0}
+  escortNpcNameOverride: 
+  escortDestinationLocation: {fileID: 0}
+  escortDestinationPoint: {x: 0, y: 0}
+  escortArrivalRadius: 3.2
+  escortObjectiveDescription: Escort companion safely to the destination

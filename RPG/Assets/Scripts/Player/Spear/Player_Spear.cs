@@ -88,6 +88,7 @@ public class Player_Spear : MonoBehaviour
 
                 eHealth.changeHealth(-dmg, isCrit ? DamagePopupType.Crit : DamagePopupType.Normal);
                 EnemyStatusController.TryTriggerPlayerPoison(eHealth);
+                PlayerMagicController.NotifyWeaponHitEnemy(isRangedArrow: false);
                 eHealth.GetComponent<Enemy_Knockback>()?.Knockback(
                     Player.transform,
                     StatsManager.instance.knockbackForce,

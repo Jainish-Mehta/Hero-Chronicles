@@ -47,7 +47,6 @@ public class MinimapController : MonoBehaviour
     [Header("Refresh")]
     public float questRefreshInterval = 0.75f;
 
-    // Legacy v1 fields kept hidden so IterationGMinimapSetupTool.cs stays compile-safe
     [HideInInspector] public Camera worldMapCamera;
     [HideInInspector] public CanvasGroup worldMapCanvasGroup;
     [HideInInspector] public RectTransform worldMapBlipContainer;
@@ -61,6 +60,10 @@ public class MinimapController : MonoBehaviour
 
     private readonly List<MapPin> staticPins = new List<MapPin>(32);
     private readonly List<Image> pinPool = new List<Image>(32);
+
+    // Live Cyan Companion Blip during active Escort quests
+    private RectTransform escortBlipRect;
+    private Image escortBlipImage;
 
     private void Awake()
     {
@@ -130,6 +133,7 @@ public class MinimapController : MonoBehaviour
 
         UpdatePlayerArrowRotation();
         UpdateMinimapPins();
+        UpdateMinimapEscortBlip();
         UpdateMinimapQuestGuide();
     }
 
@@ -241,6 +245,59 @@ public class MinimapController : MonoBehaviour
             if (pinPool[i] != null && pinPool[i].gameObject.activeSelf)
                 pinPool[i].gameObject.SetActive(false);
         }
+    }
+
+    private void UpdateMinimapEscortBlip()
+    {
+        EscortQuestManager eqm = EscortQuestManager.Instance;
+        if (eqm == null || !eqm.HasActiveEscort || minimapCamera == null || minimapBlipContainer == null)
+        {
+            if (escortBlipRect != null && escortBlipRect.gameObject.activeSelf)
+                escortBlipRect.gameObject.SetActive(false);
+            return;
+        }
+
+        EnsureEscortBlip();
+        if (escortBlipRect == null) return;
+
+        float width = minimapBlipContainer.rect.width;
+        float height = minimapBlipContainer.rect.height;
+        float maxRadius = Mathf.Min(width, height) * 0.5f - minimapClipPadding;
+
+        Vector3 vp = minimapCamera.WorldToViewportPoint(eqm.ActiveCompanion.transform.position);
+        Vector2 local = new Vector2((vp.x - 0.5f) * width, (vp.y - 0.5f) * height);
+        if (local.magnitude > maxRadius)
+            local = local.normalized * maxRadius;
+
+        escortBlipRect.gameObject.SetActive(true);
+        escortBlipRect.anchoredPosition = local;
+
+        // Gentle cyan pulse
+        float pulse = 1f + Mathf.Sin(Time.unscaledTime * 5f) * 0.14f;
+        escortBlipRect.localScale = Vector3.one * pulse;
+    }
+
+    private void EnsureEscortBlip()
+    {
+        if (escortBlipRect != null || minimapBlipContainer == null) return;
+
+        GameObject go = new GameObject("EscortCompanionBlip", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.transform.SetParent(minimapBlipContainer, false);
+        go.layer = minimapBlipContainer.gameObject.layer;
+
+        escortBlipRect = go.GetComponent<RectTransform>();
+        escortBlipRect.anchorMin = new Vector2(0.5f, 0.5f);
+        escortBlipRect.anchorMax = new Vector2(0.5f, 0.5f);
+        escortBlipRect.pivot = new Vector2(0.5f, 0.5f);
+        escortBlipRect.sizeDelta = new Vector2(16f, 16f);
+
+        escortBlipImage = go.GetComponent<Image>();
+        escortBlipImage.sprite = blipSprite;
+        escortBlipImage.color = new Color(0.28f, 0.94f, 1.00f, 1f);
+        escortBlipImage.raycastTarget = false;
+
+        if (minimapPlayerArrow != null)
+            go.transform.SetSiblingIndex(Mathf.Max(0, minimapPlayerArrow.GetSiblingIndex()));
     }
 
     private void UpdateMinimapQuestGuide()
@@ -388,6 +445,14 @@ public class MinimapController : MonoBehaviour
     {
         if (qm.IsQuestComplete(quest))
             return "<color=#FFD95A>Ready to turn in!</color>";
+
+        if (quest.isEscortQuest && !qm.IsEscortArrived(quest))
+        {
+            string destName = quest.escortDestinationLocation != null
+                ? quest.escortDestinationLocation.displayName
+                : "Destination";
+            return $"<color=#6CEEFF>Escort to {destName}</color>";
+        }
 
         if (!string.IsNullOrEmpty(quest.targetMonsterId) && quest.requiredAmount > 0)
         {

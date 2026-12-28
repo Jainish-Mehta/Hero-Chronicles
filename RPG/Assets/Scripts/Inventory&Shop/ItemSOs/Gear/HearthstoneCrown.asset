@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255ae51a03b1fe24ca0043c1655dce9e, type: 3}
+  m_Name: HearthstoneCrown
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemName: Hearthstone Crown
+  itemDescription: Warm amber-set circlet that steadies focus and Health Regen.
+  icon: {fileID: -1470619319, guid: d6b500432130fb740b819754378f4587, type: 3}
+  isUsable: 0
+  isGold: 0
+  stackLimit: 1
+  category: 2
+  equipSlot: 8
+  buyPrice: 60
+  sellPrice: 30
+  isQuestItem: 0
+  regionTag: Hearthvale Crossing
+  currentHealth: 0
+  maxHealth: 0
+  speed: 0
+  damage: 0
+  defence: 0
+  critChance: 6
+  critDamage: 0
+  stunTime: 0
+  hpRegen: 0.3
+  damageBoostPercent: 0
+  speedBoostPercent: 0
+  regenBoostPercent: 0
+  duration: 0
+  useCooldown: 0

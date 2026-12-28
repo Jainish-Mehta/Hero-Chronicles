@@ -167,6 +167,7 @@ public class Arrow : MonoBehaviour
             {
                 eHealth.changeHealth(-dmg, isCrit ? DamagePopupType.Crit : DamagePopupType.Normal);
                 EnemyStatusController.TryTriggerPlayerPoison(eHealth);
+                PlayerMagicController.NotifyWeaponHitEnemy(isRangedArrow: true);
             }
             other.GetComponentInParent<Enemy_Knockback>()?.Knockback(transform, knockbackForce, knockbackDuration, appliedStun);
             AttachToTarget(other.transform);

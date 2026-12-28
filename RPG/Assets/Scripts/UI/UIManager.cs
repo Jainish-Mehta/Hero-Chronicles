@@ -13,11 +13,16 @@ public class UIManager : MonoBehaviour
     [SerializeField] private CanvasGroup worldMapMenu;
     [SerializeField] private CanvasGroup bagMenu;
     [SerializeField] private CanvasGroup settingsMenu;
+    [SerializeField] private CanvasGroup handbookMenu;
 
-    [Header("Bag Docking (Centered Modal vs Left-Docked Sell Mode)")]
+    [Header("Bag Docking (Full-Map Modal vs Left-Docked Sell Mode)")]
     [SerializeField] private RectTransform bagWindowRect;
+    [SerializeField] private RectTransform bagSlotsInsetRect;
     [SerializeField] private GridLayoutGroup bagSlotsGrid;
     [SerializeField] private GameObject bagCloseButtonObj;
+    [SerializeField] private BagInspectorUI bagInspector;
+    [SerializeField] private RectTransform bagTabBarRect;
+    [SerializeField] private GameObject equippedGearBarObj;
 
     [Header("Legacy Toggle (Hidden in Pass B)")]
     [SerializeField] private Image menuToggleImage;
@@ -38,6 +43,7 @@ public class UIManager : MonoBehaviour
     private bool isMenuActive;
     private bool hasExternalQuestPause;
     private bool hasUiPause;
+    private bool hasShopPause;
     private bool isShopOpen;
 
     private CanvasGroup characterSwitchCanvasGroup;
@@ -48,7 +54,7 @@ public class UIManager : MonoBehaviour
     private CanvasGroup topRightCanvasGroup;
     private CanvasGroup quickUseCanvasGroup;
 
-    public bool IsAnyModalOpen => isMenuActive || hasExternalQuestPause;
+    public bool IsAnyModalOpen => isMenuActive || hasExternalQuestPause || isShopOpen;
 
     private void Awake()
     {
@@ -64,6 +70,8 @@ public class UIManager : MonoBehaviour
         if (topRightHud == null) topRightHud = GameObject.Find("TopRightHudCanvas");
         if (quickUseHud == null) quickUseHud = GameObject.Find("QuickUseHudCanvas");
 
+        ResolveBagSubPanels();
+
         characterSwitchCanvasGroup = GetOrAddCanvasGroup(characterSwitchHud);
         gameUiCanvasGroup = GetOrAddCanvasGroup(gameUiHud);
         expCanvasGroup = GetOrAddCanvasGroup(expHud);
@@ -73,12 +81,27 @@ public class UIManager : MonoBehaviour
         quickUseCanvasGroup = GetOrAddCanvasGroup(quickUseHud);
     }
 
+    private void ResolveBagSubPanels()
+    {
+        if (bagWindowRect == null) return;
+        if (bagTabBarRect == null)
+        {
+            Transform t = bagWindowRect.Find("BagCategoryTabBar");
+            if (t != null) bagTabBarRect = t as RectTransform;
+        }
+        if (equippedGearBarObj == null)
+        {
+            Transform e = bagWindowRect.Find("EquippedGearBar");
+            if (e != null) equippedGearBarObj = e.gameObject;
+        }
+    }
+
     private void Start()
     {
-        // Start with Bag & Settings cleanly closed
-        ApplyBagCenteredLayout();
+        ApplyBagFullMapLayout();
         SetMenuState(bagMenu, false);
         SetMenuState(settingsMenu, false);
+        SetMenuState(handbookMenu, false);
         SetMenuState(menuBar, false);
     }
 
@@ -93,6 +116,7 @@ public class UIManager : MonoBehaviour
         PauseManager.OnPauseStateChanged -= HandlePauseStateChanged;
         ShopManager.OnShopStateChanged -= HandleShopStateChanged;
         EnsureUnpaused();
+        EnsureShopUnpaused();
     }
 
     private void HandlePauseStateChanged(bool isPaused)
@@ -116,15 +140,32 @@ public class UIManager : MonoBehaviour
 
         if (open)
         {
+            EnsureShopPaused();
             SetHudVisible(false);
-            // Dock 12-slot Bag neatly on the left side of ShopPanel for instant 1-tap selling
-            ApplyBagShopDockedLayout();
-            SetMenuState(bagMenu, true);
+
+            bool showSellBag = shop != null && shop.CanSellHere;
+            if (showSellBag)
+            {
+                ApplyBagShopDockedLayout();
+                SetMenuState(bagMenu, true);
+
+                InventoryManager inv = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
+                if (inv != null)
+                {
+                    inv.SelectTab(ItemCategory.Material);
+                    inv.RefreshGoldUI();
+                }
+            }
+            else
+            {
+                SetMenuState(bagMenu, false);
+            }
         }
         else
         {
             SetMenuState(bagMenu, false);
-            ApplyBagCenteredLayout();
+            ApplyBagFullMapLayout();
+            EnsureShopUnpaused();
             if (!isMenuActive && !hasExternalQuestPause)
                 SetHudVisible(true);
         }
@@ -135,11 +176,12 @@ public class UIManager : MonoBehaviour
     public void OpenStatsMenu() => TogglePanelByHotkey(statsMenu);
     public void ToggleWorldMap() => TogglePanelByHotkey(worldMapMenu);
     public void ToggleSettingsMenu() => TogglePanelByHotkey(settingsMenu);
+    public void ToggleHandbookMenu() => TogglePanelByHotkey(handbookMenu);
 
     public void ToggleBagMenu()
     {
         if (isShopOpen || IsDialogueRunning()) return;
-        ApplyBagCenteredLayout();
+        ApplyBagFullMapLayout();
         TogglePanelByHotkey(bagMenu);
     }
 
@@ -155,13 +197,14 @@ public class UIManager : MonoBehaviour
             hasExternalQuestPause = false;
             EnsurePaused();
 
-            if (canvasGroup == bagMenu) ApplyBagCenteredLayout();
+            if (canvasGroup == bagMenu) ApplyBagFullMapLayout();
             SetMenuState(canvasGroup, true);
             SetMenuState(menuBar, false);
             SetHudVisible(false);
 
             UpdateToggleSprite(true);
             RefreshPanelContents(canvasGroup);
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayMenuOpen();
         }
     }
 
@@ -183,12 +226,13 @@ public class UIManager : MonoBehaviour
         hasExternalQuestPause = false;
         EnsurePaused();
 
-        if (targetPanel == bagMenu) ApplyBagCenteredLayout();
+        if (targetPanel == bagMenu) ApplyBagFullMapLayout();
         SetMenuState(targetPanel, true);
         SetHudVisible(false);
 
         UpdateToggleSprite(true);
         RefreshPanelContents(targetPanel);
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayMenuOpen();
     }
 
     public void ToggleMainMenu()
@@ -243,28 +287,56 @@ public class UIManager : MonoBehaviour
         SetMenuState(worldMapMenu, false);
         SetMenuState(bagMenu, false);
         SetMenuState(settingsMenu, false);
+        SetMenuState(handbookMenu, false);
     }
 
-    private void ApplyBagCenteredLayout()
+    private void ApplyBagFullMapLayout()
     {
+        ResolveBagSubPanels();
+
         if (bagWindowRect != null)
         {
             bagWindowRect.anchorMin = new Vector2(0.5f, 0.5f);
             bagWindowRect.anchorMax = new Vector2(0.5f, 0.5f);
             bagWindowRect.pivot = new Vector2(0.5f, 0.5f);
-            bagWindowRect.anchoredPosition = new Vector2(0f, -8f);
-            bagWindowRect.sizeDelta = new Vector2(740f, 640f);
+            bagWindowRect.anchoredPosition = Vector2.zero;
+            bagWindowRect.sizeDelta = new Vector2(1848f, 1012f);
+        }
+
+        if (bagTabBarRect != null)
+        {
+            bagTabBarRect.anchorMin = new Vector2(0f, 1f);
+            bagTabBarRect.anchorMax = new Vector2(0.63f, 1f);
+            bagTabBarRect.pivot = new Vector2(0.5f, 1f);
+            bagTabBarRect.offsetMin = new Vector2(44f, -196f);
+            bagTabBarRect.offsetMax = new Vector2(-14f, -138f);
+        }
+
+        if (equippedGearBarObj != null)
+            equippedGearBarObj.SetActive(true);
+
+        if (bagSlotsInsetRect != null)
+        {
+            bool hasEquipBar = equippedGearBarObj != null;
+            bagSlotsInsetRect.anchorMin = new Vector2(0f, 0f);
+            bagSlotsInsetRect.anchorMax = new Vector2(0.63f, 1f);
+            bagSlotsInsetRect.offsetMin = new Vector2(44f, 44f);
+            bagSlotsInsetRect.offsetMax = new Vector2(-14f, hasEquipBar ? -340f : -206f);
         }
 
         if (bagSlotsGrid != null)
         {
+            bool hasEquipBar = equippedGearBarObj != null;
             bagSlotsGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             bagSlotsGrid.constraintCount = 4;
-            bagSlotsGrid.cellSize = new Vector2(128f, 128f);
-            bagSlotsGrid.spacing = new Vector2(22f, 22f);
-            bagSlotsGrid.padding = new RectOffset(28, 28, 24, 24);
+            bagSlotsGrid.cellSize = hasEquipBar ? new Vector2(174f, 174f) : new Vector2(210f, 210f);
+            bagSlotsGrid.spacing = hasEquipBar ? new Vector2(26f, 20f) : new Vector2(28f, 28f);
+            bagSlotsGrid.padding = hasEquipBar ? new RectOffset(28, 28, 18, 18) : new RectOffset(32, 32, 32, 32);
             bagSlotsGrid.childAlignment = TextAnchor.MiddleCenter;
         }
+
+        if (bagInspector != null)
+            bagInspector.SetInspectorVisible(true);
 
         if (bagCloseButtonObj != null)
             bagCloseButtonObj.SetActive(true);
@@ -272,9 +344,10 @@ public class UIManager : MonoBehaviour
 
     private void ApplyBagShopDockedLayout()
     {
+        ResolveBagSubPanels();
+
         if (bagWindowRect != null)
         {
-            // Fits cleanly in the 459px left margin beside ShopPanel (no overlap!)
             bagWindowRect.anchorMin = new Vector2(0f, 0.5f);
             bagWindowRect.anchorMax = new Vector2(0f, 0.5f);
             bagWindowRect.pivot = new Vector2(0f, 0.5f);
@@ -282,15 +355,38 @@ public class UIManager : MonoBehaviour
             bagWindowRect.sizeDelta = new Vector2(432f, 756f);
         }
 
+        if (bagTabBarRect != null)
+        {
+            bagTabBarRect.anchorMin = new Vector2(0f, 1f);
+            bagTabBarRect.anchorMax = new Vector2(1f, 1f);
+            bagTabBarRect.pivot = new Vector2(0.5f, 1f);
+            bagTabBarRect.offsetMin = new Vector2(26f, -158f);
+            bagTabBarRect.offsetMax = new Vector2(-26f, -112f);
+        }
+
+        if (equippedGearBarObj != null)
+            equippedGearBarObj.SetActive(false);
+
+        if (bagSlotsInsetRect != null)
+        {
+            bagSlotsInsetRect.anchorMin = Vector2.zero;
+            bagSlotsInsetRect.anchorMax = Vector2.one;
+            bagSlotsInsetRect.offsetMin = new Vector2(26f, 22f);
+            bagSlotsInsetRect.offsetMax = new Vector2(-26f, bagTabBarRect != null ? -166f : -120f);
+        }
+
         if (bagSlotsGrid != null)
         {
             bagSlotsGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             bagSlotsGrid.constraintCount = 3;
-            bagSlotsGrid.cellSize = new Vector2(106f, 106f);
-            bagSlotsGrid.spacing = new Vector2(14f, 16f);
-            bagSlotsGrid.padding = new RectOffset(16, 16, 18, 18);
+            bagSlotsGrid.cellSize = new Vector2(102f, 102f);
+            bagSlotsGrid.spacing = new Vector2(12f, 14f);
+            bagSlotsGrid.padding = new RectOffset(10, 10, 12, 12);
             bagSlotsGrid.childAlignment = TextAnchor.MiddleCenter;
         }
+
+        if (bagInspector != null)
+            bagInspector.SetInspectorVisible(false);
 
         if (bagCloseButtonObj != null)
             bagCloseButtonObj.SetActive(false);
@@ -300,24 +396,46 @@ public class UIManager : MonoBehaviour
     {
         if (panel == questMenu)
         {
-            var questLogUI = questMenu.GetComponentInChildren<QuestLogUI>(true);
+            QuestLogUI questLogUI = questMenu.GetComponentInChildren<QuestLogUI>(true);
             if (questLogUI != null) questLogUI.RefreshCurrentQuestView();
         }
         else if (panel == statsMenu)
         {
-            var statsUI = statsMenu.GetComponentInChildren<StatsUI>(true);
+            StatsUI statsUI = statsMenu.GetComponentInChildren<StatsUI>(true);
             if (statsUI != null) statsUI.UpdateAllStats();
         }
         else if (panel == bagMenu)
         {
-            var inv = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
-            if (inv != null) inv.RefreshGoldUI();
+            InventoryManager inv = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
+            if (inv != null)
+            {
+                inv.RefreshActiveTabUI();
+                inv.UpdateTabButtonVisuals();
+                inv.RefreshGoldUI();
+            }
+            if (bagInspector != null)
+            {
+                bagInspector.RefreshEquipmentSlots();
+                bagInspector.EnsureValidSelection();
+                bagInspector.RefreshInspector();
+            }
+        }
+        else if (panel == handbookMenu)
+        {
+            AdventurerHandbookUI hb = handbookMenu.GetComponentInChildren<AdventurerHandbookUI>(true);
+            if (hb != null) hb.RefreshContent();
+        }
+        else if (panel == settingsMenu)
+        {
+            SettingsPanelUI sp = settingsMenu.GetComponentInChildren<SettingsPanelUI>(true);
+            if (sp != null) sp.SyncAllControlsFromState();
         }
     }
 
     private bool IsDialogueRunning()
     {
-        return GameManager.Instance?.DialogueManager != null &&
+        return GameManager.Instance != null &&
+               GameManager.Instance.DialogueManager != null &&
                GameManager.Instance.DialogueManager.isDialogueActive;
     }
 
@@ -335,6 +453,24 @@ public class UIManager : MonoBehaviour
         if (hasUiPause)
         {
             hasUiPause = false;
+            PauseManager.ReleasePause();
+        }
+    }
+
+    private void EnsureShopPaused()
+    {
+        if (!hasShopPause)
+        {
+            hasShopPause = true;
+            PauseManager.RequestPause();
+        }
+    }
+
+    private void EnsureShopUnpaused()
+    {
+        if (hasShopPause)
+        {
+            hasShopPause = false;
             PauseManager.ReleasePause();
         }
     }

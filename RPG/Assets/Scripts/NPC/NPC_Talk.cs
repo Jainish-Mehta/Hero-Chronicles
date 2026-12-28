@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 
 public class NPC_Talk : MonoBehaviour
 {
+    private static NPC_Talk activeTalkingNpc;
+
     private Rigidbody2D rb;
     private Animator animator;
     public Animator interactionAnimator;
@@ -14,26 +16,65 @@ public class NPC_Talk : MonoBehaviour
     public DialogueSO currentConversation;
 
     private bool playerInRange;
+    private NPC_NameTag nameTag;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        activeTalkingNpc = null;
+    }
+
+    public bool HasEligibleConversation()
+    {
+        if (Conversations == null || Conversations.Count == 0) return false;
+        for (int i = 0; i < Conversations.Count; i++)
+        {
+            DialogueSO convo = Conversations[i];
+            if (convo != null && convo.isConditionMet())
+                return true;
+        }
+        return false;
+    }
 
     public void SetPlayerInRange(bool inRange)
     {
         playerInRange = inRange;
+        if (inRange)
+        {
+            InteractPromptUI.RegisterTarget(
+                this,
+                InteractPromptUI.PromptKind.Talk,
+                GetPromptLabel,
+                TryTalk,
+                HasEligibleConversation);
+        }
+        else
+        {
+            InteractPromptUI.UnregisterTarget(this);
+            if (activeTalkingNpc == this) activeTalkingNpc = null;
+        }
     }
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
+        nameTag = GetComponent<NPC_NameTag>();
+        HideLegacySpeechBubble();
         QuestEvents.OnQuestAccepted += OnQuestAccepted_RemoveOfferings;
     }
 
     private void OnDestroy()
     {
         QuestEvents.OnQuestAccepted -= OnQuestAccepted_RemoveOfferings;
+        InteractPromptUI.UnregisterTarget(this);
+        if (activeTalkingNpc == this) activeTalkingNpc = null;
     }
 
     private void OnEnable()
     {
+        HideLegacySpeechBubble();
+
         if (rb != null)
         {
             rb.bodyType = RigidbodyType2D.Kinematic;
@@ -43,14 +84,45 @@ public class NPC_Talk : MonoBehaviour
         if (animator != null && animator.isActiveAndEnabled && animator.gameObject.activeInHierarchy)
             animator.Play("NPC_Idle");
 
-        if (interactionAnimator != null && interactionAnimator.isActiveAndEnabled && interactionAnimator.gameObject.activeInHierarchy)
-            interactionAnimator.Play("Open");
+        if (playerInRange)
+        {
+            InteractPromptUI.RegisterTarget(
+                this,
+                InteractPromptUI.PromptKind.Talk,
+                GetPromptLabel,
+                TryTalk,
+                HasEligibleConversation);
+        }
     }
 
     private void OnDisable()
     {
-        if (interactionAnimator != null && interactionAnimator.isActiveAndEnabled && interactionAnimator.gameObject.activeInHierarchy)
-            interactionAnimator.Play("Close");
+        if (!playerInRange)
+            InteractPromptUI.UnregisterTarget(this);
+    }
+
+    private void HideLegacySpeechBubble()
+    {
+        if (interactionAnimator != null && interactionAnimator.gameObject != gameObject)
+            interactionAnimator.gameObject.SetActive(false);
+    }
+
+    private string GetPromptLabel()
+    {
+        if (nameTag == null) nameTag = GetComponent<NPC_NameTag>();
+        string who = nameTag != null ? nameTag.ResolveDisplayName() : gameObject.name;
+        return $"TALK  -  {who.ToUpperInvariant()}";
+    }
+
+    public void PruneOfferingsForSavedQuests()
+    {
+        QuestManager qm = QuestManager.Instance;
+        if (qm == null || Conversations == null) return;
+
+        Conversations.RemoveAll(convo =>
+            convo != null &&
+            convo.questSOToTrigger != null &&
+            (qm.IsQuestAccepted(convo.questSOToTrigger) || qm.IsQuestHandedIn(convo.questSOToTrigger)));
     }
 
     private void Update()
@@ -60,12 +132,17 @@ public class NPC_Talk : MonoBehaviour
         var dialogueManager = GameManager.Instance != null ? GameManager.Instance.DialogueManager : null;
         if (dialogueManager == null) return;
 
-        // Ignore NPC interaction input while another modal UI (QuestCanvas, Menu, Shop, etc.) has the game paused
         if (!dialogueManager.isDialogueActive && PauseManager.IsPaused) return;
+
+        if (dialogueManager.isDialogueActive && activeTalkingNpc != null && activeTalkingNpc != this)
+            return;
 
 #if UNITY_EDITOR || UNITY_STANDALONE
         if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
-            TryTalk();
+        {
+            if (dialogueManager.isDialogueActive || (InteractPromptUI.IsCurrentTarget(this) && HasEligibleConversation()))
+                TryTalk();
+        }
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
@@ -74,7 +151,7 @@ public class NPC_Talk : MonoBehaviour
                 if (!dialogueManager.AreChoicesVisible)
                     dialogueManager.NextDialogue();
             }
-            else if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())
+            else if (HasEligibleConversation() && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             {
                 CheckTap(Mouse.current.position.ReadValue());
             }
@@ -92,7 +169,7 @@ public class NPC_Talk : MonoBehaviour
                 if (!dialogueManager.AreChoicesVisible)
                     dialogueManager.NextDialogue();
             }
-            else if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject(touchId))
+            else if (HasEligibleConversation() && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject(touchId)))
             {
                 CheckTap(touchPos);
             }
@@ -138,6 +215,7 @@ public class NPC_Talk : MonoBehaviour
         CheckForNewConversation();
         if (currentConversation == null) return;
 
+        activeTalkingNpc = this;
         dialogueManager.StartDialogue(currentConversation);
     }
 

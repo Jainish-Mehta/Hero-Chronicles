@@ -12,6 +12,12 @@ public class EnemyHealth : MonoBehaviour
     public int maxHealth = 20;
     public int expWorth = 3;
 
+    [Header("No-Hit Health Regen (Anti-Kite)")]
+    [Tooltip("Seconds without taking damage before this enemy begins regenerating.")]
+    public float noHitRegenDelay = 4.5f;
+    [Tooltip("Fraction of Max Health regenerated per second while unattacked (0.05 = 5% Max HP/s).")]
+    [Range(0f, 0.5f)] public float regenPercentPerSecond = 0.05f;
+
     [Header("Respawn")]
     [Tooltip("Uncheck on Bosses so they respawn via their dedicated Boss respawn timer instead of normal goblin pool.")]
     public bool useGlobalRespawnManager = true;
@@ -29,6 +35,9 @@ public class EnemyHealth : MonoBehaviour
 
     private bool isDead;
     private SpriteRenderer cachedSr;
+    private float timeSinceLastDamaged;
+    private float regenTickTimer;
+    private float regenCarry;
 
     public bool IsDead => isDead;
     public bool IsDamaged => !isDead && currentHealth < maxHealth;
@@ -43,7 +52,8 @@ public class EnemyHealth : MonoBehaviour
     private void Awake()
     {
         currentHealth = maxHealth;
-        cachedSr = GetComponent<SpriteRenderer>() ?? GetComponentInChildren<SpriteRenderer>();
+        cachedSr = GetComponent<SpriteRenderer>();
+        if (cachedSr == null) cachedSr = GetComponentInChildren<SpriteRenderer>();
         if (hpSliderManager == null)
             hpSliderManager = GetComponentInChildren<HpSliderManager>(true);
     }
@@ -56,9 +66,43 @@ public class EnemyHealth : MonoBehaviour
         SyncSliderUI();
     }
 
+    private void Update()
+    {
+        if (isDead || PauseManager.IsPaused) return;
+
+        if (currentHealth >= maxHealth)
+        {
+            regenTickTimer = 0f;
+            regenCarry = 0f;
+            return;
+        }
+
+        if (regenPercentPerSecond <= 0f) return;
+
+        timeSinceLastDamaged += Time.deltaTime;
+        if (timeSinceLastDamaged < noHitRegenDelay) return;
+
+        regenTickTimer += Time.deltaTime;
+        if (regenTickTimer >= 1f)
+        {
+            regenTickTimer -= 1f;
+            regenCarry += maxHealth * regenPercentPerSecond;
+            int healAmount = Mathf.FloorToInt(regenCarry);
+            if (healAmount > 0)
+            {
+                regenCarry -= healAmount;
+                changeHealth(healAmount);
+            }
+        }
+    }
+
     public Vector3 GetPopupAnchor()
     {
-        if (cachedSr == null) cachedSr = GetComponent<SpriteRenderer>() ?? GetComponentInChildren<SpriteRenderer>();
+        if (cachedSr == null)
+        {
+            cachedSr = GetComponent<SpriteRenderer>();
+            if (cachedSr == null) cachedSr = GetComponentInChildren<SpriteRenderer>();
+        }
         if (cachedSr != null)
             return new Vector3(cachedSr.bounds.center.x, cachedSr.bounds.max.y + 0.12f, 0f);
         return transform.position + new Vector3(0f, 0.75f, 0f);
@@ -68,6 +112,8 @@ public class EnemyHealth : MonoBehaviour
     {
         maxHealth = Mathf.Max(1, newMaxHealth);
         currentHealth = maxHealth;
+        regenTickTimer = 0f;
+        regenCarry = 0f;
         SyncSliderUI();
         OnHealthChanged?.Invoke(this);
     }
@@ -77,6 +123,8 @@ public class EnemyHealth : MonoBehaviour
         if (isDead || currentHealth >= maxHealth) return;
         int healed = maxHealth - currentHealth;
         currentHealth = maxHealth;
+        regenTickTimer = 0f;
+        regenCarry = 0f;
         SyncSliderUI();
         OnHealthChanged?.Invoke(this);
 
@@ -110,6 +158,13 @@ public class EnemyHealth : MonoBehaviour
     {
         if (isDead || amount == 0) return;
 
+        if (amount < 0)
+        {
+            timeSinceLastDamaged = 0f;
+            regenTickTimer = 0f;
+            regenCarry = 0f;
+        }
+
         int prev = currentHealth;
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
         if (hpSliderManager != null) hpSliderManager.RefreshSlider(currentHealth);
@@ -138,6 +193,8 @@ public class EnemyHealth : MonoBehaviour
         OnMonsterDead?.Invoke(monsterId, expWorth);
 
         EnemyTierController tierCtrl = GetComponent<EnemyTierController>();
+        PlayerMagicController.NotifyEnemyKilled(tierCtrl != null ? tierCtrl.tier : EnemyTier.Normal);
+
         int lootRolls = tierCtrl != null ? tierCtrl.LootRollCount : 1;
         float dropMult = tierCtrl != null ? tierCtrl.LootDropChanceMultiplier : 1f;
 
@@ -151,7 +208,7 @@ public class EnemyHealth : MonoBehaviour
         if (tierCtrl != null && tierCtrl.BonusGoldOnDeath > 0)
         {
             InventoryManager inv = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
-            inv?.AddGold(tierCtrl.BonusGoldOnDeath);
+            if (inv != null) inv.AddGold(tierCtrl.BonusGoldOnDeath);
         }
 
         EnemyRespawnManager respawnManager = FindAnyObjectByType<EnemyRespawnManager>();

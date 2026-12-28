@@ -3,12 +3,25 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
+
+[Serializable]
+public class BagItemEntry
+{
+    public ItemSO itemSO;
+    public int quantity;
+}
 
 public class InventoryManager : MonoBehaviour
 {
+    public const int TabCount = 4;
+    public const int SlotsPerTab = 12;
+
     public static event Action OnInventoryChanged;
     public static event Action<int> OnGoldChanged;
+    public static event Action<ItemCategory> OnBagTabChanged;
 
+    [Header("Visible 12 UI Slots (Shared View Across 4 Category Tabs)")]
     public InventorySlot[] inventorySlots;
     public UseItem useItem;
     public int gold;
@@ -16,15 +29,30 @@ public class InventoryManager : MonoBehaviour
     public GameObject lootPrefab;
     public Transform item;
 
+    [Header("4-Tab Bag State & Buttons")]
+    public ItemCategory activeTab = ItemCategory.Consumable;
+    public Button[] tabButtons; // [0]=Consumable, [1]=Weapon, [2]=Gear, [3]=Material
+
+    private readonly BagItemEntry[][] tabStorage = new BagItemEntry[TabCount][];
+    private readonly Dictionary<ItemSO, float> itemCooldownEndTimes = new Dictionary<ItemSO, float>();
+    private readonly Dictionary<ItemSO, float> itemCooldownDurations = new Dictionary<ItemSO, float>();
+    private bool storageInitialized;
+
+    private static readonly Color ActiveTabColor = new Color(1.00f, 0.92f, 0.62f, 1f);
+    private static readonly Color InactiveTabColor = new Color(0.74f, 0.72f, 0.68f, 0.92f);
+
+    private void Awake()
+    {
+        EnsureStorageInitialized();
+        BindTabButtons();
+    }
+
     private void Start()
     {
-        if (inventorySlots != null)
-        {
-            foreach (var slot in inventorySlots)
-            {
-                if (slot != null) slot.UpdateUI();
-            }
-        }
+        EnsureStorageInitialized();
+        SeedFromInitialSceneSlotsIfNeeded();
+        RefreshActiveTabUI();
+        UpdateTabButtonVisuals();
         RefreshGoldUI();
         NotifyInventoryChanged();
     }
@@ -37,6 +65,115 @@ public class InventoryManager : MonoBehaviour
     private void OnDisable()
     {
         Loot.OnItemLooted -= AddItem;
+    }
+
+    public void EnsureStorageInitialized()
+    {
+        if (storageInitialized) return;
+        storageInitialized = true;
+
+        for (int t = 0; t < TabCount; t++)
+        {
+            tabStorage[t] = new BagItemEntry[SlotsPerTab];
+            for (int s = 0; s < SlotsPerTab; s++)
+                tabStorage[t][s] = new BagItemEntry();
+        }
+    }
+
+    private void SeedFromInitialSceneSlotsIfNeeded()
+    {
+        if (inventorySlots == null) return;
+        for (int i = 0; i < inventorySlots.Length; i++)
+        {
+            InventorySlot slot = inventorySlots[i];
+            if (slot == null) continue;
+            slot.tabSlotIndex = i;
+            if (slot.itemSO != null && slot.quantity > 0)
+            {
+                ItemSO initialItem = slot.itemSO;
+                int initialQty = slot.quantity;
+                slot.itemSO = null;
+                slot.quantity = 0;
+                AddItemToStorageOnly(initialItem, initialQty);
+            }
+        }
+    }
+
+    private void BindTabButtons()
+    {
+        if (tabButtons == null) return;
+        for (int i = 0; i < tabButtons.Length && i < TabCount; i++)
+        {
+            Button btn = tabButtons[i];
+            if (btn == null) continue;
+            ItemCategory cat = (ItemCategory)i;
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() => SelectTab(cat));
+        }
+    }
+
+    public static ItemCategory ResolveCategory(ItemSO itemSO)
+    {
+        if (itemSO == null) return ItemCategory.Material;
+        if (itemSO.IsWeapon) return ItemCategory.Weapon;
+        if (itemSO.IsGear) return ItemCategory.Gear;
+        if (itemSO.category == ItemCategory.Consumable && itemSO.isUsable && !itemSO.isGold)
+            return ItemCategory.Consumable;
+        if (itemSO.category == ItemCategory.Weapon) return ItemCategory.Weapon;
+        if (itemSO.category == ItemCategory.Gear) return ItemCategory.Gear;
+        return itemSO.isUsable && !itemSO.isGold ? ItemCategory.Consumable : ItemCategory.Material;
+    }
+
+    public void SelectTab(ItemCategory category)
+    {
+        EnsureStorageInitialized();
+        activeTab = category;
+        RefreshActiveTabUI();
+        UpdateTabButtonVisuals();
+        OnBagTabChanged?.Invoke(activeTab);
+
+        if (BagInspectorUI.Instance != null && BagInspectorUI.Instance.IsInspectorActive)
+        {
+            BagInspectorUI.Instance.ClearSelection();
+            BagInspectorUI.Instance.EnsureValidSelection();
+            BagInspectorUI.Instance.RefreshInspector();
+        }
+    }
+
+    public void UpdateTabButtonVisuals()
+    {
+        if (tabButtons == null) return;
+        int activeIdx = (int)activeTab;
+        for (int i = 0; i < tabButtons.Length && i < TabCount; i++)
+        {
+            Button btn = tabButtons[i];
+            if (btn == null) continue;
+            bool isSelected = i == activeIdx;
+            if (btn.targetGraphic != null)
+                btn.targetGraphic.color = isSelected ? ActiveTabColor : InactiveTabColor;
+            btn.transform.localScale = isSelected ? new Vector3(1.04f, 1.04f, 1f) : Vector3.one;
+        }
+    }
+
+    public void RefreshActiveTabUI()
+    {
+        EnsureStorageInitialized();
+        if (inventorySlots == null) return;
+
+        BagItemEntry[] bucket = tabStorage[(int)activeTab];
+        int count = Mathf.Min(inventorySlots.Length, SlotsPerTab);
+
+        for (int i = 0; i < count; i++)
+        {
+            InventorySlot uiSlot = inventorySlots[i];
+            if (uiSlot == null) continue;
+
+            uiSlot.tabSlotIndex = i;
+            uiSlot.itemSO = bucket[i].itemSO;
+            uiSlot.quantity = bucket[i].quantity;
+            uiSlot.UpdateUI();
+            uiSlot.SyncCooldownVisualFromManager();
+        }
     }
 
     public void NotifyInventoryChanged()
@@ -57,6 +194,90 @@ public class InventoryManager : MonoBehaviour
         RefreshGoldUI();
     }
 
+    public bool IsItemCoolingDown(ItemSO itemSO)
+    {
+        if (itemSO == null) return false;
+        return itemCooldownEndTimes.TryGetValue(itemSO, out float endTime) && Time.time < endTime;
+    }
+
+    public bool TryGetItemCooldown(ItemSO itemSO, out float remaining, out float totalDuration)
+    {
+        remaining = 0f;
+        totalDuration = 0f;
+        if (itemSO == null) return false;
+        if (itemCooldownEndTimes.TryGetValue(itemSO, out float endTime) && Time.time < endTime)
+        {
+            remaining = endTime - Time.time;
+            totalDuration = itemCooldownDurations.TryGetValue(itemSO, out float d) && d > 0f ? d : remaining;
+            return true;
+        }
+        return false;
+    }
+
+    private void StartItemCooldown(ItemSO itemSO, float duration)
+    {
+        if (itemSO == null || duration <= 0f) return;
+        itemCooldownEndTimes[itemSO] = Time.time + duration;
+        itemCooldownDurations[itemSO] = duration;
+    }
+
+    public bool HasSpaceForItem(ItemSO itemSO)
+    {
+        if (itemSO == null) return false;
+        if (itemSO.isGold) return true;
+
+        EnsureStorageInitialized();
+        BagItemEntry[] bucket = tabStorage[(int)ResolveCategory(itemSO)];
+
+        for (int i = 0; i < SlotsPerTab; i++)
+        {
+            BagItemEntry entry = bucket[i];
+            if (entry.itemSO == null || entry.quantity <= 0)
+                return true;
+            if (entry.itemSO == itemSO && entry.quantity < itemSO.stackLimit)
+                return true;
+        }
+        return false;
+    }
+
+    private int AddItemToStorageOnly(ItemSO itemSO, int quantity)
+    {
+        if (itemSO == null || quantity <= 0) return 0;
+        EnsureStorageInitialized();
+
+        BagItemEntry[] bucket = tabStorage[(int)ResolveCategory(itemSO)];
+
+        // 1. Stack onto existing slots first
+        if (itemSO.stackLimit > 1)
+        {
+            for (int i = 0; i < SlotsPerTab && quantity > 0; i++)
+            {
+                BagItemEntry entry = bucket[i];
+                if (entry.itemSO == itemSO && entry.quantity > 0 && entry.quantity < itemSO.stackLimit)
+                {
+                    int add = Mathf.Min(itemSO.stackLimit - entry.quantity, quantity);
+                    entry.quantity += add;
+                    quantity -= add;
+                }
+            }
+        }
+
+        // 2. Place into empty slots in that category tab
+        for (int i = 0; i < SlotsPerTab && quantity > 0; i++)
+        {
+            BagItemEntry entry = bucket[i];
+            if (entry.itemSO == null || entry.quantity <= 0)
+            {
+                int add = Mathf.Min(Mathf.Max(1, itemSO.stackLimit), quantity);
+                entry.itemSO = itemSO;
+                entry.quantity = add;
+                quantity -= add;
+            }
+        }
+
+        return quantity;
+    }
+
     public void AddItem(ItemSO itemSO, int quantity, Vector3 lootPosition)
     {
         if (itemSO == null || quantity <= 0) return;
@@ -67,58 +288,13 @@ public class InventoryManager : MonoBehaviour
             return;
         }
 
-        bool changed = false;
+        int leftover = AddItemToStorageOnly(itemSO, quantity);
+        RefreshActiveTabUI();
+        NotifyInventoryChanged();
 
-        // 1. Stack onto existing matching slots first
-        foreach (var slot in inventorySlots)
+        if (leftover > 0)
         {
-            if (slot == null) continue;
-            if (slot.itemSO == itemSO && slot.quantity > 0 && slot.quantity < itemSO.stackLimit)
-            {
-                int spaceLeft = itemSO.stackLimit - slot.quantity;
-                int quantityToAdd = Mathf.Min(spaceLeft, quantity);
-                slot.quantity += quantityToAdd;
-                quantity -= quantityToAdd;
-                changed = true;
-
-                slot.UpdateUI();
-
-                if (quantity <= 0)
-                {
-                    NotifyInventoryChanged();
-                    return;
-                }
-            }
-        }
-
-        // 2. Place into truly empty slots (skips slots currently finishing a consume cooldown)
-        foreach (var slot in inventorySlots)
-        {
-            if (slot == null) continue;
-            if (slot.IsEmptyAndAvailable)
-            {
-                int quantityToAdd = Mathf.Min(itemSO.stackLimit, quantity);
-                slot.itemSO = itemSO;
-                slot.quantity = quantityToAdd;
-                quantity -= quantityToAdd;
-                changed = true;
-
-                slot.UpdateUI();
-
-                if (quantity <= 0)
-                {
-                    NotifyInventoryChanged();
-                    return;
-                }
-            }
-        }
-
-        if (changed)
-            NotifyInventoryChanged();
-
-        if (quantity > 0)
-        {
-            StartCoroutine(DelayedDrop(itemSO, quantity, lootPosition));
+            StartCoroutine(DelayedDrop(itemSO, leftover, lootPosition));
         }
     }
 
@@ -130,18 +306,138 @@ public class InventoryManager : MonoBehaviour
 
     public void DropItem(InventorySlot slot, Vector3 player)
     {
-        if (slot != null && slot.itemSO != null && slot.quantity > 0)
+        if (slot == null || slot.itemSO == null || slot.quantity <= 0) return;
+
+        if (slot.itemSO.isQuestItem)
         {
-            DropLoot(slot.itemSO, 1, player);
-            slot.quantity--;
-            if (slot.quantity <= 0)
-            {
-                slot.itemSO = null;
-                slot.quantity = 0;
-            }
-            slot.UpdateUI();
-            NotifyInventoryChanged();
+            GameToastUI.Show("QUEST ITEM", $"{slot.itemSO.itemName} cannot be dropped.");
+            return;
         }
+
+        EnsureStorageInitialized();
+        BagItemEntry entry = GetEntryForVisibleSlot(slot);
+        if (entry == null || entry.itemSO == null || entry.quantity <= 0) return;
+
+        DropLoot(entry.itemSO, 1, player);
+        entry.quantity--;
+        if (entry.quantity <= 0)
+        {
+            entry.itemSO = null;
+            entry.quantity = 0;
+        }
+
+        RefreshActiveTabUI();
+        NotifyInventoryChanged();
+    }
+
+    public bool TrySellSlot(InventorySlot slot, out int earnedGold)
+    {
+        earnedGold = 0;
+        if (slot == null || slot.itemSO == null || slot.quantity <= 0) return false;
+
+        EnsureStorageInitialized();
+        BagItemEntry entry = GetEntryForVisibleSlot(slot);
+        if (entry == null || entry.itemSO == null || entry.quantity <= 0) return false;
+
+        if (entry.itemSO.isQuestItem)
+        {
+            GameToastUI.Show("QUEST ITEM", $"{entry.itemSO.itemName} cannot be sold.");
+            return false;
+        }
+
+        if (ResolveCategory(entry.itemSO) != ItemCategory.Material)
+        {
+            GameToastUI.Show("MATERIALS ONLY", "Only gathered materials can be sold to material merchants.");
+            return false;
+        }
+
+        earnedGold = entry.itemSO.EffectiveSellPrice;
+        if (earnedGold <= 0) return false;
+
+        AddGold(earnedGold);
+        entry.quantity--;
+        if (entry.quantity <= 0)
+        {
+            entry.itemSO = null;
+            entry.quantity = 0;
+        }
+
+        RefreshActiveTabUI();
+        NotifyInventoryChanged();
+        return true;
+    }
+
+    public bool EquipFromBagSlot(InventorySlot slot)
+    {
+        if (slot == null || slot.itemSO == null || !slot.itemSO.IsEquippable) return false;
+        if (EquipmentManager.Instance == null) return false;
+
+        EnsureStorageInitialized();
+        BagItemEntry entry = GetEntryForVisibleSlot(slot);
+        if (entry == null || entry.itemSO == null || entry.quantity <= 0) return false;
+
+        ItemSO toEquip = entry.itemSO;
+        ItemSO previous = EquipmentManager.Instance.Equip(toEquip);
+
+        entry.quantity--;
+        if (entry.quantity <= 0)
+        {
+            entry.itemSO = null;
+            entry.quantity = 0;
+        }
+
+        // Swap previous equipped item cleanly back into this exact slot if empty (works even when 12/12 full)
+        if (previous != null)
+        {
+            if (entry.itemSO == null)
+            {
+                entry.itemSO = previous;
+                entry.quantity = 1;
+            }
+            else
+            {
+                AddItemToStorageOnly(previous, 1);
+            }
+        }
+
+        RefreshActiveTabUI();
+        NotifyInventoryChanged();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
+        return true;
+    }
+
+    public bool UnequipToBag(EquipmentSlotType equipSlot)
+    {
+        if (EquipmentManager.Instance == null) return false;
+        ItemSO current = EquipmentManager.Instance.GetEquipped(equipSlot);
+        if (current == null) return false;
+
+        if (!HasSpaceForItem(current))
+        {
+            GameToastUI.Show("BAG FULL", $"Your {ResolveCategory(current)} tab is full.");
+            return false;
+        }
+
+        ItemSO removed = EquipmentManager.Instance.Unequip(equipSlot);
+        if (removed != null)
+        {
+            AddItemToStorageOnly(removed, 1);
+            RefreshActiveTabUI();
+            NotifyInventoryChanged();
+            if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
+            return true;
+        }
+        return false;
+    }
+
+    private BagItemEntry GetEntryForVisibleSlot(InventorySlot slot)
+    {
+        if (slot == null) return null;
+        int idx = slot.tabSlotIndex;
+        if (idx < 0 || idx >= SlotsPerTab)
+            idx = System.Array.IndexOf(inventorySlots, slot);
+        if (idx < 0 || idx >= SlotsPerTab) return null;
+        return tabStorage[(int)activeTab][idx];
     }
 
     private void DropLoot(ItemSO itemSO, int quantity, Vector3 lootPosition)
@@ -168,9 +464,7 @@ public class InventoryManager : MonoBehaviour
         {
             SpriteRenderer playerSR = player.GetComponent<SpriteRenderer>();
             if (playerSR != null)
-            {
                 lootSR.sortingOrder = playerSR.sortingOrder - 1;
-            }
         }
 
         Loot lootScript = lootObj.GetComponent<Loot>();
@@ -181,123 +475,243 @@ public class InventoryManager : MonoBehaviour
     {
         if (slot == null || slot.itemSO == null || slot.quantity <= 0) return;
 
-        ItemSO usedItem = slot.itemSO;
-        if (usedItem.isUsable)
+        EnsureStorageInitialized();
+        BagItemEntry entry = GetEntryForVisibleSlot(slot);
+        if (entry == null || entry.itemSO == null || entry.quantity <= 0) return;
+
+        ItemSO usedItem = entry.itemSO;
+        if (!usedItem.isUsable || usedItem.IsEquippable || usedItem.isGold)
         {
-            Debug.Log(usedItem + " Item used");
-            if (useItem != null) useItem.ApplyItemEffect(usedItem);
-            slot.quantity--;
-
-            if (slot.quantity <= 0)
-            {
-                slot.itemSO = null;
-                slot.quantity = 0;
-            }
-
-            if (usedItem.duration > 0f)
-            {
-                slot.StartBorderCountdown(usedItem.duration, usedItem.icon);
-            }
-
-            slot.UpdateUI();
-            NotifyInventoryChanged();
+            Debug.Log($"{usedItem.itemName} is not a usable consumable!");
+            return;
         }
-        else
+
+        if (IsItemCoolingDown(usedItem)) return;
+
+        if (useItem != null) useItem.ApplyItemEffect(usedItem);
+        entry.quantity--;
+        if (entry.quantity <= 0)
         {
-            Debug.Log($"{usedItem.itemName} is not a usable item!");
+            entry.itemSO = null;
+            entry.quantity = 0;
         }
+
+        float cd = usedItem.EffectiveCooldown;
+        if (cd > 0f)
+        {
+            StartItemCooldown(usedItem, cd);
+            slot.StartBorderCountdown(cd, usedItem.icon);
+        }
+
+        RefreshActiveTabUI();
+        NotifyInventoryChanged();
     }
 
     public bool TryUseItemBySO(ItemSO itemSO, out float cooldownDuration)
     {
         cooldownDuration = 0f;
-        if (itemSO == null || !itemSO.isUsable || itemSO.isGold) return false;
+        if (itemSO == null || !itemSO.isUsable || itemSO.IsEquippable || itemSO.isGold) return false;
+        if (IsItemCoolingDown(itemSO)) return false;
 
-        InventorySlot slot = FindFirstAvailableSlotWithItem(itemSO);
-        if (slot == null) return false;
-
-        cooldownDuration = itemSO.duration;
-        UseItem(slot);
-        return true;
-    }
-
-    public InventorySlot FindFirstAvailableSlotWithItem(ItemSO itemSO)
-    {
-        if (itemSO == null || inventorySlots == null) return null;
-        foreach (var slot in inventorySlots)
+        EnsureStorageInitialized();
+        BagItemEntry[] bucket = tabStorage[(int)ItemCategory.Consumable];
+        int foundIndex = -1;
+        for (int i = 0; i < SlotsPerTab; i++)
         {
-            if (slot == null || slot.itemSO != itemSO || slot.quantity <= 0) continue;
-            if (slot.blockUseWhileCoolingDown && slot.IsCoolingDown) continue;
-            return slot;
+            if (bucket[i].itemSO == itemSO && bucket[i].quantity > 0)
+            {
+                foundIndex = i;
+                break;
+            }
         }
-        return null;
+
+        if (foundIndex < 0) return false;
+
+        if (useItem != null) useItem.ApplyItemEffect(itemSO);
+        bucket[foundIndex].quantity--;
+        if (bucket[foundIndex].quantity <= 0)
+        {
+            bucket[foundIndex].itemSO = null;
+            bucket[foundIndex].quantity = 0;
+        }
+
+        cooldownDuration = itemSO.EffectiveCooldown;
+        if (cooldownDuration > 0f)
+            StartItemCooldown(itemSO, cooldownDuration);
+
+        if (activeTab == ItemCategory.Consumable)
+        {
+            RefreshActiveTabUI();
+            if (cooldownDuration > 0f && inventorySlots != null && foundIndex < inventorySlots.Length && inventorySlots[foundIndex] != null)
+                inventorySlots[foundIndex].StartBorderCountdown(cooldownDuration, itemSO.icon);
+        }
+
+        NotifyInventoryChanged();
+        return true;
     }
 
     public List<ItemSO> GetDistinctUsableItems()
     {
+        EnsureStorageInitialized();
         var result = new List<ItemSO>();
-        if (inventorySlots == null) return result;
+        BagItemEntry[] bucket = tabStorage[(int)ItemCategory.Consumable];
 
-        foreach (var slot in inventorySlots)
+        for (int i = 0; i < SlotsPerTab; i++)
         {
-            if (slot == null || slot.itemSO == null || slot.quantity <= 0) continue;
-            if (!slot.itemSO.isUsable || slot.itemSO.isGold) continue;
-            if (!result.Contains(slot.itemSO))
-                result.Add(slot.itemSO);
+            BagItemEntry entry = bucket[i];
+            if (entry.itemSO == null || entry.quantity <= 0) continue;
+            if (!entry.itemSO.isUsable || entry.itemSO.IsEquippable || entry.itemSO.isGold) continue;
+            if (!result.Contains(entry.itemSO))
+                result.Add(entry.itemSO);
         }
         return result;
     }
 
     public bool HasItem(ItemSO itemSO)
     {
-        if (inventorySlots == null) return false;
-        foreach (var slot in inventorySlots)
-        {
-            if (slot != null && slot.itemSO == itemSO && slot.quantity > 0)
-                return true;
-        }
-        return false;
+        return GetItemQuantity(itemSO) > 0;
     }
 
     public void RemoveItem(ItemSO itemSO, int quantity)
     {
-        if (inventorySlots == null || itemSO == null || quantity <= 0) return;
+        if (itemSO == null || quantity <= 0) return;
+        EnsureStorageInitialized();
 
         bool changed = false;
-        for (int i = 0; i < inventorySlots.Length && quantity > 0; i++)
+        for (int t = 0; t < TabCount && quantity > 0; t++)
         {
-            var slot = inventorySlots[i];
-            if (slot == null || slot.itemSO != itemSO)
-                continue;
+            BagItemEntry[] bucket = tabStorage[t];
+            for (int i = 0; i < SlotsPerTab && quantity > 0; i++)
+            {
+                BagItemEntry entry = bucket[i];
+                if (entry.itemSO != itemSO || entry.quantity <= 0) continue;
 
-            changed = true;
-            if (slot.quantity > quantity)
-            {
-                slot.quantity -= quantity;
-                slot.UpdateUI();
-                quantity = 0;
-            }
-            else
-            {
-                quantity -= slot.quantity;
-                slot.itemSO = null;
-                slot.quantity = 0;
-                slot.UpdateUI();
+                changed = true;
+                if (entry.quantity > quantity)
+                {
+                    entry.quantity -= quantity;
+                    quantity = 0;
+                }
+                else
+                {
+                    quantity -= entry.quantity;
+                    entry.itemSO = null;
+                    entry.quantity = 0;
+                }
             }
         }
 
-        if (changed) NotifyInventoryChanged();
+        if (changed)
+        {
+            RefreshActiveTabUI();
+            NotifyInventoryChanged();
+        }
     }
 
     public int GetItemQuantity(ItemSO itemSO)
     {
-        if (inventorySlots == null || itemSO == null) return 0;
+        if (itemSO == null) return 0;
+        EnsureStorageInitialized();
+
         int total = 0;
-        foreach (var slot in inventorySlots)
+        for (int t = 0; t < TabCount; t++)
         {
-            if (slot != null && slot.itemSO == itemSO)
-                total += slot.quantity;
+            BagItemEntry[] bucket = tabStorage[t];
+            for (int i = 0; i < SlotsPerTab; i++)
+            {
+                if (bucket[i].itemSO == itemSO && bucket[i].quantity > 0)
+                    total += bucket[i].quantity;
+            }
         }
         return total;
+    }
+
+    public void ClearAllTabs()
+    {
+        EnsureStorageInitialized();
+        for (int t = 0; t < TabCount; t++)
+        {
+            for (int i = 0; i < SlotsPerTab; i++)
+            {
+                tabStorage[t][i].itemSO = null;
+                tabStorage[t][i].quantity = 0;
+            }
+        }
+        itemCooldownEndTimes.Clear();
+        itemCooldownDurations.Clear();
+    }
+
+    public void ExportAllTabsToSave(GameSaveData data)
+    {
+        if (data == null) return;
+        EnsureStorageInitialized();
+
+        data.gold = gold;
+        data.bagTabs.Clear();
+        data.inventorySlots.Clear();
+
+        for (int t = 0; t < TabCount; t++)
+        {
+            BagItemEntry[] bucket = tabStorage[t];
+            for (int i = 0; i < SlotsPerTab; i++)
+            {
+                if (bucket[i].itemSO == null || bucket[i].quantity <= 0) continue;
+                data.bagTabs.Add(new BagTabSlotSaveEntry
+                {
+                    category = t,
+                    slotIndex = i,
+                    itemId = SaveAssetRegistry.GetItemKey(bucket[i].itemSO),
+                    quantity = bucket[i].quantity
+                });
+            }
+        }
+    }
+
+    public void ImportAllTabsFromSave(GameSaveData data, SaveAssetRegistry registry)
+    {
+        if (data == null || registry == null) return;
+        EnsureStorageInitialized();
+        ClearAllTabs();
+
+        gold = Mathf.Max(0, data.gold);
+
+        if (data.bagTabs != null && data.bagTabs.Count > 0)
+        {
+            for (int i = 0; i < data.bagTabs.Count; i++)
+            {
+                BagTabSlotSaveEntry entry = data.bagTabs[i];
+                if (entry == null || entry.quantity <= 0) continue;
+                ItemSO itemSO = registry.FindItem(entry.itemId);
+                if (itemSO == null) continue;
+
+                int catIdx = Mathf.Clamp((int)ResolveCategory(itemSO), 0, TabCount - 1);
+                if (entry.slotIndex >= 0 && entry.slotIndex < SlotsPerTab && tabStorage[catIdx][entry.slotIndex].itemSO == null)
+                {
+                    tabStorage[catIdx][entry.slotIndex].itemSO = itemSO;
+                    tabStorage[catIdx][entry.slotIndex].quantity = Mathf.Clamp(entry.quantity, 1, Mathf.Max(1, itemSO.stackLimit));
+                }
+                else
+                {
+                    AddItemToStorageOnly(itemSO, entry.quantity);
+                }
+            }
+        }
+        else if (data.inventorySlots != null && data.inventorySlots.Count > 0)
+        {
+            // Seamless v1 -> v2 save migration: route legacy items into their proper category tab
+            for (int i = 0; i < data.inventorySlots.Count; i++)
+            {
+                InventorySlotSaveEntry legacy = data.inventorySlots[i];
+                if (legacy == null || legacy.quantity <= 0) continue;
+                ItemSO itemSO = registry.FindItem(legacy.itemId);
+                if (itemSO == null) continue;
+                AddItemToStorageOnly(itemSO, legacy.quantity);
+            }
+        }
+
+        RefreshActiveTabUI();
+        UpdateTabButtonVisuals();
+        RefreshGoldUI();
+        NotifyInventoryChanged();
     }
 }

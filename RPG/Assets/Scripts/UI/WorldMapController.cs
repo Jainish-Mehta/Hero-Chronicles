@@ -69,6 +69,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
     private float currentZoom = 2.35f;
     private bool wasOpen;
     private TeleportPoint selectedWaypoint;
+    private TeleportPoint standingWaypoint;
     private Coroutine toastRoutine;
 
     private readonly List<TeleportPoint> waypoints = new List<TeleportPoint>();
@@ -153,6 +154,8 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         QuestEvents.OnQuestAccepted -= HandleQuestChanged;
         QuestEvents.OnQuestCompleted -= HandleQuestChanged;
         QuestTracker.OnQuestProgressUpdated -= HandleQuestChanged;
+        if (standingWaypoint != null)
+            InteractPromptUI.UnregisterTarget(standingWaypoint);
     }
 
     private void Start()
@@ -164,13 +167,17 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame)
+        bool isOpen = IsMapOpen();
+
+        if (!isOpen && !PauseManager.IsPaused &&
+            (UIManager.Instance == null || !UIManager.Instance.IsAnyModalOpen) &&
+            standingWaypoint != null &&
+            InteractPromptUI.IsCurrentTarget(standingWaypoint) &&
+            Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
-            if (UIManager.Instance != null)
-                UIManager.Instance.ToggleWorldMap();
+            OpenWorldMapFromWaypoint();
         }
 
-        bool isOpen = IsMapOpen();
         if (worldMapCamera != null && worldMapCamera.enabled != isOpen)
             worldMapCamera.enabled = isOpen;
 
@@ -250,7 +257,6 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         islands.Clear();
         islandLabelRects.Clear();
 
-        // 1. Island Labels
         LocationVisitedTrigger[] foundIslands = FindObjectsByType<LocationVisitedTrigger>(FindObjectsInactive.Include);
         foreach (LocationVisitedTrigger isl in foundIslands)
         {
@@ -265,7 +271,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(210f, 36f);
+            rt.sizeDelta = new Vector2(260f, 36f);
 
             Image pill = go.GetComponent<Image>();
             pill.color = new Color(0.05f, 0.08f, 0.12f, 0.62f);
@@ -295,7 +301,6 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             islandLabelRects.Add(rt);
         }
 
-        // 2. Golden Quest Search Circle
         if (questCircleLayer != null)
         {
             GameObject qcGo = new GameObject("QuestSearchCircle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -315,7 +320,6 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             qcGo.SetActive(false);
         }
 
-        // 3. Special Buildings / Landmarks (Shop, Future Guild, etc.)
         MapLandmark[] foundLandmarks = FindObjectsByType<MapLandmark>(FindObjectsInactive.Include);
         foreach (MapLandmark lm in foundLandmarks)
         {
@@ -340,7 +344,6 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             landmarkRects.Add(rt);
         }
 
-        // 4. Big Clickable Teleport Waypoints
         TeleportPoint[] foundWaypoints = FindObjectsByType<TeleportPoint>(FindObjectsInactive.Include);
         foreach (TeleportPoint wp in foundWaypoints)
         {
@@ -431,7 +434,6 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
 
         playerArrow.anchoredPosition = WorldToMapLocal(player.position);
 
-        // Mirror exact minimap heading so pausing to open the map never snaps the arrow sideways
         if (minimapController != null && minimapController.minimapPlayerArrow != null)
         {
             playerArrow.localRotation = minimapController.minimapPlayerArrow.localRotation;
@@ -451,7 +453,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         playerArrow.localRotation = Quaternion.Euler(0f, 0f, arrowAngle);
     }
 
-    private void RefreshWaypointStates()
+    public void RefreshWaypointStates()
     {
         for (int i = 0; i < waypoints.Count && i < waypointImages.Count; i++)
         {
@@ -475,7 +477,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         {
             waypointStatusText.text = unlocked
                 ? "<color=#7CFF9B>Unlocked</color>"
-                : "<color=#FF9E8A>Locked — Visit to unlock</color>";
+                : "<color=#FF9E8A>Locked - Visit to unlock</color>";
         }
 
         if (teleportActionButton != null)
@@ -514,8 +516,6 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         if (UIManager.Instance != null)
             UIManager.Instance.CloseAllMenus();
     }
-
-    // --- Pan & Zoom ---
 
     public void OnBeginDrag(PointerEventData eventData) { }
 
@@ -642,8 +642,6 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             (vp.y - 0.5f) * mapContent.rect.height);
     }
 
-    // --- Golden Quest Search Circle ---
-
     public void RefreshQuestSearchZone()
     {
         hasQuestCircle = false;
@@ -673,6 +671,16 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             if (TryFindQuestNpcPosition(tracked, forTurnIn: true, out Vector3 npcPos))
             {
                 SetQuestSearchCircle(npcPos, 5.5f, tracked.questId + "_turnin");
+                UpdateQuestCircleVisual();
+                return;
+            }
+        }
+
+        if (tracked.isEscortQuest && !qm.IsEscortArrived(tracked))
+        {
+            if (EscortQuestManager.TryResolveDestination(tracked, out Vector3 escortDest))
+            {
+                SetQuestSearchCircle(escortDest, Mathf.Clamp(tracked.escortArrivalRadius * 2f, 6f, 12f), tracked.questId + "_escort", applyOffset: false);
                 UpdateQuestCircleVisual();
                 return;
             }
@@ -926,8 +934,28 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     private void HandleStandingWaypointChanged(TeleportPoint activePoint)
     {
+        if (standingWaypoint != null && standingWaypoint != activePoint)
+            InteractPromptUI.UnregisterTarget(standingWaypoint);
+
+        standingWaypoint = activePoint;
+
+        if (standingWaypoint != null)
+        {
+            TeleportPoint captured = standingWaypoint;
+            InteractPromptUI.RegisterTarget(
+                captured,
+                InteractPromptUI.PromptKind.Waypoint,
+                () => "TELEPORT",
+                OpenWorldMapFromWaypoint,
+                () => standingWaypoint == captured && !IsMapOpen());
+        }
+
+        // Hide the legacy bottom-center TELEPORT [F] button whenever the unified InteractPromptUI pill is active
         if (onSiteTeleportButtonRoot != null)
-            onSiteTeleportButtonRoot.SetActive(activePoint != null && !IsMapOpen());
+        {
+            bool showLegacy = activePoint != null && !IsMapOpen() && InteractPromptUI.Instance == null;
+            onSiteTeleportButtonRoot.SetActive(showLegacy);
+        }
     }
 
     private void HandleWaypointUnlocked(TeleportPoint wp)
@@ -952,11 +980,17 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         if (currentRegionText == null) return;
         currentRegionText.text = LocationVisitedTrigger.CurrentLocation != null
             ? LocationVisitedTrigger.CurrentLocation.displayName
-            : "Main Land";
+            : "Hearthvale Crossing";
     }
 
     private void ShowDiscoveryToast(string message)
     {
+        if (GameToastUI.Instance != null)
+        {
+            GameToastUI.Show("WAYPOINT UNLOCKED", message);
+            return;
+        }
+
         if (discoveryToastGroup == null || discoveryToastText == null) return;
         discoveryToastText.text = message;
         if (toastRoutine != null) StopCoroutine(toastRoutine);

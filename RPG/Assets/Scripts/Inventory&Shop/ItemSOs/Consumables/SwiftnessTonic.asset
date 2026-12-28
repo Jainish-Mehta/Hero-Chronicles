@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255ae51a03b1fe24ca0043c1655dce9e, type: 3}
+  m_Name: SwiftnessTonic
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemName: Swiftness Tonic
+  itemDescription: Light winged tonic that quickens your stride.
+  icon: {fileID: -938513967, guid: abc85e99e7186b645926b3ce1c342ecd, type: 3}
+  isUsable: 1
+  isGold: 0
+  stackLimit: 2000
+  category: 0
+  equipSlot: 0
+  buyPrice: 6
+  sellPrice: 3
+  isQuestItem: 0
+  regionTag: 
+  currentHealth: 0
+  maxHealth: 0
+  speed: 0
+  damage: 0
+  defence: 0
+  critChance: 0
+  critDamage: 0
+  stunTime: 0
+  hpRegen: 0
+  damageBoostPercent: 0
+  speedBoostPercent: 10
+  regenBoostPercent: 0
+  duration: 300
+  useCooldown: 8

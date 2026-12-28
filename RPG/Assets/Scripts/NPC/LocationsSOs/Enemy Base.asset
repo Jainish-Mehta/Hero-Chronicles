@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Enemy Base
   m_EditorClassIdentifier: Assembly-CSharp::LocationSO
   locationID: Island_4
-  displayName: Enemy Base
+  displayName: Redfang Camp

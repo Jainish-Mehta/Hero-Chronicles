@@ -1,23 +1,63 @@
-using UnityEngine;
+using System;
 using System.Collections.Generic;
-using System.Collections;
+using UnityEngine;
 
 public class LocationHistoryTracker : MonoBehaviour
 {
+    public static event Action<LocationSO> OnLocationFirstDiscovered;
+
     private readonly HashSet<LocationSO> locationVisited = new HashSet<LocationSO>();
 
-
-    public void RecordLocations(LocationSO locationSO)
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
     {
-        if (!locationVisited.Contains(locationSO))
+        OnLocationFirstDiscovered = null;
+    }
+
+    public bool RecordLocations(LocationSO locationSO)
+    {
+        if (locationSO == null) return false;
+        if (!locationVisited.Add(locationSO)) return false;
+
+        if (!SaveSystem.IsRestoring)
         {
-            locationVisited.Add(locationSO);
-            //Debug.Log($"Just visited to : {locationSO.displayName}");
+            OnLocationFirstDiscovered?.Invoke(locationSO);
+            if (SaveSystem.Instance != null)
+                SaveSystem.Instance.MarkDirty();
         }
+        return true;
     }
 
     public bool HasVisited(LocationSO locationSO)
     {
-        return locationVisited.Contains(locationSO);
+        return locationSO != null && locationVisited.Contains(locationSO);
+    }
+
+    public List<string> ExportVisitedLocationIds()
+    {
+        List<string> ids = new List<string>();
+        foreach (LocationSO loc in locationVisited)
+        {
+            if (loc == null) continue;
+            string key = SaveAssetRegistry.GetLocationKey(loc);
+            if (!string.IsNullOrEmpty(key)) ids.Add(key);
+        }
+        return ids;
+    }
+
+    public void ImportVisitedLocationIds(List<string> ids, SaveAssetRegistry registry)
+    {
+        locationVisited.Clear();
+        if (ids == null || registry == null) return;
+        for (int i = 0; i < ids.Count; i++)
+        {
+            LocationSO loc = registry.FindLocation(ids[i]);
+            if (loc != null) locationVisited.Add(loc);
+        }
+    }
+
+    public void ClearAll()
+    {
+        locationVisited.Clear();
     }
 }

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e89a8fa5c60f04f4a924c6c49d9e8c6d, type: 3}
+  m_Name: SceneLoaderConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SceneLoaderConfig
+  gameTitle: DUNGEON CHRONICLES
+  gameSubtitle: ISLANDS OF THE FALLEN KEEP
+  runnerFrames:
+  - {fileID: -432731726981308715, guid: a1fde6d7c9db82e49a5f018edc127ffd, type: 3}
+  - {fileID: 8551124423323264409, guid: a1fde6d7c9db82e49a5f018edc127ffd, type: 3}
+  - {fileID: -8600065048725663906, guid: a1fde6d7c9db82e49a5f018edc127ffd, type: 3}
+  - {fileID: 3241423924572654580, guid: a1fde6d7c9db82e49a5f018edc127ffd, type: 3}
+  - {fileID: -5828329696384875631, guid: a1fde6d7c9db82e49a5f018edc127ffd, type: 3}
+  - {fileID: 2022560608615539102, guid: a1fde6d7c9db82e49a5f018edc127ffd, type: 3}
+  runnerFps: 11
+  trackFrameSprite: {fileID: 6025937489439425819, guid: be030d0e54c48bd4abfd2efbd09023f2, type: 3}
+  bannerBarSprite: {fileID: -4063920273851128472, guid: be030d0e54c48bd4abfd2efbd09023f2, type: 3}
+  titleFont: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
+  outlineMaterial: {fileID: 2100000, guid: 5246bc6a38194754a8a268276f8f78f6, type: 2}

@@ -1,0 +1,466 @@
+fileFormatVersion: 2
+guid: d6b500432130fb740b819754378f4587
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6379861353046703072
+    second: Sheet_Gear_0
+  - first:
+      213: -2577955908588218914
+    second: Sheet_Gear_1
+  - first:
+      213: -3891413737804868982
+    second: Sheet_Gear_2
+  - first:
+      213: -6387484406912669451
+    second: Sheet_Gear_3
+  - first:
+      213: 1166781476203567514
+    second: Sheet_Gear_4
+  - first:
+      213: -5655675226198123705
+    second: Sheet_Gear_5
+  - first:
+      213: -6927376073390281205
+    second: Sheet_Gear_6
+  - first:
+      213: 153558433211469678
+    second: Sheet_Gear_7
+  - first:
+      213: 556881065548256600
+    second: Sheet_Gear_8
+  - first:
+      213: 3257470855584926313
+    second: Sheet_Gear_9
+  - first:
+      213: -6528153375221484004
+    second: Sheet_Gear_10
+  - first:
+      213: 4812467589599132951
+    second: Sheet_Gear_11
+  - first:
+      213: 8482826051356851529
+    second: Sheet_Gear_12
+  - first:
+      213: -3505598061095974820
+    second: Sheet_Gear_13
+  - first:
+      213: -6646410413545331745
+    second: Sheet_Gear_14
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Gear_MossstoneCrest
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 611
+        width: 169
+        height: 219
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba08e2e827ec49c49aac0b3883dbf37a
+      internalID: -1653477016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_SunfireCrest
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 603
+        width: 191
+        height: 227
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30d12efcb55a0fc40882043b66514939
+      internalID: -825014598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_IronboundBracers
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 631
+        width: 216
+        height: 167
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fefbe182be566c9449928f68b92941b7
+      internalID: -1225770601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_VanguardVambraces
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 614
+        width: 214
+        height: 205
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8563506d8516d1748b50eea6230ecebf
+      internalID: 1361369610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_WornLeatherBoots
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 327
+        width: 215
+        height: 206
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf94ec9428d8bf248a9aaa6c4a108383
+      internalID: -1470356126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_ScoutsStriders
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 328
+        width: 216
+        height: 205
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea60eb0869fab644bb9321e401d562d4
+      internalID: 1388066351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_WindstriderGreaves
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 321
+        width: 218
+        height: 222
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: da193c6d8e086914ab886da8554ff759
+      internalID: -1654635010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_TravelersTunic
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 322
+        width: 174
+        height: 218
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48a5cd9893bedcc40ba94724f7db275e
+      internalID: 2104639162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_OakbarkBrigandine
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 33
+        width: 222
+        height: 221
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdaa30d87330d5541a3cf986f0603b4c
+      internalID: -2127740354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_ScalewaveHauberk
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 37
+        width: 230
+        height: 210
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6197c211052cf1d40adabb84b69b22d2
+      internalID: 2029498421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_HearthstoneCrown
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 67
+        width: 215
+        height: 148
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98f1388828205ee4e82e99488090a29c
+      internalID: -1470619319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gear_StormglassCrown_Legacy
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 65
+        width: 216
+        height: 157
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3ad503190b8047479eaff40863f7c94
+      internalID: 1649034550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4bb7992bca2d2d441a8eb3b29a91fa2c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Gear_HearthstoneCrown: -1470619319
+      Gear_IronboundBracers: -1225770601
+      Gear_MossstoneCrest: -1653477016
+      Gear_OakbarkBrigandine: -2127740354
+      Gear_ScalewaveHauberk: 2029498421
+      Gear_ScoutsStriders: 1388066351
+      Gear_StormglassCrown_Legacy: 1649034550
+      Gear_SunfireCrest: -825014598
+      Gear_TravelersTunic: 2104639162
+      Gear_VanguardVambraces: 1361369610
+      Gear_WindstriderGreaves: -1654635010
+      Gear_WornLeatherBoots: -1470356126
+      Sheet_Gear_0: 6379861353046703072
+      Sheet_Gear_1: -2577955908588218914
+      Sheet_Gear_10: -6528153375221484004
+      Sheet_Gear_11: 4812467589599132951
+      Sheet_Gear_12: 8482826051356851529
+      Sheet_Gear_13: -3505598061095974820
+      Sheet_Gear_14: -6646410413545331745
+      Sheet_Gear_2: -3891413737804868982
+      Sheet_Gear_3: -6387484406912669451
+      Sheet_Gear_4: 1166781476203567514
+      Sheet_Gear_5: -5655675226198123705
+      Sheet_Gear_6: -6927376073390281205
+      Sheet_Gear_7: 153558433211469678
+      Sheet_Gear_8: 556881065548256600
+      Sheet_Gear_9: 3257470855584926313
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

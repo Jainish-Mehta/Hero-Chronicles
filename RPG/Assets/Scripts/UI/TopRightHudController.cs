@@ -5,9 +5,8 @@ using UnityEngine.UI;
 
 public class TopRightHudController : MonoBehaviour
 {
-    private const string VolumePrefKey = "Dungeon_MasterVolume";
-
     [Header("Top-Right Strip Buttons")]
+    public Button handbookButton;
     public Button bagButton;
     public Button skillsButton;
     public Button statsButton;
@@ -18,11 +17,11 @@ public class TopRightHudController : MonoBehaviour
     public TMP_Text skillPointsBadgeText;
     public SkillTreeManager skillTreeManager;
 
-    [Header("Settings / Pause Panel")]
-    public Slider masterVolumeSlider;
-    public TMP_Text volumeValueText;
-    public Button resumeButton;
-    public Button settingsCloseButton;
+    [Header("Legacy Fallback References (Managed by SettingsPanelUI)")]
+    [HideInInspector] public Slider masterVolumeSlider;
+    [HideInInspector] public TMP_Text volumeValueText;
+    [HideInInspector] public Button resumeButton;
+    [HideInInspector] public Button settingsCloseButton;
 
     private int lastKnownPoints = -1;
 
@@ -31,47 +30,31 @@ public class TopRightHudController : MonoBehaviour
         if (skillTreeManager == null)
             skillTreeManager = FindAnyObjectByType<SkillTreeManager>(FindObjectsInactive.Include);
 
-        float savedVol = PlayerPrefs.GetFloat(VolumePrefKey, 1f);
-        AudioListener.volume = savedVol;
+        // Apply saved Master Volume immediately on startup
+        float savedVol = PlayerPrefs.GetFloat(SettingsPanelUI.PrefMasterVolume, 1f);
+        bool savedMute = PlayerPrefs.GetInt(SettingsPanelUI.PrefMasterMuted, 0) == 1;
+        AudioListener.volume = savedMute ? 0f : savedVol;
 
-        if (masterVolumeSlider != null)
+        BindButton(handbookButton, () =>
         {
-            masterVolumeSlider.SetValueWithoutNotify(savedVol);
-            masterVolumeSlider.onValueChanged.RemoveAllListeners();
-            masterVolumeSlider.onValueChanged.AddListener(HandleVolumeChanged);
-        }
-        UpdateVolumeLabel(savedVol);
-
-        if (bagButton != null)
+            if (UIManager.Instance != null) UIManager.Instance.ToggleHandbookMenu();
+        });
+        BindButton(bagButton, () =>
         {
-            bagButton.onClick.RemoveAllListeners();
-            bagButton.onClick.AddListener(() => UIManager.Instance?.ToggleBagMenu());
-        }
-        if (skillsButton != null)
+            if (UIManager.Instance != null) UIManager.Instance.ToggleBagMenu();
+        });
+        BindButton(skillsButton, () =>
         {
-            skillsButton.onClick.RemoveAllListeners();
-            skillsButton.onClick.AddListener(() => UIManager.Instance?.OpenSkillMenu());
-        }
-        if (statsButton != null)
+            if (UIManager.Instance != null) UIManager.Instance.OpenSkillMenu();
+        });
+        BindButton(statsButton, () =>
         {
-            statsButton.onClick.RemoveAllListeners();
-            statsButton.onClick.AddListener(() => UIManager.Instance?.OpenStatsMenu());
-        }
-        if (settingsButton != null)
+            if (UIManager.Instance != null) UIManager.Instance.OpenStatsMenu();
+        });
+        BindButton(settingsButton, () =>
         {
-            settingsButton.onClick.RemoveAllListeners();
-            settingsButton.onClick.AddListener(() => UIManager.Instance?.ToggleSettingsMenu());
-        }
-        if (resumeButton != null)
-        {
-            resumeButton.onClick.RemoveAllListeners();
-            resumeButton.onClick.AddListener(() => UIManager.Instance?.CloseAllMenus());
-        }
-        if (settingsCloseButton != null)
-        {
-            settingsCloseButton.onClick.RemoveAllListeners();
-            settingsCloseButton.onClick.AddListener(() => UIManager.Instance?.CloseAllMenus());
-        }
+            if (UIManager.Instance != null) UIManager.Instance.ToggleSettingsMenu();
+        });
     }
 
     private void LateUpdate()
@@ -118,19 +101,14 @@ public class TopRightHudController : MonoBehaviour
             UIManager.Instance.OpenQuestMenu();
         else if (Keyboard.current.mKey.wasPressedThisFrame)
             UIManager.Instance.ToggleWorldMap();
+        else if (Keyboard.current.hKey.wasPressedThisFrame)
+            UIManager.Instance.ToggleHandbookMenu();
     }
 
-    private void HandleVolumeChanged(float value)
+    private static void BindButton(Button btn, UnityEngine.Events.UnityAction action)
     {
-        AudioListener.volume = value;
-        PlayerPrefs.SetFloat(VolumePrefKey, value);
-        PlayerPrefs.Save();
-        UpdateVolumeLabel(value);
-    }
-
-    private void UpdateVolumeLabel(float value)
-    {
-        if (volumeValueText != null)
-            volumeValueText.text = $"{Mathf.RoundToInt(value * 100f)}%";
+        if (btn == null) return;
+        btn.onClick.RemoveAllListeners();
+        btn.onClick.AddListener(action);
     }
 }

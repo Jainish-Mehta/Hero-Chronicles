@@ -18,7 +18,11 @@ public enum DamagePopupType
 
 public class FloatingDamageManager : MonoBehaviour
 {
+    public const string PrefShowDamagePopups = "Dungeon_ShowDamagePopups";
+    public const string PrefShowPassiveRegen = "Dungeon_ShowPassiveRegen";
+
     public static FloatingDamageManager Instance { get; private set; }
+    public static bool PopupsEnabled { get; private set; } = true;
 
     [Header("Typography (Auto-Wired)")]
     public TMP_FontAsset popupFont;
@@ -69,6 +73,7 @@ public class FloatingDamageManager : MonoBehaviour
     private static void ResetStatics()
     {
         Instance = null;
+        PopupsEnabled = true;
     }
 
     private void Awake()
@@ -79,6 +84,8 @@ public class FloatingDamageManager : MonoBehaviour
             return;
         }
         Instance = this;
+        PopupsEnabled = PlayerPrefs.GetInt(PrefShowDamagePopups, 1) == 1;
+        ApplyPassiveRegenPref();
         EnsureOverlayAndPool();
     }
 
@@ -87,6 +94,41 @@ public class FloatingDamageManager : MonoBehaviour
         if (overlayRootGo != null && overlayRootGo != gameObject)
             Destroy(overlayRootGo);
         if (Instance == this) Instance = null;
+    }
+
+    public static bool GetDamagePopupsEnabled()
+    {
+        return PlayerPrefs.GetInt(PrefShowDamagePopups, 1) == 1;
+    }
+
+    public static void SetDamagePopupsEnabled(bool enabled)
+    {
+        PopupsEnabled = enabled;
+        PlayerPrefs.SetInt(PrefShowDamagePopups, enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    public static bool GetPassiveRegenPopupsEnabled()
+    {
+        return PlayerPrefs.GetInt(PrefShowPassiveRegen, 0) == 1;
+    }
+
+    public static void SetPassiveRegenPopupsEnabled(bool enabled)
+    {
+        PlayerPrefs.SetInt(PrefShowPassiveRegen, enabled ? 1 : 0);
+        PlayerPrefs.Save();
+        ApplyPassiveRegenPref();
+    }
+
+    private static void ApplyPassiveRegenPref()
+    {
+        bool show = GetPassiveRegenPopupsEnabled();
+        PlayerHealth[] players = FindObjectsByType<PlayerHealth>(FindObjectsInactive.Include);
+        for (int i = 0; i < players.Length; i++)
+        {
+            if (players[i] != null)
+                players[i].showPassiveRegenPopups = show;
+        }
     }
 
     private static FloatingDamageManager EnsureInstance()
@@ -110,11 +152,11 @@ public class FloatingDamageManager : MonoBehaviour
 
     public static void SpawnDamage(Vector3 worldPos, int amount, DamagePopupType type = DamagePopupType.Normal)
     {
-        if (amount <= 0) return;
+        if (!PopupsEnabled || amount <= 0) return;
         FloatingDamageManager mgr = EnsureInstance();
         if (mgr == null) return;
 
-        string text = type == DamagePopupType.Crit ? $"{amount}!" : amount.ToString();
+        string text = amount.ToString();
         Color col = mgr.GetColorForType(type);
         float size = mgr.GetFontSizeForType(type);
         float peak = type == DamagePopupType.Crit ? 1.45f : (type == DamagePopupType.Normal ? 1.18f : 1.28f);
@@ -124,7 +166,7 @@ public class FloatingDamageManager : MonoBehaviour
 
     public static void SpawnPlayerDamage(Vector3 worldPos, int amount)
     {
-        if (amount <= 0) return;
+        if (!PopupsEnabled || amount <= 0) return;
         FloatingDamageManager mgr = EnsureInstance();
         if (mgr == null) return;
 
@@ -133,7 +175,7 @@ public class FloatingDamageManager : MonoBehaviour
 
     public static void SpawnHeal(Vector3 worldPos, int amount)
     {
-        if (amount <= 0) return;
+        if (!PopupsEnabled || amount <= 0) return;
         FloatingDamageManager mgr = EnsureInstance();
         if (mgr == null) return;
 
@@ -142,11 +184,10 @@ public class FloatingDamageManager : MonoBehaviour
 
     public static void SpawnStatus(Vector3 worldPos, string label, Color color)
     {
-        if (string.IsNullOrWhiteSpace(label)) return;
+        if (!PopupsEnabled || string.IsNullOrWhiteSpace(label)) return;
         FloatingDamageManager mgr = EnsureInstance();
         if (mgr == null) return;
 
-        // Lift status labels above simultaneous damage numbers so they never overlap
         mgr.SpawnInternal(worldPos, label, color, mgr.statusFontSize, 1.25f, mgr.lifetime * 1.25f, extraWorldY: 0.42f);
     }
 
@@ -195,7 +236,6 @@ public class FloatingDamageManager : MonoBehaviour
         if (popupFont != null && tmp.font != popupFont)
             tmp.font = popupFont;
 
-        // Only apply shared outline material if its atlas texture matches the active font (prevents blank glyphs)
         if (outlineMaterial != null && tmp.font != null &&
             outlineMaterial.HasProperty("_MainTex") &&
             outlineMaterial.GetTexture("_MainTex") == tmp.font.atlasTexture)
@@ -211,7 +251,6 @@ public class FloatingDamageManager : MonoBehaviour
 
         if (overlayRootGo == null)
         {
-            // Dedicated top-level root ScreenSpaceOverlay Canvas (never trapped inside a parent Canvas or behind tilemaps)
             overlayRootGo = new GameObject("FloatingDamageOverlay_Root",
                 typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
             overlayRootGo.transform.SetParent(null, false);
@@ -262,12 +301,7 @@ public class FloatingDamageManager : MonoBehaviour
 
         go.SetActive(false);
 
-        return new ActivePopup
-        {
-            go = go,
-            rect = rt,
-            tmp = tmp
-        };
+        return new ActivePopup { go = go, rect = rt, tmp = tmp };
     }
 
     private void SpawnInternal(Vector3 worldPos, string text, Color color, float fontSize, float peakScale, float duration, float extraWorldY)

@@ -1,9 +1,15 @@
+using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class PlayerMagicController : MonoBehaviour
 {
+    public static PlayerMagicController Instance { get; private set; }
+    public static event Action<float, float> OnEnergyChanged;
+
     [Header("References (Auto-Wired)")]
     public Player_Movement playerMovement;
     public SpriteRenderer playerSpriteRenderer;
@@ -14,8 +20,24 @@ public class PlayerMagicController : MonoBehaviour
     public MagicSkillButtonUI iceButton;
     public MagicSkillButtonUI thunderButton;
 
-    [Header("Anti-Spam & Targeting")]
-    public float globalCastLock = 1.5f;
+    [Header("Anti-Spam Combat Energy (Weapon Hits Recharge)")]
+    public float maxEnergy = 100f;
+    public float currentEnergy = 100f;
+    [Tooltip("Slow passive trickle out of combat; weapon hits are the main recharge source.")]
+    public float passiveEnergyPerSecond = 2.0f;
+    public float fireEnergyCost = 35f;
+    public float iceEnergyCost = 40f;
+    public float thunderEnergyCost = 45f;
+
+    [Header("Energy Recharge Rewards")]
+    public float meleeHitEnergyGain = 14f;
+    public float bowHitEnergyGain = 10f;
+    public float normalKillEnergyGain = 12f;
+    public float eliteKillEnergyGain = 20f;
+    public float bossKillEnergyGain = 35f;
+
+    [Header("Targeting & Global Cast Lock")]
+    public float globalCastLock = 1.25f;
     public float autoAimRange = 4.5f;
     public float projectileMaxRange = 4.5f;
     public float thunderStrikeRange = 4.2f;
@@ -25,26 +47,53 @@ public class PlayerMagicController : MonoBehaviour
     public bool logCasts = true;
 
     private float fireReadyTime;
-    private float fireTotalCd = 7f;
+    private float fireTotalCd = 6f;
     private float iceReadyTime;
-    private float iceTotalCd = 13f;
+    private float iceTotalCd = 9f;
     private float thunderReadyTime;
-    private float thunderTotalCd = 10f;
+    private float thunderTotalCd = 8f;
     private float gcdReadyTime;
+
+    // Runtime-built slim Energy Bar inside Game UI (auto-hides with HUD)
+    private GameObject energyBarRoot;
+    private Image energyFillImage;
+    private TMP_Text energyLabelText;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+        OnEnergyChanged = null;
+    }
 
     private void Awake()
     {
+        Instance = this;
+        currentEnergy = Mathf.Clamp(currentEnergy, 0f, maxEnergy);
+
         if (playerMovement == null) playerMovement = GetComponent<Player_Movement>();
-        if (playerSpriteRenderer == null) playerSpriteRenderer = GetComponent<SpriteRenderer>() ?? GetComponentInChildren<SpriteRenderer>();
+        if (playerSpriteRenderer == null)
+        {
+            playerSpriteRenderer = GetComponent<SpriteRenderer>();
+            if (playerSpriteRenderer == null) playerSpriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        }
         if (enemyLayer.value == 0) enemyLayer = LayerMask.GetMask("Enemy");
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     private void Start()
     {
-        fireButton?.Bind(this);
-        iceButton?.Bind(this);
-        thunderButton?.Bind(this);
+        if (fireButton != null) fireButton.Bind(this);
+        if (iceButton != null) iceButton.Bind(this);
+        if (thunderButton != null) thunderButton.Bind(this);
+
+        BuildEnergyHudBarIfPossible();
         RefreshButtonVisibility();
+        RefreshEnergyBarUI();
     }
 
     private void OnEnable()
@@ -60,25 +109,78 @@ public class PlayerMagicController : MonoBehaviour
     private void OnSkillRankChanged(SkillCategory cat, int rank)
     {
         RefreshButtonVisibility();
+        RefreshEnergyBarUI();
+    }
+
+    public bool HasAnyMagicUnlocked()
+    {
+        if (StatsManager.instance == null) return false;
+        return StatsManager.instance.fireMagicRank > 0 ||
+               StatsManager.instance.iceMagicRank > 0 ||
+               StatsManager.instance.thunderMagicRank > 0;
     }
 
     public void RefreshButtonVisibility()
     {
-        fireButton?.RefreshVisibility();
-        iceButton?.RefreshVisibility();
-        thunderButton?.RefreshVisibility();
+        if (fireButton != null) fireButton.RefreshVisibility();
+        if (iceButton != null) iceButton.RefreshVisibility();
+        if (thunderButton != null) thunderButton.RefreshVisibility();
+        RefreshEnergyBarUI();
+    }
+
+    public void GainEnergy(float amount)
+    {
+        if (amount <= 0f) return;
+        float prev = currentEnergy;
+        currentEnergy = Mathf.Clamp(currentEnergy + amount, 0f, maxEnergy);
+        if (!Mathf.Approximately(prev, currentEnergy))
+        {
+            OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
+            RefreshEnergyBarUI();
+        }
+    }
+
+    public static void NotifyWeaponHitEnemy(bool isRangedArrow)
+    {
+        if (Instance == null) return;
+        Instance.GainEnergy(isRangedArrow ? Instance.bowHitEnergyGain : Instance.meleeHitEnergyGain);
+    }
+
+    public static void NotifyEnemyKilled(EnemyTier tier)
+    {
+        if (Instance == null) return;
+        float gain = tier == EnemyTier.Boss
+            ? Instance.bossKillEnergyGain
+            : (tier == EnemyTier.Elite ? Instance.eliteKillEnergyGain : Instance.normalKillEnergyGain);
+        Instance.GainEnergy(gain);
+    }
+
+    private bool TrySpendEnergy(float cost)
+    {
+        if (currentEnergy + 0.01f < cost) return false;
+        currentEnergy = Mathf.Clamp(currentEnergy - cost, 0f, maxEnergy);
+        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
+        RefreshEnergyBarUI();
+        return true;
     }
 
     private void Update()
     {
+        if (!PauseManager.IsPaused && currentEnergy < maxEnergy && passiveEnergyPerSecond > 0f)
+        {
+            currentEnergy = Mathf.Min(maxEnergy, currentEnergy + passiveEnergyPerSecond * Time.deltaTime);
+            RefreshEnergyBarUI();
+        }
+
         UpdateCooldownUIs();
 
         if (PauseManager.IsPaused) return;
+        if (UIManager.Instance != null && UIManager.Instance.IsAnyModalOpen) return;
         if (Keyboard.current == null) return;
 
-        // PC Editor test hotkeys (no conflict with WASD / 1-3 / E / X / Esc)
+        // Unified magic hotkeys: Q = Fire, E = Ice, R = Thunder (F is always Interact)
         if (Keyboard.current.qKey.wasPressedThisFrame) CastFire();
-        if (Keyboard.current.fKey.wasPressedThisFrame) CastIce();
+        if (Keyboard.current.eKey.wasPressedThisFrame) CastIce();
         if (Keyboard.current.rKey.wasPressedThisFrame) CastThunder();
     }
 
@@ -87,19 +189,18 @@ public class PlayerMagicController : MonoBehaviour
         float now = Time.time;
         float gcdRem = Mathf.Max(0f, gcdReadyTime - now);
 
-        UpdateSingleButton(fireButton, Mathf.Max(0f, fireReadyTime - now), fireTotalCd, gcdRem);
-        UpdateSingleButton(iceButton, Mathf.Max(0f, iceReadyTime - now), iceTotalCd, gcdRem);
-        UpdateSingleButton(thunderButton, Mathf.Max(0f, thunderReadyTime - now), thunderTotalCd, gcdRem);
+        UpdateSingleButton(fireButton, Mathf.Max(0f, fireReadyTime - now), fireTotalCd, gcdRem, fireEnergyCost);
+        UpdateSingleButton(iceButton, Mathf.Max(0f, iceReadyTime - now), iceTotalCd, gcdRem, iceEnergyCost);
+        UpdateSingleButton(thunderButton, Mathf.Max(0f, thunderReadyTime - now), thunderTotalCd, gcdRem, thunderEnergyCost);
     }
 
-    private void UpdateSingleButton(MagicSkillButtonUI btn, float spellRem, float spellTotal, float gcdRem)
+    private void UpdateSingleButton(MagicSkillButtonUI btn, float spellRem, float spellTotal, float gcdRem, float energyCost)
     {
         if (btn == null || !btn.gameObject.activeSelf) return;
 
-        if (spellRem >= gcdRem)
-            btn.UpdateCooldownVisual(spellRem, spellTotal);
-        else
-            btn.UpdateCooldownVisual(gcdRem, globalCastLock);
+        float activeRem = spellRem >= gcdRem ? spellRem : gcdRem;
+        float activeTotal = spellRem >= gcdRem ? spellTotal : globalCastLock;
+        btn.UpdateButtonState(activeRem, activeTotal, currentEnergy, energyCost);
     }
 
     public void CastSkill(SkillCategory category)
@@ -117,6 +218,7 @@ public class PlayerMagicController : MonoBehaviour
         if (PauseManager.IsPaused || StatsManager.instance == null || SkillManager.Instance == null) return;
         int rank = StatsManager.instance.fireMagicRank;
         if (rank <= 0 || Time.time < fireReadyTime || Time.time < gcdReadyTime) return;
+        if (!TrySpendEnergy(fireEnergyCost)) return;
 
         SkillManager.GetFireStats(rank, out int damage, out float cd, out float aoeRadius);
         fireTotalCd = cd;
@@ -134,11 +236,14 @@ public class PlayerMagicController : MonoBehaviour
         }
 
         GameObject projObj = Instantiate(prefab, spawnPos, Quaternion.identity);
-        MagicProjectile proj = projObj.GetComponent<MagicProjectile>() ?? projObj.AddComponent<MagicProjectile>();
+        MagicProjectile proj = projObj.GetComponent<MagicProjectile>();
+        if (proj == null) proj = projObj.AddComponent<MagicProjectile>();
         proj.InitializeFire(aimDir, transform, enemyLayer, damage, aoeRadius, SkillManager.Instance.fireballExplosionPrefab, 9.5f, projectileMaxRange);
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayMagicCast();
+
         if (logCasts)
-            Debug.Log($"[Magic] Cast Fireball (Rank {rank}: {damage} Dmg, {aoeRadius:0.#} AOE, {cd:0.#}s CD).");
+            Debug.Log($"[Magic] Cast Fireball (Rank {rank}: {damage} Dmg, Cost {fireEnergyCost:0}E, {cd:0.#}s CD).");
     }
 
     public void CastIce()
@@ -146,6 +251,7 @@ public class PlayerMagicController : MonoBehaviour
         if (PauseManager.IsPaused || StatsManager.instance == null || SkillManager.Instance == null) return;
         int rank = StatsManager.instance.iceMagicRank;
         if (rank <= 0 || Time.time < iceReadyTime || Time.time < gcdReadyTime) return;
+        if (!TrySpendEnergy(iceEnergyCost)) return;
 
         SkillManager.GetIceStats(rank, out int impactDamage, out float freezeSec, out int chillTickDmg, out float cd, out float aoeRadius);
         iceTotalCd = cd;
@@ -163,11 +269,14 @@ public class PlayerMagicController : MonoBehaviour
         }
 
         GameObject projObj = Instantiate(prefab, spawnPos, Quaternion.identity);
-        MagicProjectile proj = projObj.GetComponent<MagicProjectile>() ?? projObj.AddComponent<MagicProjectile>();
+        MagicProjectile proj = projObj.GetComponent<MagicProjectile>();
+        if (proj == null) proj = projObj.AddComponent<MagicProjectile>();
         proj.InitializeIce(aimDir, transform, enemyLayer, impactDamage, freezeSec, chillTickDmg, aoeRadius, SkillManager.Instance.iceRingBurstPrefab, 9f, projectileMaxRange);
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayMagicCast();
+
         if (logCasts)
-            Debug.Log($"[Magic] Cast Ice Shard (Rank {rank}: {impactDamage} Hit + {chillTickDmg}Ãƒâ€”3 Chill, {freezeSec:0.##}s Freeze, {cd:0.#}s CD).");
+            Debug.Log($"[Magic] Cast Ice Shard (Rank {rank}: {impactDamage} Hit + {chillTickDmg}x3 Chill, Cost {iceEnergyCost:0}E, {cd:0.#}s CD).");
     }
 
     public void CastThunder()
@@ -175,6 +284,7 @@ public class PlayerMagicController : MonoBehaviour
         if (PauseManager.IsPaused || StatsManager.instance == null || SkillManager.Instance == null) return;
         int rank = StatsManager.instance.thunderMagicRank;
         if (rank <= 0 || Time.time < thunderReadyTime || Time.time < gcdReadyTime) return;
+        if (!TrySpendEnergy(thunderEnergyCost)) return;
 
         SkillManager.GetThunderStats(rank, out int damage, out float stunSec, out float cd, out float aoeRadius);
         thunderTotalCd = cd;
@@ -201,8 +311,11 @@ public class PlayerMagicController : MonoBehaviour
             GameObject bolt = Instantiate(SkillManager.Instance.thunderStrikePrefab, new Vector3(strikePos.x, strikePos.y, 0f), Quaternion.identity);
             float scaleRatio = Mathf.Clamp(aoeRadius / 1.8f, 1.0f, 1.45f);
             bolt.transform.localScale *= scaleRatio;
-            bolt.GetComponent<VfxAutoDestroy>()?.SyncSorting(playerSpriteRenderer, 5);
+            VfxAutoDestroy vfx = bolt.GetComponent<VfxAutoDestroy>();
+            if (vfx != null) vfx.SyncSorting(playerSpriteRenderer, 5);
         }
+
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayMagicCast();
 
         Collider2D[] hits = Physics2D.OverlapCircleAll(strikePos, aoeRadius, enemyLayer);
         HashSet<EnemyHealth> affected = new HashSet<EnemyHealth>();
@@ -219,19 +332,112 @@ public class PlayerMagicController : MonoBehaviour
             if (!eh.IsDead)
             {
                 EnemyStatusController status = EnemyStatusController.GetOrAdd(eh);
-                status?.ApplyStun(stunSec);
-                status?.TriggerImpactFlash(new Color(1f, 0.98f, 0.7f, 1f), 0.14f);
-                eh.GetComponent<Enemy_Movement>()?.AlertToAttacker(transform);
+                if (status != null)
+                {
+                    status.ApplyStun(stunSec);
+                    status.TriggerImpactFlash(new Color(1f, 0.98f, 0.7f, 1f), 0.14f);
+                }
+                Enemy_Movement em = eh.GetComponent<Enemy_Movement>();
+                if (em != null) em.AlertToAttacker(transform);
             }
         }
 
         if (logCasts)
-            Debug.Log($"[Magic] Cast Thunder Drop (Rank {rank}: {damage} Dmg, {stunSec:0.##}s Stun, {aoeRadius:0.#} AOE, {cd:0.#}s CD).");
+            Debug.Log($"[Magic] Cast Thunder Drop (Rank {rank}: {damage} Dmg, Cost {thunderEnergyCost:0}E, {cd:0.#}s CD).");
+    }
+
+    private void BuildEnergyHudBarIfPossible()
+    {
+        if (energyBarRoot != null) return;
+
+        GameObject gameUi = GameObject.Find("Game UI");
+        if (gameUi == null) return;
+
+        Transform existing = gameUi.transform.Find("MagicEnergyBar");
+        if (existing != null)
+        {
+            energyBarRoot = existing.gameObject;
+            Transform f = existing.Find("Fill");
+            if (f != null) energyFillImage = f.GetComponent<Image>();
+            energyLabelText = existing.GetComponentInChildren<TMP_Text>(true);
+            return;
+        }
+
+        int uiLayer = gameUi.layer;
+        energyBarRoot = new GameObject("MagicEnergyBar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        energyBarRoot.transform.SetParent(gameUi.transform, false);
+        energyBarRoot.layer = uiLayer;
+
+        RectTransform rootRect = energyBarRoot.GetComponent<RectTransform>();
+        rootRect.anchorMin = new Vector2(0.5f, 0f);
+        rootRect.anchorMax = new Vector2(0.5f, 0f);
+        rootRect.pivot = new Vector2(0.5f, 0.5f);
+        rootRect.anchoredPosition = new Vector2(0f, 158f);
+        rootRect.sizeDelta = new Vector2(360f, 24f);
+
+        Image bg = energyBarRoot.GetComponent<Image>();
+        bg.color = new Color(0.08f, 0.11f, 0.17f, 0.90f);
+        bg.raycastTarget = false;
+
+        GameObject fillGo = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        fillGo.transform.SetParent(energyBarRoot.transform, false);
+        fillGo.layer = uiLayer;
+        RectTransform fillRect = fillGo.GetComponent<RectTransform>();
+        fillRect.anchorMin = Vector2.zero;
+        fillRect.anchorMax = Vector2.one;
+        fillRect.offsetMin = new Vector2(3f, 3f);
+        fillRect.offsetMax = new Vector2(-3f, -3f);
+
+        energyFillImage = fillGo.GetComponent<Image>();
+        energyFillImage.color = new Color(0.24f, 0.78f, 1.00f, 0.96f);
+        energyFillImage.type = Image.Type.Filled;
+        energyFillImage.fillMethod = Image.FillMethod.Horizontal;
+        energyFillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
+        energyFillImage.fillAmount = 1f;
+        energyFillImage.raycastTarget = false;
+
+        GameObject txtGo = new GameObject("EnergyText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        txtGo.transform.SetParent(energyBarRoot.transform, false);
+        txtGo.layer = uiLayer;
+        RectTransform txtRect = txtGo.GetComponent<RectTransform>();
+        txtRect.anchorMin = Vector2.zero;
+        txtRect.anchorMax = Vector2.one;
+        txtRect.offsetMin = Vector2.zero;
+        txtRect.offsetMax = Vector2.zero;
+
+        TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
+        tmp.alignment = TextAlignmentOptions.Center;
+        tmp.fontSize = 18f;
+        tmp.color = new Color(0.95f, 0.98f, 1f, 1f);
+        tmp.raycastTarget = false;
+
+        // Match HealthText font & outline material cleanly
+        if (StatsManager.instance != null && StatsManager.instance.healthText != null)
+        {
+            tmp.font = StatsManager.instance.healthText.font;
+            tmp.fontSharedMaterial = StatsManager.instance.healthText.fontSharedMaterial;
+        }
+        energyLabelText = tmp;
+    }
+
+    private void RefreshEnergyBarUI()
+    {
+        if (energyBarRoot == null) return;
+
+        bool visible = HasAnyMagicUnlocked();
+        if (energyBarRoot.activeSelf != visible)
+            energyBarRoot.SetActive(visible);
+        if (!visible) return;
+
+        float ratio = maxEnergy > 0.01f ? Mathf.Clamp01(currentEnergy / maxEnergy) : 0f;
+        if (energyFillImage != null)
+            energyFillImage.fillAmount = ratio;
+        if (energyLabelText != null)
+            energyLabelText.text = $"ENERGY  {Mathf.FloorToInt(currentEnergy)} / {Mathf.RoundToInt(maxEnergy)}";
     }
 
     private Vector2 ResolveCastDirection(float seekRange)
     {
-        // 1. Prefer nearest same-elevation enemy when within seekRange
         if (seekRange > 0.1f)
         {
             EnemyHealth nearest = FindNearestEnemy(seekRange);
@@ -242,7 +448,6 @@ public class PlayerMagicController : MonoBehaviour
             }
         }
 
-        // 2. Otherwise use active joystick or WASD aim
         if (playerMovement != null && playerMovement.joystick != null)
         {
             Vector2 joy = new Vector2(playerMovement.joystick.Horizontal, playerMovement.joystick.Vertical);
@@ -260,7 +465,6 @@ public class PlayerMagicController : MonoBehaviour
             if (kb.sqrMagnitude > 0.01f) return kb.normalized;
         }
 
-        // 3. Fallback to facing direction
         int facing = playerMovement != null ? playerMovement.facingDirection : 1;
         return Vector2.right * (facing >= 0 ? 1f : -1f);
     }

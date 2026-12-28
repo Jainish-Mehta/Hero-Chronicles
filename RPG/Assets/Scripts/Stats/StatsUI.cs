@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class StatsUI : MonoBehaviour
@@ -43,7 +42,10 @@ public class StatsUI : MonoBehaviour
         RegisterOutlineMaterial();
 
         if (statsCanvas == null)
-            statsCanvas = GetComponent<CanvasGroup>() ?? GetComponentInParent<CanvasGroup>();
+        {
+            statsCanvas = GetComponent<CanvasGroup>();
+            if (statsCanvas == null) statsCanvas = GetComponentInParent<CanvasGroup>();
+        }
 
         playerCombat = FindAnyObjectByType<Player_Combat>();
         expManager = FindAnyObjectByType<ExpManager>();
@@ -71,18 +73,7 @@ public class StatsUI : MonoBehaviour
         UpdateAllStats();
     }
 
-    private void Update()
-    {
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            if (UIManager.Instance != null && statsCanvas != null)
-            {
-                UIManager.Instance.TogglePanelByHotkey(statsCanvas);
-                if (statsCanvas.alpha > 0.5f)
-                    UpdateAllStats();
-            }
-        }
-    }
+    // Note: Escape & C hotkeys are handled centrally in TopRightHudController.
 
     public void SelectCoreTab() => SelectTab(StatsTab.Core);
     public void SelectMagicTab() => SelectTab(StatsTab.Magic);
@@ -95,7 +86,6 @@ public class StatsUI : MonoBehaviour
         UpdateAllStats();
     }
 
-    // Kept for Player_Combat & Player_Spear compatibility
     public void UpdateDamage()
     {
         if (currentTab == StatsTab.Core)
@@ -169,12 +159,12 @@ public class StatsUI : MonoBehaviour
             speedLine += " " + WrapBlackOutline("#F1C40F", "(MAX)");
         SetSlot(1, speedLine);
 
-        SetSlot(2, StatsManager.FormatStat("Max HP", sm.baseMaxHealth, sm.bonusMaxHealth, "0", "", slotFontName, matName));
+        SetSlot(2, StatsManager.FormatStat("Max Health", sm.baseMaxHealth, sm.bonusMaxHealth, "0", "", slotFontName, matName));
         SetSlot(3, StatsManager.FormatStat("Stun", sm.baseStunTime, sm.bonusStunTime, "0.##", "s", slotFontName, matName));
         SetSlot(4, StatsManager.FormatStat("Defence", sm.baseDefence, sm.bonusDefence, "0", "", slotFontName, matName));
         SetSlot(5, StatsManager.FormatStat("Crit", sm.baseCritChance, sm.bonusCritChance, "0.#", "%", slotFontName, matName));
         SetSlot(6, StatsManager.FormatStat("Crit Dmg", sm.baseCritDamage, sm.bonusCritDamage, "0.#", "%", slotFontName, matName));
-        SetSlot(7, StatsManager.FormatStat("Regen", sm.baseHpRegen, sm.bonusHpRegen, "0.##", "/s", slotFontName, matName));
+        SetSlot(7, StatsManager.FormatStat("Health Regen", sm.baseHpRegen, sm.bonusHpRegen, "0.##", "/s", slotFontName, matName));
     }
 
     private void RenderMagicTab(StatsManager sm)
@@ -281,6 +271,4 @@ public class StatsUI : MonoBehaviour
         btn.onClick.RemoveListener(action);
         btn.onClick.AddListener(action);
     }
-
-
 }

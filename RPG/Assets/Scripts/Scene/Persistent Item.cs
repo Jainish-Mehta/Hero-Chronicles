@@ -4,7 +4,13 @@ public class PersistentItem : MonoBehaviour
 {
     private static PersistentItem instance;
 
-    void Awake()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        instance = null;
+    }
+
+    private void Awake()
     {
         if (instance == null)
         {
@@ -12,9 +18,19 @@ public class PersistentItem : MonoBehaviour
             if (transform.parent == null)
                 DontDestroyOnLoad(gameObject);
         }
-        else
+        else if (instance != this)
         {
             Destroy(gameObject);
+        }
+    }
+
+    public static void DestroyInstance()
+    {
+        if (instance != null)
+        {
+            GameObject go = instance.gameObject;
+            instance = null;
+            Destroy(go);
         }
     }
 }

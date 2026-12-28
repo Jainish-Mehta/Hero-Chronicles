@@ -14,6 +14,18 @@ public class StatsManager : MonoBehaviour
         public float remainingTime;
     }
 
+    public struct EquipmentStatBlock
+    {
+        public int damage;
+        public int maxHealth;
+        public int defence;
+        public float speedPercent;
+        public float critChance;
+        public float critDamage;
+        public float stunTime;
+        public float hpRegen;
+    }
+
     public static StatsManager instance;
     public StatsUI statsUI;
     public TMP_Text healthText;
@@ -64,7 +76,7 @@ public class StatsManager : MonoBehaviour
     public int bonusMaxHealth = 0;
     public int currentHealth = 20;
 
-    [Tooltip("Passive HP regenerated per second while alive.")]
+    [Tooltip("Passive Health regenerated per second while alive.")]
     public float hpRegen = 0.2f;
     public float baseHpRegen = 0.2f;
     public float bonusHpRegen = 0f;
@@ -74,6 +86,22 @@ public class StatsManager : MonoBehaviour
     public int iceMagicRank = 0;
     public int thunderMagicRank = 0;
     public int poisonSkillRank = 0;
+
+    // Separate Equipment layer (replaced atomically by EquipmentManager - zero drift)
+    private EquipmentStatBlock equipStats;
+
+    // Separate Timed Consumable Buff layer (flat + percentage)
+    private int timedFlatDamage;
+    private int timedMaxHealth;
+    private int timedDefence;
+    private float timedFlatSpeed;
+    private float timedStunTime;
+    private float timedCritChance;
+    private float timedCritDamage;
+    private float timedFlatHpRegen;
+    private float timedDamagePercent;
+    private float timedSpeedPercent;
+    private float timedRegenPercent;
 
     private readonly List<ActiveBuff> activeBuffs = new List<ActiveBuff>();
     public IReadOnlyList<ActiveBuff> ActiveBuffs => activeBuffs;
@@ -86,7 +114,7 @@ public class StatsManager : MonoBehaviour
             InitializeDefaultsFromScene();
             RecalculateAllStats(notifyUI: false);
         }
-        else
+        else if (instance != this)
         {
             Destroy(gameObject);
         }
@@ -125,22 +153,143 @@ public class StatsManager : MonoBehaviour
         if (speedLimit < baseSpeed) speedLimit = Mathf.Max(10f, baseSpeed);
     }
 
+    public void ExportSaveData(GameSaveData data)
+    {
+        if (data == null) return;
+        data.baseDamage = baseDamage;
+        data.baseMaxHealth = baseMaxHealth;
+        data.baseSpeed = baseSpeed;
+        data.baseStunTime = baseStunTime;
+        data.baseDefence = baseDefence;
+        data.baseCritChance = baseCritChance;
+        data.baseCritDamage = baseCritDamage;
+        data.baseHpRegen = baseHpRegen;
+        data.weaponRange = weaponRange;
+        data.knockbackForce = knockbackForce;
+        data.fireMagicRank = fireMagicRank;
+        data.iceMagicRank = iceMagicRank;
+        data.thunderMagicRank = thunderMagicRank;
+        data.poisonSkillRank = poisonSkillRank;
+    }
+
+    public void ImportSaveData(GameSaveData data)
+    {
+        if (data == null) return;
+
+        ClearAllTimedBuffStats(notifyUI: false);
+        activeBuffs.Clear();
+
+        baseDamage = Mathf.Max(1, data.baseDamage);
+        baseMaxHealth = Mathf.Max(1, data.baseMaxHealth);
+        baseSpeed = Mathf.Max(1f, data.baseSpeed);
+        baseStunTime = Mathf.Max(0f, data.baseStunTime);
+        baseDefence = Mathf.Max(0, data.baseDefence);
+        baseCritChance = Mathf.Clamp(data.baseCritChance, 0f, 100f);
+        baseCritDamage = Mathf.Max(100f, data.baseCritDamage);
+        baseHpRegen = Mathf.Max(0f, data.baseHpRegen);
+        weaponRange = Mathf.Max(0.5f, data.weaponRange);
+        knockbackForce = Mathf.Max(0f, data.knockbackForce);
+        fireMagicRank = Mathf.Max(0, data.fireMagicRank);
+        iceMagicRank = Mathf.Max(0, data.iceMagicRank);
+        thunderMagicRank = Mathf.Max(0, data.thunderMagicRank);
+        poisonSkillRank = Mathf.Max(0, data.poisonSkillRank);
+
+        RecalculateAllStats(notifyUI: true);
+        RefreshHealthUI();
+    }
+
+    public void SetEquipmentBonuses(EquipmentStatBlock newEquipStats, bool notifyUI = true)
+    {
+        equipStats = newEquipStats;
+        RecalculateAllStats(notifyUI);
+    }
+
+    public void SetTimedBuffTotals(
+        int maxHealthBonus,
+        int defenceBonus,
+        float damagePercent,
+        float speedPercent,
+        float regenPercent,
+        float critChanceBonus,
+        float critDamageBonus,
+        bool notifyUI = true)
+    {
+        timedMaxHealth = Mathf.Max(0, maxHealthBonus);
+        timedDefence = Mathf.Max(0, defenceBonus);
+        timedDamagePercent = Mathf.Max(0f, damagePercent);
+        timedSpeedPercent = Mathf.Max(0f, speedPercent);
+        timedRegenPercent = Mathf.Max(0f, regenPercent);
+        timedCritChance = Mathf.Max(0f, critChanceBonus);
+        timedCritDamage = Mathf.Max(0f, critDamageBonus);
+        RecalculateAllStats(notifyUI);
+    }
+
+    public void ClearAllTimedBuffStats(bool notifyUI = true)
+    {
+        timedFlatDamage = 0;
+        timedMaxHealth = 0;
+        timedDefence = 0;
+        timedFlatSpeed = 0f;
+        timedStunTime = 0f;
+        timedCritChance = 0f;
+        timedCritDamage = 0f;
+        timedFlatHpRegen = 0f;
+        timedDamagePercent = 0f;
+        timedSpeedPercent = 0f;
+        timedRegenPercent = 0f;
+        if (notifyUI) RecalculateAllStats(notifyUI: true);
+    }
+
     public void RecalculateAllStats(bool notifyUI = true)
     {
-        damage = Mathf.Clamp(baseDamage + bonusDamage, 1, damageLimit);
-        speed = Mathf.Clamp(baseSpeed + bonusSpeed, 1f, speedLimit);
-        maxHealth = Mathf.Max(1, baseMaxHealth + bonusMaxHealth);
+        int prevMaxHealth = maxHealth;
+
+        // 1. Damage: (base + equip + flatBuff) * (1 + buffDamage%)
+        int prePctDmg = Mathf.Max(1, baseDamage + equipStats.damage + timedFlatDamage);
+        int pctDmgDelta = timedDamagePercent > 0.001f
+            ? Mathf.Max(1, Mathf.RoundToInt(prePctDmg * (timedDamagePercent / 100f)))
+            : 0;
+        damage = Mathf.Clamp(prePctDmg + pctDmgDelta, 1, damageLimit);
+        bonusDamage = damage - baseDamage;
+
+        // 2. Move Speed: baseSpeed * (1 + (equipSpeed% + buffSpeed%) / 100) + flatBuff
+        float totalSpeedPct = equipStats.speedPercent + timedSpeedPercent;
+        speed = Mathf.Clamp(baseSpeed * (1f + totalSpeedPct / 100f) + timedFlatSpeed, 1f, speedLimit);
+        bonusSpeed = speed - baseSpeed;
+
+        // 3. Max Health (strictly capacity - swapping gear/buffs never grants free phantom heals)
+        maxHealth = Mathf.Max(1, baseMaxHealth + equipStats.maxHealth + timedMaxHealth);
+        bonusMaxHealth = maxHealth - baseMaxHealth;
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
-        stunTime = Mathf.Max(0f, baseStunTime + bonusStunTime);
-        defence = Mathf.Max(0, baseDefence + bonusDefence);
-        critChance = Mathf.Clamp(baseCritChance + bonusCritChance, 0f, 100f);
-        critDamage = Mathf.Max(100f, baseCritDamage + bonusCritDamage);
-        hpRegen = Mathf.Max(0f, baseHpRegen + bonusHpRegen);
+
+        // 4. Stun Time
+        stunTime = Mathf.Max(0f, baseStunTime + equipStats.stunTime + timedStunTime);
+        bonusStunTime = stunTime - baseStunTime;
+
+        // 5. Defence
+        defence = Mathf.Max(0, baseDefence + equipStats.defence + timedDefence);
+        bonusDefence = defence - baseDefence;
+
+        // 6. Crit Chance & Crit Damage
+        critChance = Mathf.Clamp(baseCritChance + equipStats.critChance + timedCritChance, 0f, 100f);
+        bonusCritChance = critChance - baseCritChance;
+
+        critDamage = Mathf.Max(100f, baseCritDamage + equipStats.critDamage + timedCritDamage);
+        bonusCritDamage = critDamage - baseCritDamage;
+
+        // 7. Health Regen: pure percentage boost on (base + equip + flat)
+        float prePctRegen = Mathf.Max(0f, baseHpRegen + equipStats.hpRegen + timedFlatHpRegen);
+        hpRegen = Mathf.Max(0f, prePctRegen * (1f + timedRegenPercent / 100f));
+        bonusHpRegen = hpRegen - baseHpRegen;
+
+        if (maxHealth != prevMaxHealth)
+        {
+            OnMaxHealthChanged?.Invoke(maxHealth);
+            RefreshHealthUI();
+        }
 
         if (notifyUI) NotifyStatsUpdated();
     }
-
-    // --- Timed Buff Tracking (for Buffs Tab) ---
 
     public ActiveBuff AddTimedBuff(string sourceName, string effectText, float duration)
     {
@@ -158,12 +307,8 @@ public class StatsManager : MonoBehaviour
     public void RemoveTimedBuff(ActiveBuff buff)
     {
         if (buff != null && activeBuffs.Remove(buff))
-        {
             NotifyStatsUpdated();
-        }
     }
-
-    // --- Combat Calculations ---
 
     public int CalculateHitDamage(out bool isCrit)
     {
@@ -172,10 +317,7 @@ public class StatsManager : MonoBehaviour
         return Mathf.Max(damage, Mathf.RoundToInt(damage * (critDamage / 100f)));
     }
 
-    public int CalculateHitDamage()
-    {
-        return CalculateHitDamage(out _);
-    }
+    public int CalculateHitDamage() => CalculateHitDamage(out _);
 
     public int ApplyDefence(int incomingDamage)
     {
@@ -183,38 +325,36 @@ public class StatsManager : MonoBehaviour
         return Mathf.Max(1, incomingDamage - defence);
     }
 
-    // --- Stat Updaters (Permanent + Temporary Bonuses) ---
-
     public void UpdateDamage(int amount, bool isPermanent = true)
     {
         if (isPermanent) baseDamage = Mathf.Max(1, baseDamage + amount);
-        else bonusDamage += amount;
-
-        damage = Mathf.Clamp(baseDamage + bonusDamage, 1, damageLimit);
-        NotifyStatsUpdated();
+        else timedFlatDamage += amount;
+        RecalculateAllStats(notifyUI: true);
     }
 
-    public void UpdateSpeed(int amount, bool isPermanent = true)
-    {
-        UpdateSpeedFloat(amount, isPermanent);
-    }
+    public void UpdateSpeed(int amount, bool isPermanent = true) => UpdateSpeedFloat(amount, isPermanent);
 
     public void UpdateSpeedFloat(float amount, bool isPermanent = true)
     {
         if (isPermanent) baseSpeed = Mathf.Max(1f, baseSpeed + amount);
-        else bonusSpeed += amount;
-
-        speed = Mathf.Clamp(baseSpeed + bonusSpeed, 1f, speedLimit);
-        NotifyStatsUpdated();
+        else timedFlatSpeed += amount;
+        RecalculateAllStats(notifyUI: true);
     }
 
     public void UpdateMaxHealth(int amount, bool isPermanent = true)
     {
-        if (isPermanent) baseMaxHealth = Mathf.Max(1, baseMaxHealth + amount);
-        else bonusMaxHealth += amount;
-
-        maxHealth = Mathf.Max(1, baseMaxHealth + bonusMaxHealth);
-        currentHealth = Mathf.Clamp(currentHealth + Mathf.Max(0, amount), 0, maxHealth);
+        if (isPermanent)
+        {
+            baseMaxHealth = Mathf.Max(1, baseMaxHealth + amount);
+            RecalculateAllStats(notifyUI: false);
+            if (amount > 0)
+                currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+        }
+        else
+        {
+            timedMaxHealth = Mathf.Max(0, timedMaxHealth + amount);
+            RecalculateAllStats(notifyUI: false);
+        }
 
         OnMaxHealthChanged?.Invoke(maxHealth);
         RefreshHealthUI();
@@ -231,46 +371,36 @@ public class StatsManager : MonoBehaviour
     public void UpdateStunTime(float amount, bool isPermanent = true)
     {
         if (isPermanent) baseStunTime = Mathf.Max(0f, baseStunTime + amount);
-        else bonusStunTime += amount;
-
-        stunTime = Mathf.Max(0f, baseStunTime + bonusStunTime);
-        NotifyStatsUpdated();
+        else timedStunTime += amount;
+        RecalculateAllStats(notifyUI: true);
     }
 
     public void UpdateDefence(int amount, bool isPermanent = true)
     {
         if (isPermanent) baseDefence = Mathf.Max(0, baseDefence + amount);
-        else bonusDefence += amount;
-
-        defence = Mathf.Max(0, baseDefence + bonusDefence);
-        NotifyStatsUpdated();
+        else timedDefence = Mathf.Max(0, timedDefence + amount);
+        RecalculateAllStats(notifyUI: true);
     }
 
     public void UpdateCritChance(float amount, bool isPermanent = true)
     {
         if (isPermanent) baseCritChance = Mathf.Clamp(baseCritChance + amount, 0f, 100f);
-        else bonusCritChance += amount;
-
-        critChance = Mathf.Clamp(baseCritChance + bonusCritChance, 0f, 100f);
-        NotifyStatsUpdated();
+        else timedCritChance += amount;
+        RecalculateAllStats(notifyUI: true);
     }
 
     public void UpdateCritDamage(float amount, bool isPermanent = true)
     {
         if (isPermanent) baseCritDamage = Mathf.Max(100f, baseCritDamage + amount);
-        else bonusCritDamage += amount;
-
-        critDamage = Mathf.Max(100f, baseCritDamage + bonusCritDamage);
-        NotifyStatsUpdated();
+        else timedCritDamage += amount;
+        RecalculateAllStats(notifyUI: true);
     }
 
     public void UpdateHpRegen(float amount, bool isPermanent = true)
     {
         if (isPermanent) baseHpRegen = Mathf.Max(0f, baseHpRegen + amount);
-        else bonusHpRegen += amount;
-
-        hpRegen = Mathf.Max(0f, baseHpRegen + bonusHpRegen);
-        NotifyStatsUpdated();
+        else timedFlatHpRegen += amount;
+        RecalculateAllStats(notifyUI: true);
     }
 
     public void UpdateWeaponRange(float amount)
@@ -329,7 +459,7 @@ public class StatsManager : MonoBehaviour
         if (statsUI != null) statsUI.UpdateAllStats();
     }
 
-    private void RefreshHealthUI()
+    public void RefreshHealthUI()
     {
         if (healthSlider != null)
         {
@@ -342,7 +472,7 @@ public class StatsManager : MonoBehaviour
         {
             healthText.text = healthSlider != null
                 ? $"{currentHealth} / {maxHealth}"
-                : $"HP: {currentHealth}/{maxHealth}";
+                : $"Health: {currentHealth}/{maxHealth}";
         }
     }
 }

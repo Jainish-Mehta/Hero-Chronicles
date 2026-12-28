@@ -1,15 +1,15 @@
-using System.Collections;
 using UnityEngine;
 
 public class NPC : MonoBehaviour
 {
     public enum NPCState
     {
-        Default,
-        Idle,
-        Mover,
-        Wanderer,
-        Talker
+        Default = 0,
+        Idle = 1,
+        Mover = 2,
+        Wanderer = 3,
+        Talker = 4,
+        Escorting = 5
     }
 
     public NPCState currentState = NPCState.Mover;
@@ -18,13 +18,21 @@ public class NPC : MonoBehaviour
     public NPC_Movement npcMovement;
     public NPC_Talk npcTalk;
     public NPC_Wanderer npcWanderer;
+    public EscortCompanion escortCompanion;
     public Animator animator;
 
     private Rigidbody2D rb;
 
+    public bool IsEscorting => currentState == NPCState.Escorting;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        if (npcMovement == null) npcMovement = GetComponent<NPC_Movement>();
+        if (npcTalk == null) npcTalk = GetComponent<NPC_Talk>();
+        if (npcWanderer == null) npcWanderer = GetComponent<NPC_Wanderer>();
+        if (escortCompanion == null) escortCompanion = GetComponent<EscortCompanion>();
+        if (animator == null) animator = GetComponentInChildren<Animator>();
     }
 
     private void OnEnable()
@@ -39,12 +47,12 @@ public class NPC : MonoBehaviour
 
     private void Start()
     {
-        // Never allow Talker to be the persistent resting state when the player is away.
         if (currentState == NPCState.Talker)
             currentState = NPCState.Idle;
 
         defaultState = currentState;
         if (npcTalk != null) npcTalk.SetPlayerInRange(false);
+        NewElevationEntry.IgnoreGroundBoundariesFor(gameObject);
         SwitchState(currentState);
     }
 
@@ -55,13 +63,26 @@ public class NPC : MonoBehaviour
             FreezeBody();
             if (npcMovement != null) npcMovement.enabled = false;
             if (npcWanderer != null) npcWanderer.enabled = false;
-            if (animator != null && animator.isActiveAndEnabled && gameObject.activeInHierarchy)
-                animator.Play("NPC_Idle");
+            if (escortCompanion != null) escortCompanion.SetPaused(true);
+            PlayIdleSafe();
         }
         else
         {
+            if (escortCompanion != null) escortCompanion.SetPaused(false);
             SwitchState(currentState);
         }
+    }
+
+    public void BeginEscort()
+    {
+        if (escortCompanion == null) escortCompanion = GetComponent<EscortCompanion>();
+        SwitchState(NPCState.Escorting);
+    }
+
+    public void EndEscort(NPCState postState = NPCState.Idle)
+    {
+        defaultState = postState;
+        SwitchState(postState);
     }
 
     public void SwitchState(NPCState newState)
@@ -69,14 +90,20 @@ public class NPC : MonoBehaviour
         currentState = newState;
 
         bool isConversationRunning = PauseManager.IsPaused ||
-            (GameManager.Instance?.DialogueManager != null && GameManager.Instance.DialogueManager.isDialogueActive);
+            (GameManager.Instance != null &&
+             GameManager.Instance.DialogueManager != null &&
+             GameManager.Instance.DialogueManager.isDialogueActive);
 
         if (npcMovement != null) npcMovement.enabled = !isConversationRunning && newState == NPCState.Mover;
         if (npcWanderer != null) npcWanderer.enabled = !isConversationRunning && newState == NPCState.Wanderer;
-        if (npcTalk != null) npcTalk.enabled = newState == NPCState.Talker;
+        if (escortCompanion != null) escortCompanion.enabled = newState == NPCState.Escorting;
+        if (npcTalk != null) npcTalk.enabled = newState == NPCState.Talker || newState == NPCState.Escorting;
 
-        // Keep Idle, Talker, and any paused NPC Kinematic so they can never be pushed or slide.
-        bool shouldBeKinematic = isConversationRunning || newState == NPCState.Idle || newState == NPCState.Talker || newState == NPCState.Default;
+        bool shouldBeKinematic = isConversationRunning ||
+                                 newState == NPCState.Idle ||
+                                 newState == NPCState.Talker ||
+                                 newState == NPCState.Default;
+
         if (rb != null)
         {
             if (shouldBeKinematic)
@@ -86,20 +113,19 @@ public class NPC : MonoBehaviour
             else
             {
                 rb.bodyType = RigidbodyType2D.Dynamic;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
                 rb.linearVelocity = Vector2.zero;
             }
         }
 
-        if (animator == null || !animator.isActiveAndEnabled || !gameObject.activeInHierarchy) return;
-
         if (shouldBeKinematic)
-        {
+            PlayIdleSafe();
+    }
+
+    private void PlayIdleSafe()
+    {
+        if (animator != null && animator.isActiveAndEnabled && gameObject.activeInHierarchy)
             animator.Play("NPC_Idle");
-        }
-        else
-        {
-            StartCoroutine(Walk());
-        }
     }
 
     private void FreezeBody()
@@ -110,40 +136,35 @@ public class NPC : MonoBehaviour
         rb.bodyType = RigidbodyType2D.Kinematic;
     }
 
-    private IEnumerator Walk()
-    {
-        yield return new WaitForSeconds(1f);
-        bool isConversationRunning = PauseManager.IsPaused ||
-            (GameManager.Instance?.DialogueManager != null && GameManager.Instance.DialogueManager.isDialogueActive);
-
-        if (!isConversationRunning &&
-            animator != null &&
-            animator.isActiveAndEnabled &&
-            gameObject.activeInHierarchy &&
-            currentState != NPCState.Idle &&
-            currentState != NPCState.Talker)
-        {
-            animator.Play("NPC_Walk");
-        }
-    }
-
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
-        {
-            if (npcTalk != null) npcTalk.SetPlayerInRange(true);
-            SwitchState(NPCState.Talker);
-            if (npcMovement != null) npcMovement.isPaused = true;
-        }
+        if (!other.CompareTag("Player")) return;
+
+        if (npcTalk != null) npcTalk.SetPlayerInRange(true);
+
+        if (currentState == NPCState.Escorting)
+            return;
+
+        // Only pause into Talker state if this NPC actually has an eligible dialogue right now
+        if (npcTalk == null || !npcTalk.HasEligibleConversation())
+            return;
+
+        SwitchState(NPCState.Talker);
+        if (npcMovement != null) npcMovement.isPaused = true;
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("Player"))
-        {
-            if (npcTalk != null) npcTalk.SetPlayerInRange(false);
+        if (!other.CompareTag("Player")) return;
+
+        if (npcTalk != null) npcTalk.SetPlayerInRange(false);
+
+        if (currentState == NPCState.Escorting)
+            return;
+
+        if (currentState == NPCState.Talker)
             SwitchState(defaultState);
-            if (npcMovement != null) npcMovement.isPaused = false;
-        }
+
+        if (npcMovement != null) npcMovement.isPaused = false;
     }
 }

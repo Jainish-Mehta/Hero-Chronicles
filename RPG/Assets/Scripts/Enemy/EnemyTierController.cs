@@ -15,7 +15,13 @@ public class EnemyTierController : MonoBehaviour
     public string displayName = "Red Goblin";
     public int scaledLevel = 1;
 
-    [Header("Dynamic Level Scaling (Base Lv.1 -> Player Level L)")]
+    [Header("Genshin-Style Bracket Leveling (Elites & Bosses)")]
+    [Tooltip("ON: Player Lv.1-10 -> Lv.20, Lv.11-20 -> Lv.40, Lv.21-30 -> Lv.60, etc.")]
+    public bool useWorldBracketForElitesAndBosses = true;
+    public int playerLevelsPerBracket = 10;
+    public int enemyLevelStepPerBracket = 20;
+
+    [Header("Normal Enemy Dynamic Scaling (Base Lv.1 -> Player Level L)")]
     public bool scaleWithPlayerLevel = true;
     public int baseLv1Health = 24;
     public int healthPerPlayerLevel = 5;
@@ -24,7 +30,7 @@ public class EnemyTierController : MonoBehaviour
     public int baseLv1Exp = 3;
     public float expPerPlayerLevel = 0.5f;
 
-    [Header("Tier Multipliers")]
+    [Header("Legacy Multipliers & Scarce Gold Rewards")]
     public float eliteHealthMultiplier = 2.5f;
     public float eliteDamageMultiplier = 2.0f;
     public float eliteExpMultiplier = 2.4f;
@@ -33,7 +39,7 @@ public class EnemyTierController : MonoBehaviour
     public float bossHealthMultiplier = 4.7f;
     public float bossDamageMultiplier = 3.0f;
     public float bossExpMultiplier = 6.0f;
-    public int bossBonusGold = 21;
+    public int bossBonusGold = 15;
 
     [Header("Rewards Scaling")]
     [Range(0.1f, 2f)] public float eliteLootChanceMultiplier = 0.60f;
@@ -59,11 +65,15 @@ public class EnemyTierController : MonoBehaviour
     private SpriteRenderer auraSr;
     private Vector3 auraBaseScale = Vector3.one;
     private Vector3 homeSpawnPosition;
+    private int activeBonusGold;
     private bool initialized;
+
+    private static readonly Color DangerBadgeColor = new Color(1.00f, 0.38f, 0.36f, 1f);
+    private static readonly Color NormalBadgeColor = new Color(1.00f, 0.96f, 0.86f, 1f);
 
     public int LootRollCount => tier == EnemyTier.Boss ? 3 : (tier == EnemyTier.Elite ? 2 : 1);
     public float LootDropChanceMultiplier => tier == EnemyTier.Boss ? bossLootChanceMultiplier : (tier == EnemyTier.Elite ? eliteLootChanceMultiplier : 1f);
-    public int BonusGoldOnDeath => tier == EnemyTier.Boss ? bossBonusGold : (tier == EnemyTier.Elite ? eliteBonusGold : 0);
+    public int BonusGoldOnDeath => activeBonusGold;
     public Vector3 HomeSpawnPosition => homeSpawnPosition;
     public EnemyHealth Health => enemyHealth;
 
@@ -73,11 +83,24 @@ public class EnemyTierController : MonoBehaviour
     public bool ShouldMatchPlayerSpeed => matchPlayerSpeed && (tier == EnemyTier.Elite || tier == EnemyTier.Boss);
     public float PlayerSpeedRatio => tier == EnemyTier.Boss ? bossPlayerSpeedRatio : (tier == EnemyTier.Elite ? elitePlayerSpeedRatio : 1f);
 
+    public static int ComputeWorldBracketIndex(int playerLevel, int levelsPerBracket = 10)
+    {
+        int safeStep = Mathf.Max(1, levelsPerBracket);
+        return Mathf.Max(0, (Mathf.Max(1, playerLevel) - 1) / safeStep);
+    }
+
+    public static int ComputeWorldBracketEnemyLevel(int playerLevel, int levelsPerBracket = 10, int enemyLevelStep = 20)
+    {
+        int bracketIdx = ComputeWorldBracketIndex(playerLevel, levelsPerBracket);
+        return (bracketIdx + 1) * Mathf.Max(1, enemyLevelStep);
+    }
+
     private void Awake()
     {
         enemyHealth = GetComponent<EnemyHealth>();
         enemyCombat = GetComponent<Enemy_Combat>();
-        mainSr = GetComponent<SpriteRenderer>() ?? GetComponentInChildren<SpriteRenderer>();
+        mainSr = GetComponent<SpriteRenderer>();
+        if (mainSr == null) mainSr = GetComponentInChildren<SpriteRenderer>();
         homeSpawnPosition = transform.position;
 
         if (groundAuraTransform == null)
@@ -90,9 +113,19 @@ public class EnemyTierController : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        ExpManager.OnLevelUp += HandlePlayerLevelUp;
+    }
+
+    private void OnDisable()
+    {
+        ExpManager.OnLevelUp -= HandlePlayerLevelUp;
+    }
+
     private void Start()
     {
-        ApplyLevelScaling();
+        ApplyLevelScaling(forceRescale: false);
         if (tier == EnemyTier.Boss)
             BossHudBarUI.RegisterBoss(this);
     }
@@ -101,6 +134,14 @@ public class EnemyTierController : MonoBehaviour
     {
         if (tier == EnemyTier.Boss)
             BossHudBarUI.UnregisterBoss(this);
+    }
+
+    private void HandlePlayerLevelUp(int newPlayerLevel)
+    {
+        if (!scaleWithPlayerLevel) return;
+        if (enemyHealth != null && (enemyHealth.IsDead || enemyHealth.IsDamaged)) return;
+
+        ApplyLevelScaling(forceRescale: true);
     }
 
     private void LateUpdate()
@@ -122,25 +163,61 @@ public class EnemyTierController : MonoBehaviour
         }
     }
 
-    public void ApplyLevelScaling()
+    public void ApplyLevelScaling() => ApplyLevelScaling(forceRescale: false);
+
+    public void ApplyLevelScaling(bool forceRescale)
     {
-        if (initialized) return;
+        if (initialized && !forceRescale) return;
         initialized = true;
 
-        int level = scaleWithPlayerLevel ? ExpManager.CurrentPlayerLevel : Mathf.Max(1, scaledLevel);
-        scaledLevel = Mathf.Max(1, level);
+        int playerLvl = Mathf.Max(1, ExpManager.CurrentPlayerLevel);
+        int finalHp;
+        int finalDmg;
+        int finalExp;
 
-        float hpMult  = tier == EnemyTier.Boss ? bossHealthMultiplier : (tier == EnemyTier.Elite ? eliteHealthMultiplier : 1f);
-        float dmgMult = tier == EnemyTier.Boss ? bossDamageMultiplier : (tier == EnemyTier.Elite ? eliteDamageMultiplier : 1f);
-        float expMult = tier == EnemyTier.Boss ? bossExpMultiplier    : (tier == EnemyTier.Elite ? eliteExpMultiplier    : 1f);
+        if (tier != EnemyTier.Normal && useWorldBracketForElitesAndBosses && scaleWithPlayerLevel)
+        {
+            // Genshin-style bracket leveling:
+            // Player Lv.1-10 -> Lv.20 | Lv.11-20 -> Lv.40 | Lv.21-30 -> Lv.60 ...
+            int bracketIdx = ComputeWorldBracketIndex(playerLvl, playerLevelsPerBracket);
+            int bracketNum = bracketIdx + 1;
+            scaledLevel = ComputeWorldBracketEnemyLevel(playerLvl, playerLevelsPerBracket, enemyLevelStepPerBracket);
 
-        int baseHp  = baseLv1Health + (scaledLevel - 1) * healthPerPlayerLevel;
-        int baseDmg = baseLv1Damage + Mathf.FloorToInt((scaledLevel - 1) * damagePerPlayerLevel);
-        int baseExp = baseLv1Exp    + Mathf.FloorToInt((scaledLevel - 1) * expPerPlayerLevel);
+            if (tier == EnemyTier.Elite)
+            {
+                // Tuned Elite curve: Lv.20 = 82 HP / 6 Dmg, Lv.40 = 160 HP / 12 Dmg, Lv.60 = 250 HP / 18 Dmg
+                finalHp = Mathf.Max(20, Mathf.RoundToInt(16f + scaledLevel * 3.0f + scaledLevel * scaledLevel * 0.015f));
+                finalDmg = Mathf.Max(4, Mathf.RoundToInt(scaledLevel * 0.30f));
+                finalExp = Mathf.Max(5, Mathf.RoundToInt(8f + scaledLevel * 0.35f));
+                activeBonusGold = 3 + bracketNum * 2; // 5g, 7g, 9g...
+            }
+            else
+            {
+                // Tuned Boss curve: Lv.20 = 167 HP / 9 Dmg, Lv.40 = 323 HP / 18 Dmg, Lv.60 = 503 HP / 27 Dmg
+                finalHp = Mathf.Max(40, Mathf.RoundToInt(35f + scaledLevel * 6.0f + scaledLevel * scaledLevel * 0.030f));
+                finalDmg = Mathf.Max(6, Mathf.RoundToInt(scaledLevel * 0.45f));
+                finalExp = Mathf.Max(15, Mathf.RoundToInt(22f + scaledLevel * 0.90f));
+                activeBonusGold = 10 + bracketNum * 5; // 15g, 20g, 25g...
+            }
+        }
+        else
+        {
+            // Normal enemies track player level directly so regular mobs stay smooth to farm
+            scaledLevel = scaleWithPlayerLevel ? playerLvl : Mathf.Max(1, scaledLevel);
 
-        int finalHp  = Mathf.Max(1, Mathf.RoundToInt(baseHp * hpMult));
-        int finalDmg = Mathf.Max(1, Mathf.RoundToInt(baseDmg * dmgMult));
-        int finalExp = Mathf.Max(1, Mathf.RoundToInt(baseExp * expMult));
+            float hpMult  = tier == EnemyTier.Boss ? bossHealthMultiplier : (tier == EnemyTier.Elite ? eliteHealthMultiplier : 1f);
+            float dmgMult = tier == EnemyTier.Boss ? bossDamageMultiplier : (tier == EnemyTier.Elite ? eliteDamageMultiplier : 1f);
+            float expMult = tier == EnemyTier.Boss ? bossExpMultiplier    : (tier == EnemyTier.Elite ? eliteExpMultiplier    : 1f);
+
+            int baseHp  = baseLv1Health + (scaledLevel - 1) * healthPerPlayerLevel;
+            int baseDmg = baseLv1Damage + Mathf.FloorToInt((scaledLevel - 1) * damagePerPlayerLevel);
+            int baseExp = baseLv1Exp    + Mathf.FloorToInt((scaledLevel - 1) * expPerPlayerLevel);
+
+            finalHp  = Mathf.Max(1, Mathf.RoundToInt(baseHp * hpMult));
+            finalDmg = Mathf.Max(1, Mathf.RoundToInt(baseDmg * dmgMult));
+            finalExp = Mathf.Max(1, Mathf.RoundToInt(baseExp * expMult));
+            activeBonusGold = tier == EnemyTier.Boss ? bossBonusGold : (tier == EnemyTier.Elite ? eliteBonusGold : 0);
+        }
 
         if (enemyHealth != null)
         {
@@ -154,6 +231,9 @@ public class EnemyTierController : MonoBehaviour
             enemyCombat.damage = finalDmg;
 
         if (levelBadgeText != null)
+        {
             levelBadgeText.text = tier == EnemyTier.Elite ? $"LV.{scaledLevel}" : $"Lv.{scaledLevel}";
+            levelBadgeText.color = (scaledLevel >= playerLvl + 10) ? DangerBadgeColor : NormalBadgeColor;
+        }
     }
 }

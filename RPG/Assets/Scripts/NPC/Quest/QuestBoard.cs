@@ -9,15 +9,39 @@ public class QuestBoard : MonoBehaviour
 
     private bool playerInRange;
 
+    public QuestSO QuestToOffer => questToOffer;
+    public QuestSO QuestToTurnIn => questToTurnIn;
+
+    public bool HasActiveInteraction()
+    {
+        QuestManager qm = QuestManager.Instance;
+        if (questToTurnIn != null && qm != null && qm.IsQuestAccepted(questToTurnIn) && qm.IsQuestComplete(questToTurnIn))
+            return true;
+
+        if (questToOffer != null &&
+            questToOffer.questName != "No Quest Available" &&
+            (qm == null || (!qm.IsQuestAccepted(questToOffer) && !qm.IsQuestHandedIn(questToOffer))))
+            return true;
+
+        return false;
+    }
+
+    private void OnDisable()
+    {
+        InteractPromptUI.UnregisterTarget(this);
+    }
+
     private void Update()
     {
         if (!playerInRange) return;
-        if (questToOffer == null && questToTurnIn == null) return;
+        if (!HasActiveInteraction()) return;
+        if (PauseManager.IsPaused) return;
 
 #if UNITY_EDITOR || UNITY_STANDALONE
         if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
-            InteractWithBoard();
+            if (InteractPromptUI.IsCurrentTarget(this))
+                InteractWithBoard();
         }
 
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
@@ -37,7 +61,7 @@ public class QuestBoard : MonoBehaviour
 
     private void InteractWithBoard()
     {
-        bool canTurnIn = questToTurnIn != null && QuestEvents.IsQuestComplete?.Invoke(questToTurnIn) == true;
+        bool canTurnIn = questToTurnIn != null && QuestEvents.IsQuestComplete != null && QuestEvents.IsQuestComplete.Invoke(questToTurnIn);
         if (canTurnIn)
         {
             QuestEvents.OnQuestTurnInRequested?.Invoke(questToTurnIn);
@@ -51,13 +75,24 @@ public class QuestBoard : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
+        {
             playerInRange = true;
+            InteractPromptUI.RegisterTarget(
+                this,
+                InteractPromptUI.PromptKind.QuestBoard,
+                () => "QUEST BOARD",
+                InteractWithBoard,
+                HasActiveInteraction);
+        }
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
+        {
             playerInRange = false;
+            InteractPromptUI.UnregisterTarget(this);
+        }
     }
 
     private void CheckTap(Vector2 screenPos)

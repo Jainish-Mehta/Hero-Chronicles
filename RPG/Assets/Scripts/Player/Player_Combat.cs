@@ -87,6 +87,7 @@ public class Player_Combat : NetworkBehaviour
                     eHealth.changeHealth(-dmg, isCrit ? DamagePopupType.Crit : DamagePopupType.Normal);
 
                     EnemyStatusController.TryTriggerPlayerPoison(eHealth);
+                    PlayerMagicController.NotifyWeaponHitEnemy(isRangedArrow: false);
 
                     Enemy_Knockback eKnock = eHealth.GetComponent<Enemy_Knockback>();
                     if (eKnock != null)

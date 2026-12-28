@@ -1,42 +1,8 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+// Legacy component kept as a harmless stub so existing scene references never break.
+// All UI hotkeys (C = Stats, K = Skills, B/I = Bag, J = Quests, M = Map, H = Handbook) live in TopRightHudController.
 public class ToggleSkillStats : MonoBehaviour
 {
     public CanvasGroup statsCanvas;
-    private bool statsOpen = false;
-
-    private void Update()
-    {
-        if (Keyboard.current != null && Keyboard.current.xKey.wasPressedThisFrame)
-        {
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.TogglePanelByHotkey(statsCanvas);
-                return;
-            }
-
-            if (statsOpen)
-            {
-                PauseManager.ReleasePause();
-                SetCanvasVisible(false);
-            }
-            else
-            {
-                PauseManager.RequestPause();
-                SetCanvasVisible(true);
-            }
-        }
-    }
-
-    private void SetCanvasVisible(bool visible)
-    {
-        if (statsCanvas != null)
-        {
-            statsCanvas.alpha = visible ? 1 : 0;
-            statsCanvas.interactable = visible;
-            statsCanvas.blocksRaycasts = visible;
-        }
-        statsOpen = visible;
-    }
 }

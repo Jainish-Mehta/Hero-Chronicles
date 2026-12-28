@@ -1,7 +1,7 @@
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
-using System.Collections.Generic;
 
 public class InfoButton : MonoBehaviour
 {
@@ -17,16 +17,21 @@ public class InfoButton : MonoBehaviour
     private void Awake()
     {
         parentSlot = GetComponentInParent<ShopSlot>();
+        if (closeButton == null) closeButton = GetComponent<Button>();
     }
 
     private void Start()
     {
         if (closeButton != null)
+        {
+            closeButton.onClick.RemoveListener(OnImageClicked);
             closeButton.onClick.AddListener(OnImageClicked);
+        }
     }
 
     private void OnImageClicked()
     {
+        if (parentSlot == null) parentSlot = GetComponentInParent<ShopSlot>();
         ItemSO activeItem = (parentSlot != null && parentSlot.itemSO != null)
             ? parentSlot.itemSO
             : itemSO;
@@ -35,28 +40,36 @@ public class InfoButton : MonoBehaviour
 
         if (infoCanvas != null)
         {
-            infoCanvas.alpha = 1;
+            infoCanvas.alpha = 1f;
             infoCanvas.blocksRaycasts = true;
             infoCanvas.interactable = true;
         }
 
         if (itemName != null) itemName.text = activeItem.itemName;
-        if (itemDescription != null) itemDescription.text = activeItem.itemDescription;
 
-        int j = 0;
-        foreach (var kvp in activeItem.StatsDict)
+        if (itemDescription != null)
         {
-            if (kvp.Value != 0 && j < itemBuffs.Count)
-            {
-                itemBuffs[j].text = $"  {kvp.Key}: +{kvp.Value}";
-                j++;
-            }
+            string tagPrefix = "";
+            if (!string.IsNullOrWhiteSpace(activeItem.regionTag))
+                tagPrefix = $"[{activeItem.regionTag} - {activeItem.GetSlotDisplayName()}] ";
+            else if (activeItem.IsEquippable)
+                tagPrefix = $"[{activeItem.GetSlotDisplayName()}] ";
+
+            itemDescription.text = tagPrefix + (activeItem.itemDescription ?? "");
         }
 
-        // Clear remaining buff slots
-        for (; j < itemBuffs.Count; j++)
+        List<string> lines = activeItem.BuildStatLines(richColor: false);
+        if (InventoryManager.ResolveCategory(activeItem) == ItemCategory.Material &&
+            activeItem.EffectiveSellPrice > 0 &&
+            lines.Count < itemBuffs.Count)
         {
-            itemBuffs[j].text = "";
+            lines.Add($"Merchant Value: {activeItem.EffectiveSellPrice}g");
+        }
+
+        for (int i = 0; i < itemBuffs.Count; i++)
+        {
+            if (itemBuffs[i] == null) continue;
+            itemBuffs[i].text = i < lines.Count ? $"  {lines[i]}" : "";
         }
     }
 }

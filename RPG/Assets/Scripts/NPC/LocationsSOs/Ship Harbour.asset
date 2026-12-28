@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Ship Harbour
   m_EditorClassIdentifier: Assembly-CSharp::LocationSO
   locationID: Island_7
-  displayName: Ship Harbour
+  displayName: Tidewatch Port

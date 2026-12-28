@@ -1,8 +1,11 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class NewElevationEntry : MonoBehaviour
 {
+    public static event Action OnElevationChanged;
+
     private static readonly List<NewElevationEntry> ActiveEntries = new List<NewElevationEntry>();
 
     public Collider2D[] mountainColliders;
@@ -15,6 +18,12 @@ public class NewElevationEntry : MonoBehaviour
     public bool initializeGroundStateOnStart = true;
 
     public bool logTransitions = false;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        ActiveEntries.Clear();
+    }
 
     private void OnEnable()
     {
@@ -33,11 +42,8 @@ public class NewElevationEntry : MonoBehaviour
 
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
-        {
             ApplyCollisions(player, ignoreMountain: false, ignoreGround: true);
-        }
 
-        // Prevent enabled MountainBoundry walls from trapping ground-level enemies & NPCs
         foreach (Enemy_Movement enemy in FindObjectsByType<Enemy_Movement>(FindObjectsInactive.Include))
         {
             if (enemy != null) IgnoreGroundCollidersForActor(enemy.gameObject);
@@ -49,7 +55,67 @@ public class NewElevationEntry : MonoBehaviour
         }
     }
 
-    // Called by newly spawned enemies (e.g., EnemyRespawnManager clones) on Start
+    // Collects all mountain & upper-boundary colliders across active elevation entries for Dual-Elevation A* baking
+    public static void CollectElevationColliderSets(HashSet<Collider2D> mountainSet, HashSet<Collider2D> upperBoundarySet)
+    {
+        NewElevationEntry[] allEntries = FindObjectsByType<NewElevationEntry>(FindObjectsInactive.Include);
+        for (int i = 0; i < allEntries.Length; i++)
+        {
+            NewElevationEntry entry = allEntries[i];
+            if (entry == null) continue;
+            AddSolidCollidersToSet(entry.mountainColliders, mountainSet);
+            AddSolidCollidersToSet(entry.groundColliders, upperBoundarySet);
+        }
+    }
+
+    private static void AddSolidCollidersToSet(Collider2D[] refs, HashSet<Collider2D> targetSet)
+    {
+        if (refs == null || targetSet == null) return;
+        for (int i = 0; i < refs.Length; i++)
+        {
+            Collider2D c = refs[i];
+            if (c == null) continue;
+            Collider2D[] attached = c.GetComponents<Collider2D>();
+            for (int j = 0; j < attached.Length; j++)
+            {
+                if (attached[j] != null && !attached[j].isTrigger)
+                    targetSet.Add(attached[j]);
+            }
+        }
+    }
+
+    // Restores exact ground or plateau collision & sorting state for Player (SaveSystem / Respawn)
+    public static void RestorePlayerElevation(GameObject playerRoot, bool isElevated, int sortingOrder)
+    {
+        SyncActorElevation(playerRoot, isElevated, sortingOrder);
+    }
+
+    // Syncs any actor (Player, Escort Companion, NPC) to Ground or Elevated collision + sorting rules
+    public static void SyncActorElevation(GameObject actorRoot, bool isElevated, int sortingOrder = -1)
+    {
+        if (actorRoot == null) return;
+
+        NewElevationEntry[] allEntries = FindObjectsByType<NewElevationEntry>(FindObjectsInactive.Include);
+        for (int i = 0; i < allEntries.Length; i++)
+        {
+            if (allEntries[i] != null)
+                allEntries[i].ApplyCollisions(actorRoot, ignoreMountain: isElevated, ignoreGround: !isElevated);
+        }
+
+        int finalOrder = sortingOrder > 0 ? sortingOrder : (isElevated ? 20 : 9);
+        Player_SortingSync syncScript = actorRoot.GetComponentInChildren<Player_SortingSync>();
+        if (syncScript != null)
+        {
+            syncScript.SetSortingOrder(finalOrder);
+        }
+        else
+        {
+            SpriteRenderer sr = actorRoot.GetComponent<SpriteRenderer>();
+            if (sr == null) sr = actorRoot.GetComponentInChildren<SpriteRenderer>();
+            if (sr != null) sr.sortingOrder = finalOrder;
+        }
+    }
+
     public static void IgnoreGroundBoundariesFor(GameObject actor)
     {
         if (actor == null) return;
@@ -63,12 +129,12 @@ public class NewElevationEntry : MonoBehaviour
     {
         if (actor == null || groundColliders == null || groundColliders.Length == 0) return;
 
-        // Leave actors that intentionally start elevated (Order 15+) constrained by the plateau wall
-        SpriteRenderer sr = actor.GetComponent<SpriteRenderer>() ?? actor.GetComponentInChildren<SpriteRenderer>();
+        SpriteRenderer sr = actor.GetComponent<SpriteRenderer>();
+        if (sr == null) sr = actor.GetComponentInChildren<SpriteRenderer>();
         if (sr != null && sr.sortingOrder >= 15) return;
 
         Collider2D[] actorColliders = actor.GetComponentsInChildren<Collider2D>(true);
-        ToggleGroup(actorColliders, groundColliders, ignore: true, "groundColliders");
+        ToggleGroup(actorColliders, groundColliders, ignore: true);
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -85,9 +151,12 @@ public class NewElevationEntry : MonoBehaviour
         }
         else
         {
-            SpriteRenderer sr = playerRoot.GetComponent<SpriteRenderer>() ?? playerRoot.GetComponentInChildren<SpriteRenderer>();
+            SpriteRenderer sr = playerRoot.GetComponent<SpriteRenderer>();
+            if (sr == null) sr = playerRoot.GetComponentInChildren<SpriteRenderer>();
             if (sr != null) sr.sortingOrder = elevatedSortingOrder;
         }
+
+        OnElevationChanged?.Invoke();
 
         if (logTransitions)
             Debug.Log($"[Elevation] ENTER '{name}' -> Order {elevatedSortingOrder} | Mountain=Ghost | BoundaryWallsSolid={solidGroundCount}");
@@ -102,21 +171,19 @@ public class NewElevationEntry : MonoBehaviour
         return collision.gameObject;
     }
 
-    private int ApplyCollisions(GameObject playerRoot, bool ignoreMountain, bool ignoreGround)
+    private int ApplyCollisions(GameObject actorRoot, bool ignoreMountain, bool ignoreGround)
     {
-        Collider2D[] playerColliders = playerRoot.GetComponentsInChildren<Collider2D>();
-        ToggleGroup(playerColliders, mountainColliders, ignoreMountain, "mountainColliders");
-        int activeGroundWalls = ToggleGroup(playerColliders, groundColliders, ignoreGround, "groundColliders");
+        Collider2D[] actorColliders = actorRoot.GetComponentsInChildren<Collider2D>();
+        ToggleGroup(actorColliders, mountainColliders, ignoreMountain);
+        int activeGroundWalls = ToggleGroup(actorColliders, groundColliders, ignoreGround);
 
         if (!ignoreGround && activeGroundWalls == 0)
-        {
             Debug.LogWarning($"[Elevation] '{name}' has 0 active non-trigger colliders in groundColliders!");
-        }
 
         return activeGroundWalls;
     }
 
-    private int ToggleGroup(Collider2D[] actorColliders, Collider2D[] targetRefs, bool ignore, string groupName)
+    private int ToggleGroup(Collider2D[] actorColliders, Collider2D[] targetRefs, bool ignore)
     {
         if (targetRefs == null || targetRefs.Length == 0) return 0;
 

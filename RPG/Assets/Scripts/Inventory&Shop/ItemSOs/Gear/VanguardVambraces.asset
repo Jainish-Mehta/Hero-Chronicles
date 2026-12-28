@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255ae51a03b1fe24ca0043c1655dce9e, type: 3}
+  m_Name: VanguardVambraces
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemName: Vanguard Vambraces
+  itemDescription: Gilded steel gauntlets built for relentless frontline offense.
+  icon: {fileID: 1361369610, guid: d6b500432130fb740b819754378f4587, type: 3}
+  isUsable: 0
+  isGold: 0
+  stackLimit: 1
+  category: 2
+  equipSlot: 5
+  buyPrice: 95
+  sellPrice: 47
+  isQuestItem: 0
+  regionTag: Stormridge
+  currentHealth: 0
+  maxHealth: 0
+  speed: 0
+  damage: 4
+  defence: 0
+  critChance: 0
+  critDamage: 10
+  stunTime: 0.15
+  hpRegen: 0
+  damageBoostPercent: 0
+  speedBoostPercent: 0
+  regenBoostPercent: 0
+  duration: 0
+  useCooldown: 0

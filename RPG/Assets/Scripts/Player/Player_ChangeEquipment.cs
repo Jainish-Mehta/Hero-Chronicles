@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -6,6 +7,7 @@ public class Player_ChangeEquipment : MonoBehaviour
 {
     public enum WeaponType { Sword, Bow, Spear }
     public WeaponType currentWeapon = WeaponType.Sword;
+    public static event Action<WeaponType> OnActiveWeaponChanged;
 
     [Header("Combat Scripts")]
     public Player_Combat combat;
@@ -136,6 +138,7 @@ public class Player_ChangeEquipment : MonoBehaviour
         if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1f;
         UpdateMobileAttackSprite(swordAttackSprite);
         RefreshWeaponSwitchUI();
+        OnActiveWeaponChanged?.Invoke(currentWeapon);
     }
 
     public void EquipBow()
@@ -151,6 +154,7 @@ public class Player_ChangeEquipment : MonoBehaviour
         ApplyAnimatorLayers(bowWeight: 1f, spearWeight: 0f);
         UpdateMobileAttackSprite(bowAttackSprite);
         RefreshWeaponSwitchUI();
+        OnActiveWeaponChanged?.Invoke(currentWeapon);
     }
 
     public void EquipSpear()
@@ -167,6 +171,7 @@ public class Player_ChangeEquipment : MonoBehaviour
         if (StatsManager.instance != null) StatsManager.instance.weaponRange = 1.5f;
         UpdateMobileAttackSprite(spearAttackSprite);
         RefreshWeaponSwitchUI();
+        OnActiveWeaponChanged?.Invoke(currentWeapon);
     }
 
     private void UpdateMobileAttackSprite(Sprite sprite)

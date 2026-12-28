@@ -10,10 +10,13 @@ public class MagicSkillButtonUI : MonoBehaviour
     public Image cooldownOverlay;
     public TMP_Text cooldownText;
 
-    [Header("Locked Visuals (Matches Bow & Spear HUD)")]
+    [Header("Locked & Energy-Low Visuals")]
     [Tooltip("Keep button visible & disabled with dimmed icon while locked (same as Bow/Spear).")]
     public bool keepVisibleWhenLocked = true;
     public Color lockedIconTint = new Color(0.50f, 0.54f, 0.62f, 0.85f);
+    public Color lowEnergyIconTint = new Color(0.62f, 0.72f, 0.84f, 0.92f);
+    public Color cooldownOverlayColor = new Color(0f, 0f, 0f, 0.72f);
+    public Color lowEnergyOverlayColor = new Color(0.06f, 0.16f, 0.30f, 0.72f);
 
     private PlayerMagicController magicController;
     private readonly List<Image> iconImages = new List<Image>();
@@ -100,13 +103,7 @@ public class MagicSkillButtonUI : MonoBehaviour
             if (!unlocked) castButton.interactable = false;
         }
 
-        if (iconImages.Count == 0) CacheIconImages();
-        Color targetTint = unlocked ? Color.white : lockedIconTint;
-        for (int i = 0; i < iconImages.Count; i++)
-        {
-            if (iconImages[i] != null)
-                iconImages[i].color = targetTint;
-        }
+        SetIconsTint(unlocked ? Color.white : lockedIconTint);
 
         if (!unlocked)
         {
@@ -120,7 +117,22 @@ public class MagicSkillButtonUI : MonoBehaviour
         }
     }
 
+    private void SetIconsTint(Color tint)
+    {
+        if (iconImages.Count == 0) CacheIconImages();
+        for (int i = 0; i < iconImages.Count; i++)
+        {
+            if (iconImages[i] != null)
+                iconImages[i].color = tint;
+        }
+    }
+
     public void UpdateCooldownVisual(float remaining, float total)
+    {
+        UpdateButtonState(remaining, total, 100f, 0f);
+    }
+
+    public void UpdateButtonState(float remainingCd, float totalCd, float currentEnergy, float energyCost)
     {
         if (!IsUnlocked)
         {
@@ -130,23 +142,57 @@ public class MagicSkillButtonUI : MonoBehaviour
             return;
         }
 
-        bool onCooldown = remaining > 0.01f;
+        bool onCooldown = remainingCd > 0.01f;
+        bool enoughEnergy = energyCost <= 0.01f || currentEnergy + 0.01f >= energyCost;
 
         if (castButton != null)
-            castButton.interactable = !onCooldown;
+            castButton.interactable = !onCooldown && enoughEnergy;
 
+        if (onCooldown)
+        {
+            SetIconsTint(Color.white);
+            if (cooldownOverlay != null)
+            {
+                cooldownOverlay.color = cooldownOverlayColor;
+                cooldownOverlay.enabled = true;
+                cooldownOverlay.fillAmount = totalCd > 0.01f ? Mathf.Clamp01(remainingCd / totalCd) : 0f;
+            }
+            if (cooldownText != null)
+            {
+                cooldownText.color = Color.white;
+                cooldownText.enabled = true;
+                cooldownText.text = remainingCd >= 10f ? Mathf.CeilToInt(remainingCd).ToString() : remainingCd.ToString("0.0");
+            }
+            return;
+        }
+
+        if (!enoughEnergy)
+        {
+            SetIconsTint(lowEnergyIconTint);
+            float missingFrac = Mathf.Clamp01(1f - (currentEnergy / energyCost));
+            if (cooldownOverlay != null)
+            {
+                cooldownOverlay.color = lowEnergyOverlayColor;
+                cooldownOverlay.enabled = true;
+                cooldownOverlay.fillAmount = missingFrac;
+            }
+            if (cooldownText != null)
+            {
+                cooldownText.color = new Color(0.56f, 0.88f, 1.00f, 1f);
+                cooldownText.enabled = true;
+                cooldownText.text = $"{Mathf.CeilToInt(energyCost)}E";
+            }
+            return;
+        }
+
+        SetIconsTint(Color.white);
         if (cooldownOverlay != null)
         {
-            cooldownOverlay.enabled = onCooldown;
-            cooldownOverlay.fillAmount = (onCooldown && total > 0.01f) ? Mathf.Clamp01(remaining / total) : 0f;
+            cooldownOverlay.enabled = false;
+            cooldownOverlay.fillAmount = 0f;
         }
-
         if (cooldownText != null)
-        {
-            cooldownText.enabled = onCooldown;
-            if (onCooldown)
-                cooldownText.text = remaining >= 10f ? Mathf.CeilToInt(remaining).ToString() : remaining.ToString("0.0");
-        }
+            cooldownText.enabled = false;
     }
 
     private int GetCurrentRank()
@@ -164,6 +210,7 @@ public class MagicSkillButtonUI : MonoBehaviour
     private void HandleClick()
     {
         if (!IsUnlocked) return;
-        magicController?.CastSkill(skillCategory);
+        if (magicController != null)
+            magicController.CastSkill(skillCategory);
     }
 }

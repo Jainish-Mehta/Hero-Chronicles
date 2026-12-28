@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,7 +8,7 @@ using UnityEngine.UI;
 public class NPC_NameTag : MonoBehaviour
 {
     [Header("Display Settings")]
-    [Tooltip("Leave empty to auto-detect from NPC_Talk ActorSO or GameObject name.")]
+    [Tooltip("Leave empty to auto-detect from NPC_Talk active conversation ActorSO or GameObject name.")]
     public string overrideName;
     public float yOffset = 1.35f;
     public float fontSize = 28f;
@@ -19,7 +20,9 @@ public class NPC_NameTag : MonoBehaviour
     [HideInInspector] public Transform nameplateRoot;
     [HideInInspector] public TMP_Text nameText;
 
-    private static readonly string[] IgnoredActorNames =
+    private float nextDynamicRefreshTime;
+
+    private static readonly string[] PlayerActorNames =
     {
         "player",
         "warrior",
@@ -27,8 +30,7 @@ public class NPC_NameTag : MonoBehaviour
         "blue warrior",
         "traveller",
         "traveler",
-        "hero",
-        "unknown"
+        "hero"
     };
 
     private void Awake()
@@ -39,11 +41,34 @@ public class NPC_NameTag : MonoBehaviour
             RefreshLabel();
     }
 
+    private void OnEnable()
+    {
+        QuestEvents.OnQuestAccepted += HandleStateChanged;
+        QuestEvents.OnQuestCompleted += HandleStateChanged;
+        RefreshLabel();
+    }
+
+    private void OnDisable()
+    {
+        QuestEvents.OnQuestAccepted -= HandleStateChanged;
+        QuestEvents.OnQuestCompleted -= HandleStateChanged;
+    }
+
+    private void Start()
+    {
+        RefreshLabel();
+    }
+
     private void LateUpdate()
     {
+        if (Application.isPlaying && Time.unscaledTime >= nextDynamicRefreshTime)
+        {
+            nextDynamicRefreshTime = Time.unscaledTime + 0.55f;
+            RefreshLabel();
+        }
+
         if (nameplateRoot == null) return;
 
-        // Prevent mirrored text when NPC flips localScale.x = -1 while walking
         float parentSign = transform.lossyScale.x < 0f ? -1f : 1f;
         Vector3 ls = nameplateRoot.localScale;
         float absX = Mathf.Abs(ls.x);
@@ -53,24 +78,61 @@ public class NPC_NameTag : MonoBehaviour
         }
     }
 
+    private void HandleStateChanged(QuestSO _)
+    {
+        RefreshLabel();
+    }
+
     public string ResolveDisplayName()
     {
         if (!string.IsNullOrWhiteSpace(overrideName))
             return overrideName.Trim();
 
         NPC_Talk talk = GetComponent<NPC_Talk>();
-        if (talk != null && talk.Conversations != null)
+        if (talk != null && talk.Conversations != null && talk.Conversations.Count > 0)
         {
-            foreach (DialogueSO convo in talk.Conversations)
+            // At runtime, respect mystery "???" actors until the player unlocks/speaks with the revealed ActorSO!
+            if (Application.isPlaying)
             {
-                if (convo == null || convo.dialogueLines == null) continue;
-                foreach (DialogueLine line in convo.dialogueLines)
+                DialogueHistoryTracker history = GameManager.Instance != null
+                    ? GameManager.Instance.DialogueHistoryTracker
+                    : null;
+
+                // 1. If the player has already spoken to a real named actor on this NPC, stay revealed!
+                if (history != null)
                 {
+                    string known = FindKnownNamedActor(talk.Conversations, history);
+                    if (!string.IsNullOrEmpty(known))
+                        return known;
+                }
+
+                // 2. Otherwise inspect the highest-priority currently eligible conversation
+                DialogueSO activeConvo = FindHighestPriorityEligibleConversation(talk.Conversations);
+                if (activeConvo != null)
+                {
+                    ActorSO speaker = GetFirstNonPlayerActor(activeConvo);
+                    if (speaker != null && !string.IsNullOrWhiteSpace(speaker.actorName))
+                        return speaker.actorName.Trim();
+                }
+
+                // 3. Fallback: if any low-priority default convo uses "???" / Unknown, keep hidden as "???"
+                if (HasUnknownMysteryActor(talk.Conversations))
+                    return "???";
+            }
+
+            // Edit-mode or normal fallback: first non-player, non-unknown actor
+            for (int i = 0; i < talk.Conversations.Count; i++)
+            {
+                DialogueSO convo = talk.Conversations[i];
+                if (convo == null || convo.dialogueLines == null) continue;
+                for (int j = 0; j < convo.dialogueLines.Length; j++)
+                {
+                    DialogueLine line = convo.dialogueLines[j];
                     if (line == null || line.actor == null || string.IsNullOrWhiteSpace(line.actor.actorName))
                         continue;
 
                     string candidate = line.actor.actorName.Trim();
-                    if (!IsIgnoredActor(candidate) && !IsIgnoredActor(line.actor.name))
+                    if (!IsPlayerActor(candidate) && !IsPlayerActor(line.actor.name) && !IsMysteryUnknown(line.actor))
                         return candidate;
                 }
             }
@@ -79,13 +141,88 @@ public class NPC_NameTag : MonoBehaviour
         return gameObject.name;
     }
 
-    private static bool IsIgnoredActor(string name)
+    private static string FindKnownNamedActor(List<DialogueSO> conversations, DialogueHistoryTracker history)
+    {
+        for (int i = 0; i < conversations.Count; i++)
+        {
+            DialogueSO convo = conversations[i];
+            if (convo == null || convo.dialogueLines == null) continue;
+            for (int j = 0; j < convo.dialogueLines.Length; j++)
+            {
+                DialogueLine line = convo.dialogueLines[j];
+                if (line == null || line.actor == null) continue;
+                if (IsPlayerActor(line.actor.actorName) || IsPlayerActor(line.actor.name) || IsMysteryUnknown(line.actor))
+                    continue;
+                if (history.HasSpokenWith(line.actor) && !string.IsNullOrWhiteSpace(line.actor.actorName))
+                    return line.actor.actorName.Trim();
+            }
+        }
+        return null;
+    }
+
+    private static DialogueSO FindHighestPriorityEligibleConversation(List<DialogueSO> conversations)
+    {
+        DialogueSO best = null;
+        int bestPriority = int.MinValue;
+        for (int i = 0; i < conversations.Count; i++)
+        {
+            DialogueSO convo = conversations[i];
+            if (convo == null) continue;
+            if (convo.priority < bestPriority) continue;
+            if (convo.isConditionMet())
+            {
+                best = convo;
+                bestPriority = convo.priority;
+            }
+        }
+        return best;
+    }
+
+    private static ActorSO GetFirstNonPlayerActor(DialogueSO convo)
+    {
+        if (convo == null || convo.dialogueLines == null) return null;
+        for (int i = 0; i < convo.dialogueLines.Length; i++)
+        {
+            DialogueLine line = convo.dialogueLines[i];
+            if (line == null || line.actor == null) continue;
+            if (!IsPlayerActor(line.actor.actorName) && !IsPlayerActor(line.actor.name))
+                return line.actor;
+        }
+        return null;
+    }
+
+    private static bool HasUnknownMysteryActor(List<DialogueSO> conversations)
+    {
+        for (int i = 0; i < conversations.Count; i++)
+        {
+            DialogueSO c = conversations[i];
+            if (c == null || c.dialogueLines == null) continue;
+            for (int j = 0; j < c.dialogueLines.Length; j++)
+            {
+                if (c.dialogueLines[j] != null && IsMysteryUnknown(c.dialogueLines[j].actor))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool IsMysteryUnknown(ActorSO actor)
+    {
+        if (actor == null) return false;
+        string an = actor.actorName != null ? actor.actorName.Trim() : "";
+        string fn = actor.name != null ? actor.name.Trim() : "";
+        return an == "???" ||
+               string.Equals(an, "unknown", StringComparison.OrdinalIgnoreCase) ||
+               string.Equals(fn, "unknown", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsPlayerActor(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return true;
         string trimmed = name.Trim();
-        foreach (string ignored in IgnoredActorNames)
+        for (int i = 0; i < PlayerActorNames.Length; i++)
         {
-            if (string.Equals(trimmed, ignored, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(trimmed, PlayerActorNames[i], StringComparison.OrdinalIgnoreCase))
                 return true;
         }
         return false;

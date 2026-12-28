@@ -13,6 +13,12 @@ public class GameManager : MonoBehaviour
     [Header("Persistent Objects")]
     public GameObject[] persistentObjects;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -56,5 +62,51 @@ public class GameManager : MonoBehaviour
         }
 
         Destroy(gameObject);
+    }
+
+    // Tears down all DontDestroyOnLoad gameplay roots (HUD, Camera/AudioListener, QuestManager, PersistentItem)
+    // when returning to Home Scene or resetting save so nothing bleeds onto the Title Screen.
+    public static void DestroyAllPersistentGameplayObjects()
+    {
+        if (Instance != null)
+        {
+            GameManager gm = Instance;
+            Instance = null;
+
+            if (gm.persistentObjects != null)
+            {
+                for (int i = 0; i < gm.persistentObjects.Length; i++)
+                {
+                    if (gm.persistentObjects[i] != null && gm.persistentObjects[i] != gm.gameObject)
+                        Destroy(gm.persistentObjects[i]);
+                }
+            }
+            Destroy(gm.gameObject);
+        }
+
+        if (QuestManager.Instance != null)
+        {
+            GameObject qmGo = QuestManager.Instance.gameObject;
+            QuestManager.Instance = null;
+            Destroy(qmGo);
+        }
+
+        PersistentItem.DestroyInstance();
+
+        if (UIManager.Instance != null)
+        {
+            GameObject uiRoot = UIManager.Instance.transform.root.gameObject;
+            UIManager.Instance = null;
+            if (uiRoot != null && uiRoot.scene.name == "DontDestroyOnLoad")
+                Destroy(uiRoot);
+        }
+
+        if (StatsManager.instance != null)
+        {
+            GameObject smRoot = StatsManager.instance.transform.root.gameObject;
+            StatsManager.instance = null;
+            if (smRoot != null && smRoot.scene.name == "DontDestroyOnLoad")
+                Destroy(smRoot);
+        }
     }
 }

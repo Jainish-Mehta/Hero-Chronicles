@@ -24,7 +24,7 @@ public class FadeInOut : MonoBehaviour
         "Discover Teleport Waypoints across the islands to unlock instant fast travel from the World Map.",
         "Open the Quest Log and tap TRACK to display a golden search area on your map and minimap.",
         "Switch between Sword, Bow, and Spear to adapt to melee ambushes and ranged foes.",
-        "Visit the Village Shop to stock up on healing food or sell extra loot from your Bag.",
+        "Visit Hearthvale Shop or Stormridge Shop to stock up on healing food, weapons, and gear.",
         "Keep an eye on the golden rim arrow around your minimap when a tracked quest is far away.",
         "Hold your Quick-Use slot to swap equipped consumables mid-adventure without pausing.",
         "Drag to pan and pinch or scroll to zoom the World Map - tap the blue arrow to snap back to your location."

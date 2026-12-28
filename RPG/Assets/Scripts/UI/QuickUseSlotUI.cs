@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class QuickUseSlotUI : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
 {
-    private const string EquippedPrefKey = "Dungeon_NRE_EquippedItem";
+    public const string EquippedPrefKey = "Dungeon_NRE_EquippedItem";
 
     [Header("Core References")]
     public InventoryManager inventoryManager;
@@ -36,6 +37,7 @@ public class QuickUseSlotUI : MonoBehaviour, IPointerDownHandler, IPointerUpHand
     private float holdTimer;
     private Coroutine cooldownRoutine;
 
+    public ItemSO EquippedItem => equippedItem;
     private bool IsCoolingDown => cooldownRoutine != null;
 
     private void Awake()
@@ -75,6 +77,14 @@ public class QuickUseSlotUI : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
     private void Update()
     {
+        // Desktop [V] hotkey triggers equipped NRE consumable directly
+        if (!PauseManager.IsPaused &&
+            (UIManager.Instance == null || !UIManager.Instance.IsAnyModalOpen) &&
+            Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame)
+        {
+            TryConsumeEquippedItem();
+        }
+
         if (!isHolding || holdTriggeredPicker) return;
 
         holdTimer += Time.unscaledDeltaTime;
@@ -119,6 +129,8 @@ public class QuickUseSlotUI : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
     private void HandleInventoryChanged()
     {
+        if (equippedItem != null && (!equippedItem.isUsable || equippedItem.IsEquippable || equippedItem.isGold))
+            equippedItem = null;
         if (equippedItem == null)
             TryRestoreSavedOrAutoEquip();
 
@@ -154,7 +166,7 @@ public class QuickUseSlotUI : MonoBehaviour, IPointerDownHandler, IPointerUpHand
             equippedItem = usables[0];
     }
 
-    private void TryConsumeEquippedItem()
+    public void TryConsumeEquippedItem()
     {
         if (IsCoolingDown) return;
         if (inventoryManager == null)
@@ -180,6 +192,7 @@ public class QuickUseSlotUI : MonoBehaviour, IPointerDownHandler, IPointerUpHand
 
         if (inventoryManager.TryUseItemBySO(equippedItem, out float cd))
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayHeal();
             if (cd > 0f && cooldownBorderImage != null)
             {
                 if (cooldownRoutine != null) StopCoroutine(cooldownRoutine);
@@ -339,7 +352,17 @@ public class QuickUseSlotUI : MonoBehaviour, IPointerDownHandler, IPointerUpHand
             PlayerPrefs.SetString(EquippedPrefKey, newItem.itemName);
             PlayerPrefs.Save();
         }
+        else
+        {
+            PlayerPrefs.DeleteKey(EquippedPrefKey);
+            PlayerPrefs.Save();
+        }
         ClosePicker();
         RefreshSlotVisuals();
+    }
+
+    public void ResetEquippedItem()
+    {
+        SelectQuickUseItem(null);
     }
 }

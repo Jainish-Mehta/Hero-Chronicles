@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255ae51a03b1fe24ca0043c1655dce9e, type: 3}
+  m_Name: SpicedEmberStew
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSO
+  itemName: Spiced Ember Stew
+  itemDescription: Fiery Stormridge stew. Restores health and surges Attack Damage.
+  icon: {fileID: 2089881455, guid: abc85e99e7186b645926b3ce1c342ecd, type: 3}
+  isUsable: 1
+  isGold: 0
+  stackLimit: 2000
+  category: 0
+  equipSlot: 0
+  buyPrice: 14
+  sellPrice: 7
+  isQuestItem: 0
+  regionTag: Stormridge
+  currentHealth: 15
+  maxHealth: 0
+  speed: 0
+  damage: 0
+  defence: 0
+  critChance: 0
+  critDamage: 0
+  stunTime: 0
+  hpRegen: 0
+  damageBoostPercent: 20
+  speedBoostPercent: 0
+  regenBoostPercent: 0
+  duration: 300
+  useCooldown: 8

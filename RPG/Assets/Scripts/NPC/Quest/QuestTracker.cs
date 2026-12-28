@@ -6,6 +6,12 @@ public class QuestTracker
 
     public static event System.Action<QuestSO> OnQuestProgressUpdated;
 
+    public static void NotifyProgressUpdated(QuestSO quest)
+    {
+        if (quest != null)
+            OnQuestProgressUpdated?.Invoke(quest);
+    }
+
     public QuestSO questSO;
     public int currentAmount;
 

@@ -1,5 +1,6 @@
-using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class Enemy_Movement : MonoBehaviour
 {
@@ -39,6 +40,11 @@ public class Enemy_Movement : MonoBehaviour
     public float enemySeparationRadius = 1.15f;
     public float enemySeparationStrength = 0.65f;
 
+    [Header("Smart A* Obstacle Pathfinding")]
+    public bool usePathfinding = true;
+    public float repathInterval = 0.35f;
+    public float waypointReachDistance = 0.36f;
+
     private float attackCooldownTimer;
     private float knockbackWatchdogTimer;
     private float outOfRangeTimer;
@@ -53,12 +59,22 @@ public class Enemy_Movement : MonoBehaviour
     private float provokedTimer;
     private Coroutine attackRoutine;
 
+    // A* Path State
+    private readonly List<Vector2> currentPath = new List<Vector2>(24);
+    private int currentWaypointIndex;
+    private float nextRepathTime;
+    private Vector2 lastPathGoal;
+    private Vector2 lastProgressCheckPos;
+    private float progressCheckTimer;
+
     public static bool IsSameElevation(Transform a, Transform b, int threshold = 15)
     {
         if (a == null || b == null) return true;
 
-        SpriteRenderer srA = a.GetComponent<SpriteRenderer>() ?? a.GetComponentInChildren<SpriteRenderer>();
-        SpriteRenderer srB = b.GetComponent<SpriteRenderer>() ?? b.GetComponentInChildren<SpriteRenderer>();
+        SpriteRenderer srA = a.GetComponent<SpriteRenderer>();
+        if (srA == null) srA = a.GetComponentInChildren<SpriteRenderer>();
+        SpriteRenderer srB = b.GetComponent<SpriteRenderer>();
+        if (srB == null) srB = b.GetComponentInChildren<SpriteRenderer>();
 
         if (srA == null || srB == null) return true;
 
@@ -86,6 +102,7 @@ public class Enemy_Movement : MonoBehaviour
     private void Start()
     {
         homePosition = transform.position;
+        lastProgressCheckPos = transform.position;
         facingDirection = transform.localScale.x < 0f ? -1 : 1;
         if (rb != null)
         {
@@ -182,6 +199,7 @@ public class Enemy_Movement : MonoBehaviour
         if (requireSameElevation && !IsSameElevation(transform, player, elevationSortingThreshold))
         {
             player = null;
+            ClearPath();
             if (rb != null) rb.linearVelocity = Vector2.zero;
             ChangeState(EnemyState.Idle, false);
             return;
@@ -189,31 +207,29 @@ public class Enemy_Movement : MonoBehaviour
 
         if (IsInAttackPosition(player) && attackCooldownTimer <= 0f)
         {
+            ClearPath();
             StartAttack();
             return;
         }
 
-        FacePosition(player.position);
+        if (rb == null) return;
 
-        if (rb != null)
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+        float dist = Vector2.Distance(transform.position, player.position);
+        Vector2 goalPos = player.position;
+        if (dist <= attackRange && GetVerticalOffsetTo(player) > GetMaxAttackVerticalOffset())
         {
-            rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-
-            float dist = Vector2.Distance(transform.position, player.position);
-            Vector2 targetPos = player.position;
-            if (dist <= attackRange && GetVerticalOffsetTo(player) > GetMaxAttackVerticalOffset())
-            {
-                float side = transform.position.x <= player.position.x ? -0.55f : 0.55f;
-                targetPos = new Vector2(player.position.x + side, player.position.y);
-            }
-
-            Vector2 toTarget = targetPos - (Vector2)transform.position;
-            Vector2 moveDir = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : Vector2.zero;
-            Vector2 separation = GetEnemySeparationVector();
-
-            Vector2 combined = moveDir + separation * enemySeparationStrength;
-            rb.linearVelocity = combined.sqrMagnitude > 0.0001f ? combined.normalized * GetEffectiveMoveSpeed() : Vector2.zero;
+            float side = transform.position.x <= player.position.x ? -0.55f : 0.55f;
+            goalPos = new Vector2(player.position.x + side, player.position.y);
         }
+
+        Vector2 moveDir = ComputeSmartSteeringDirection(goalPos);
+        FacePosition(moveDir.sqrMagnitude > 0.01f ? (Vector3)((Vector2)transform.position + moveDir) : player.position);
+
+        Vector2 separation = GetEnemySeparationVector();
+        Vector2 combined = moveDir + separation * enemySeparationStrength;
+        rb.linearVelocity = combined.sqrMagnitude > 0.0001f ? combined.normalized * GetEffectiveMoveSpeed() : Vector2.zero;
     }
 
     private void MoveTowardHome()
@@ -223,24 +239,120 @@ public class Enemy_Movement : MonoBehaviour
 
         if (dist <= homeStopDistance)
         {
+            ClearPath();
             if (rb != null) rb.linearVelocity = Vector2.zero;
             ChangeState(EnemyState.Idle, false);
             return;
         }
 
-        FacePosition(homePosition);
+        Vector2 moveDir = ComputeSmartSteeringDirection(homePosition);
+        FacePosition(moveDir.sqrMagnitude > 0.01f ? (Vector3)((Vector2)transform.position + moveDir) : homePosition);
 
         if (rb != null)
         {
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
-            rb.linearVelocity = (toHome / dist) * (GetEffectiveMoveSpeed() * returnHomeSpeedMultiplier);
+            rb.linearVelocity = moveDir * (GetEffectiveMoveSpeed() * returnHomeSpeedMultiplier);
         }
 
         ChangeState(EnemyState.Chasing, false);
     }
 
+    private Vector2 ComputeSmartSteeringDirection(Vector2 goalPos)
+    {
+        Vector2 currentPos = transform.position;
+        Vector2 direct = goalPos - currentPos;
+        if (direct.sqrMagnitude <= 0.0004f) return Vector2.zero;
+
+        if (!usePathfinding)
+            return direct.normalized;
+
+        Grid2DPathfinder pf = Grid2DPathfinder.Instance;
+        if (pf == null)
+            return direct.normalized;
+
+        bool isElevated = Grid2DPathfinder.IsTransformElevated(transform, elevationSortingThreshold);
+
+        // If completely unobstructed in close/mid range, steer straight for snappy melee tracking
+        if (direct.sqrMagnitude <= 6.25f && pf.HasClearLineOfSight(currentPos, goalPos, isElevated, 0.24f))
+        {
+            ClearPath();
+            return direct.normalized;
+        }
+
+        // Check stuck progress so corners force an immediate repath
+        progressCheckTimer += Time.deltaTime;
+        bool forcedRepath = false;
+        if (progressCheckTimer >= 0.40f)
+        {
+            if (Vector2.SqrMagnitude(currentPos - lastProgressCheckPos) < 0.02f)
+                forcedRepath = true;
+            lastProgressCheckPos = currentPos;
+            progressCheckTimer = 0f;
+        }
+
+        bool goalShifted = Vector2.SqrMagnitude(goalPos - lastPathGoal) > 0.36f;
+        bool needPath = forcedRepath ||
+                        currentPath.Count == 0 ||
+                        currentWaypointIndex >= currentPath.Count ||
+                        (Time.time >= nextRepathTime && goalShifted);
+
+        if (needPath)
+        {
+            nextRepathTime = Time.time + repathInterval;
+            lastPathGoal = goalPos;
+            currentWaypointIndex = 0;
+            pf.TryFindPath(currentPos, goalPos, isElevated, currentPath);
+        }
+
+        // Advance along smoothed waypoints
+        while (currentWaypointIndex < currentPath.Count &&
+               Vector2.Distance(currentPos, currentPath[currentWaypointIndex]) <= waypointReachDistance)
+        {
+            currentWaypointIndex++;
+        }
+
+        Vector2 steerTarget = (currentWaypointIndex < currentPath.Count) ? currentPath[currentWaypointIndex] : goalPos;
+        Vector2 dir = steerTarget - currentPos;
+        if (dir.sqrMagnitude <= 0.0001f) return Vector2.zero;
+        dir.Normalize();
+
+        // Corner-slide feeler fallback if an obstacle corner is right in front of our hitbox
+        if (!pf.HasClearLineOfSight(currentPos, currentPos + dir * 0.60f, isElevated, 0.20f))
+        {
+            Vector2 leftSlide = RotateDir(dir, 42f);
+            Vector2 rightSlide = RotateDir(dir, -42f);
+            bool leftOpen = pf.HasClearLineOfSight(currentPos, currentPos + leftSlide * 0.65f, isElevated, 0.18f);
+            bool rightOpen = pf.HasClearLineOfSight(currentPos, currentPos + rightSlide * 0.65f, isElevated, 0.18f);
+            if (leftOpen && !rightOpen) return leftSlide;
+            if (rightOpen && !leftOpen) return rightSlide;
+            if (leftOpen && rightOpen)
+            {
+                float dotL = Vector2.Dot(leftSlide, direct.normalized);
+                float dotR = Vector2.Dot(rightSlide, direct.normalized);
+                return dotL >= dotR ? leftSlide : rightSlide;
+            }
+        }
+
+        return dir;
+    }
+
+    private static Vector2 RotateDir(Vector2 v, float degrees)
+    {
+        float rad = degrees * Mathf.Deg2Rad;
+        float cos = Mathf.Cos(rad);
+        float sin = Mathf.Sin(rad);
+        return new Vector2(v.x * cos - v.y * sin, v.x * sin + v.y * cos).normalized;
+    }
+
+    private void ClearPath()
+    {
+        currentPath.Clear();
+        currentWaypointIndex = 0;
+    }
+
     public void InterruptForStatus()
     {
+        ClearPath();
         if (attackRoutine != null)
         {
             StopCoroutine(attackRoutine);
@@ -308,8 +420,8 @@ public class Enemy_Movement : MonoBehaviour
     private void FacePosition(Vector3 targetPos)
     {
         facingDirection = transform.localScale.x < 0f ? -1 : 1;
-        if ((targetPos.x < transform.position.x && facingDirection == 1) ||
-            (targetPos.x > transform.position.x && facingDirection == -1))
+        if ((targetPos.x < transform.position.x - 0.05f && facingDirection == 1) ||
+            (targetPos.x > transform.position.x + 0.05f && facingDirection == -1))
         {
             flip();
         }
@@ -326,7 +438,7 @@ public class Enemy_Movement : MonoBehaviour
         FacePlayer();
         attackCooldownTimer = attackCooldown;
         ChangeState(EnemyState.Attacking, false);
-        enemyCombat?.BeginAttackSwing();
+        if (enemyCombat != null) enemyCombat.BeginAttackSwing();
 
         if (rb != null)
         {
@@ -347,8 +459,8 @@ public class Enemy_Movement : MonoBehaviour
             float hitDelay = Mathf.Clamp(attackHitDelay, 0.05f, Mathf.Max(0.05f, attackDuration));
             yield return new WaitForSeconds(hitDelay);
 
-            if (enemyState == EnemyState.Attacking)
-                enemyCombat?.PerformSwingHit();
+            if (enemyState == EnemyState.Attacking && enemyCombat != null)
+                enemyCombat.PerformSwingHit();
 
             float remaining = Mathf.Max(0f, attackDuration - hitDelay);
             if (remaining > 0f) yield return new WaitForSeconds(remaining);
@@ -409,7 +521,7 @@ public class Enemy_Movement : MonoBehaviour
             {
                 if (enemyHealth != null && enemyHealth.IsDamaged)
                 {
-                    statusController?.ClearAllStatusEffects();
+                    if (statusController != null) statusController.ClearAllStatusEffects();
                     enemyHealth.HealToFull();
                 }
                 outOfRangeTimer = outOfRangeHealDelay;
@@ -421,6 +533,7 @@ public class Enemy_Movement : MonoBehaviour
             }
             else
             {
+                ClearPath();
                 if (rb != null) rb.linearVelocity = Vector2.zero;
                 ChangeState(EnemyState.Idle, false);
             }
@@ -503,6 +616,19 @@ public class Enemy_Movement : MonoBehaviour
         Gizmos.DrawWireSphere(origin, playerDetectionRange);
         Gizmos.color = Color.blue;
         Gizmos.DrawWireSphere(transform.position, attackRange);
+
+        if (currentPath != null && currentPath.Count > 0)
+        {
+            Gizmos.color = Color.cyan;
+            Vector3 prev = transform.position;
+            for (int i = currentWaypointIndex; i < currentPath.Count; i++)
+            {
+                Vector3 wp = currentPath[i];
+                Gizmos.DrawLine(prev, wp);
+                Gizmos.DrawWireSphere(wp, 0.12f);
+                prev = wp;
+            }
+        }
     }
 }
 
