@@ -43,7 +43,10 @@ public class LootTable : MonoBehaviour
                         0
                     );
 
-                    GameObject droppedObj = Instantiate(lootPrefab, transform.position + spawnOffset, Quaternion.identity);
+                    Transform parentFolder = ResolveLootFolder(entry.item.itemName);
+                    GameObject droppedObj = parentFolder != null
+                        ? Instantiate(lootPrefab, transform.position + spawnOffset, Quaternion.identity, parentFolder)
+                        : Instantiate(lootPrefab, transform.position + spawnOffset, Quaternion.identity);
 
                     Loot lootScript = droppedObj.GetComponent<Loot>();
                     if (lootScript != null)
@@ -61,5 +64,21 @@ public class LootTable : MonoBehaviour
                 }
             }
         }
+    }
+
+    private static Transform ResolveLootFolder(string itemName)
+    {
+        GameObject rootContainer = GameObject.Find("Consumable Items");
+        if (rootContainer == null) rootContainer = new GameObject("Consumable Items");
+
+        string folderName = string.IsNullOrWhiteSpace(itemName) ? "Drops" : itemName.Trim();
+        Transform specific = rootContainer.transform.Find(folderName);
+        if (specific == null)
+        {
+            GameObject sub = new GameObject(folderName);
+            sub.transform.SetParent(rootContainer.transform, false);
+            specific = sub.transform;
+        }
+        return specific;
     }
 }

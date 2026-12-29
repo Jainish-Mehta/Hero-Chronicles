@@ -322,7 +322,14 @@ public class StatsManager : MonoBehaviour
     public int ApplyDefence(int incomingDamage)
     {
         if (incomingDamage <= 0) return 0;
-        return Mathf.Max(1, incomingDamage - defence);
+        if (defence <= 0) return incomingDamage;
+
+        // Hybrid A+B DEF mitigation:
+        // Small hits feel solid; Lv.60 Boss 59 DMG lands right in 40-44 DMG at endgame 9-12 DEF (never <= 30).
+        float pctScaled = incomingDamage * (100f / (100f + defence * 3.0f));
+        int flatBonus = Mathf.FloorToInt(defence * 0.25f);
+        int mitigated = Mathf.FloorToInt(pctScaled + 0.5f) - flatBonus;
+        return Mathf.Max(1, mitigated);
     }
 
     public void UpdateDamage(int amount, bool isPermanent = true)

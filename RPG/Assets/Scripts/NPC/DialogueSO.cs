@@ -69,11 +69,7 @@ public class DialogueSO : ScriptableObject
         if (requiredQuestSO != null)
         {
             var qm = QuestManager.Instance;
-            if (qm == null)
-            {
-                Debug.LogWarning("QuestManager instance missing!");
-                return false;
-            }
+            if (qm == null) return false;
 
             QuestState currentState = qm.GetQuestState(requiredQuestSO.questId);
             bool accepted = qm.IsQuestAccepted(requiredQuestSO);
@@ -94,11 +90,7 @@ public class DialogueSO : ScriptableObject
         if (!string.IsNullOrEmpty(requiredQuestId))
         {
             var qm = QuestManager.Instance;
-            if (qm == null)
-            {
-                Debug.LogWarning("QuestManager instance missing!");
-                return false;
-            }
+            if (qm == null) return false;
 
             bool matchedByPending = !string.IsNullOrEmpty(pendingQuestId) &&
                                     requiredQuestId == pendingQuestId &&

@@ -66,16 +66,16 @@ public class SkillManager : MonoBehaviour
         switch (category)
         {
             case SkillCategory.MaxHealth:
-                int hpGain = stage == 1 ? 4 : (stage == 2 ? 7 : 10);
-                float regenGain = stage == 1 ? 0.08f : (stage == 2 ? 0.12f : 0.16f);
+                int hpGain = stage == 1 ? 6 : (stage == 2 ? 11 : 15);
+                float regenGain = stage == 1 ? 0.12f : (stage == 2 ? 0.18f : 0.24f);
                 sm.UpdateMaxHealth(hpGain, true);
                 sm.UpdateHpRegen(regenGain, true);
                 LogUpgrade(slot, $"+{hpGain} Max Health, +{regenGain:0.##}/s Health Regen");
                 break;
 
             case SkillCategory.BrokenHeart:
-                float critGain = stage == 1 ? 2.5f : (stage == 2 ? 5f : 7.5f);
-                float critDmgGain = stage == 1 ? 10f : (stage == 2 ? 20f : 30f);
+                float critGain = stage == 1 ? 2.0f : (stage == 2 ? 4.0f : 6.0f);
+                float critDmgGain = stage == 1 ? 5f : (stage == 2 ? 10f : 15f);
                 sm.UpdateCritChance(critGain, true);
                 sm.UpdateCritDamage(critDmgGain, true);
                 LogUpgrade(slot, $"+{critGain:0.#}% Crit, +{critDmgGain:0.#}% Crit Dmg");
@@ -123,12 +123,14 @@ public class SkillManager : MonoBehaviour
         }
     }
 
+    private static int Boost50(int baseVal) => Mathf.FloorToInt(baseVal * 1.50f + 0.5f);
+
     public static void GetFireStats(int rank, out int damage, out float cooldown, out float aoeRadius)
     {
         int r = Mathf.Clamp(rank, 1, 15);
-        if (r <= 5) { damage = 10 + (r - 1) * 3; cooldown = 6f; aoeRadius = 1.6f; }
-        else if (r <= 10) { damage = 28 + (r - 6) * 6; cooldown = 5.5f; aoeRadius = 2.0f; }
-        else { damage = 62 + (r - 11) * 10; cooldown = 5f; aoeRadius = 2.4f; }
+        if (r <= 5) { damage = Boost50(10 + (r - 1) * 3); cooldown = 6f; aoeRadius = 1.6f; }
+        else if (r <= 10) { damage = Boost50(28 + (r - 6) * 6); cooldown = 5.5f; aoeRadius = 2.0f; }
+        else { damage = Boost50(62 + (r - 11) * 10); cooldown = 5f; aoeRadius = 2.4f; }
     }
 
     public static void GetIceStats(int rank, out int impactDamage, out float freezeDuration, out int chillDamagePerTick, out float cooldown, out float aoeRadius)
@@ -136,25 +138,25 @@ public class SkillManager : MonoBehaviour
         int r = Mathf.Clamp(rank, 1, 15);
         if (r <= 5)
         {
-            impactDamage = 4 + (r - 1);
+            impactDamage = Boost50(4 + (r - 1));
             freezeDuration = 1.6f + (r - 1) * 0.15f;
-            chillDamagePerTick = 2;
+            chillDamagePerTick = Boost50(2);
             cooldown = 9f;
             aoeRadius = 1.8f;
         }
         else if (r <= 10)
         {
-            impactDamage = 10 + (r - 6) * 2;
+            impactDamage = Boost50(10 + (r - 6) * 2);
             freezeDuration = 2.4f + (r - 6) * 0.20f;
-            chillDamagePerTick = 4;
+            chillDamagePerTick = Boost50(4);
             cooldown = 8.5f;
             aoeRadius = 2.2f;
         }
         else
         {
-            impactDamage = 21 + (r - 11) * 3;
+            impactDamage = Boost50(21 + (r - 11) * 3);
             freezeDuration = 3.45f + (r - 11) * 0.25f;
-            chillDamagePerTick = 6;
+            chillDamagePerTick = Boost50(6);
             cooldown = 8f;
             aoeRadius = 2.6f;
         }
@@ -163,17 +165,17 @@ public class SkillManager : MonoBehaviour
     public static void GetThunderStats(int rank, out int damage, out float stunDuration, out float cooldown, out float aoeRadius)
     {
         int r = Mathf.Clamp(rank, 1, 15);
-        if (r <= 5) { damage = 10 + (r - 1) * 3; stunDuration = 1.0f + (r - 1) * 0.10f; cooldown = 8f; aoeRadius = 1.7f; }
-        else if (r <= 10) { damage = 28 + (r - 6) * 6; stunDuration = 1.52f + (r - 6) * 0.12f; cooldown = 7.5f; aoeRadius = 2.1f; }
-        else { damage = 62 + (r - 11) * 10; stunDuration = 2.15f + (r - 11) * 0.15f; cooldown = 7f; aoeRadius = 2.5f; }
+        if (r <= 5) { damage = Boost50(10 + (r - 1) * 3); stunDuration = 1.0f + (r - 1) * 0.10f; cooldown = 8f; aoeRadius = 1.7f; }
+        else if (r <= 10) { damage = Boost50(28 + (r - 6) * 6); stunDuration = 1.52f + (r - 6) * 0.12f; cooldown = 7.5f; aoeRadius = 2.1f; }
+        else { damage = Boost50(62 + (r - 11) * 10); stunDuration = 2.15f + (r - 11) * 0.15f; cooldown = 7f; aoeRadius = 2.5f; }
     }
 
     public static void GetPoisonStats(int rank, out int dps, out float duration, out float lifestealRatio, out float icd)
     {
         int r = Mathf.Clamp(rank, 1, 6);
-        if (r <= 2) { dps = 2 + (r - 1); duration = 4f; lifestealRatio = 0.35f; icd = 14f; }
-        else if (r <= 4) { dps = 5 + (r - 3) * 2; duration = 4f; lifestealRatio = 0.40f; icd = 11f; }
-        else { dps = 10 + (r - 5) * 3; duration = 5f; lifestealRatio = 0.45f; icd = 8f; }
+        if (r <= 2) { dps = Boost50(2 + (r - 1)); duration = 4f; lifestealRatio = 0.35f; icd = 14f; }
+        else if (r <= 4) { dps = Boost50(5 + (r - 3) * 2); duration = 4f; lifestealRatio = 0.40f; icd = 11f; }
+        else { dps = Boost50(10 + (r - 5) * 3); duration = 5f; lifestealRatio = 0.45f; icd = 8f; }
     }
 
     private void LogUpgrade(SkillSlot slot, string summary)

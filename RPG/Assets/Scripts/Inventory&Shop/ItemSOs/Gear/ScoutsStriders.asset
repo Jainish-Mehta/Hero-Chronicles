@@ -14,17 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Scout's Striders
   itemDescription: Reinforced village ranger boots balancing agility and protection.
-  icon: {fileID: 2104639162, guid: d6b500432130fb740b819754378f4587, type: 3}
+  icon: {fileID: 1388066351, guid: d6b500432130fb740b819754378f4587, type: 3}
   isUsable: 0
   isGold: 0
   stackLimit: 1
   category: 2
   equipSlot: 6
-  buyPrice: 50
-  sellPrice: 25
+  rarity: 2
+  buyPrice: 75
+  sellPrice: 37
   isQuestItem: 0
   regionTag: Hearthvale Crossing
   currentHealth: 0
+  healBaseHpPercent: 0
   maxHealth: 0
   speed: 0
   damage: 0

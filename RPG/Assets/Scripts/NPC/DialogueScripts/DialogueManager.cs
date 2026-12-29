@@ -75,16 +75,16 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
+        ClearChoices();
+        currentDialogue = dialogue;
+        dialogueIndex = 0;
+        isDialogueActive = true;
+
         if (!hasRequestedPause)
         {
             hasRequestedPause = true;
             PauseManager.RequestPause();
         }
-
-        ClearChoices();
-        currentDialogue = dialogue;
-        dialogueIndex = 0;
-        isDialogueActive = true;
 
         ShowDialogue();
     }
@@ -109,11 +109,13 @@ public class DialogueManager : MonoBehaviour
 
         if (line.actor != null)
         {
-            if (GameManager.Instance?.DialogueHistoryTracker != null)
+            bool maskMysterySpeaker = ShouldMaskMysterySpeaker(line.actor, currentDialogue, dialogueIndex);
+
+            if (!maskMysterySpeaker && GameManager.Instance?.DialogueHistoryTracker != null)
                 GameManager.Instance.DialogueHistoryTracker.RecordNPC(line.actor);
 
             if (insideImage != null) insideImage.sprite = line.actor.portrait;
-            if (actorName != null) actorName.text = line.actor.actorName;
+            if (actorName != null) actorName.text = maskMysterySpeaker ? "???" : line.actor.actorName;
         }
         else
         {
@@ -271,5 +273,28 @@ public class DialogueManager : MonoBehaviour
             button.onClick.RemoveAllListeners();
             button.gameObject.SetActive(false);
         }
+    }
+
+    private static bool ShouldMaskMysterySpeaker(ActorSO actor, DialogueSO convo, int lineIdx)
+    {
+        if (actor == null) return false;
+        string an = actor.actorName != null ? actor.actorName.Trim() : "";
+        bool isBlueBob = string.Equals(an, "Blue Bob", System.StringComparison.OrdinalIgnoreCase);
+        bool isRedBob  = string.Equals(an, "Red Bob",  System.StringComparison.OrdinalIgnoreCase);
+        if (!isBlueBob && !isRedBob) return false;
+
+        DialogueHistoryTracker hist = GameManager.Instance != null ? GameManager.Instance.DialogueHistoryTracker : null;
+        if (hist != null && hist.HasSpokenWith(actor)) return false;
+
+        string expectedFlag = isBlueBob ? "BlueFound" : "RedFound";
+        if (QuestManager.Instance != null && QuestManager.Instance.GetQuestState(expectedFlag) == QuestState.Completed)
+            return false;
+
+        // If this is the actual reveal conversation, keep '???' on line 0 and reveal real name on line 1+
+        if (convo != null && string.Equals(convo.questIdToTrigger, expectedFlag, System.StringComparison.OrdinalIgnoreCase))
+            return lineIdx == 0 && convo.dialogueLines != null && convo.dialogueLines.Length > 1;
+
+        // Any pre-quest casual chatter before meeting them stays masked as '???'
+        return true;
     }
 }

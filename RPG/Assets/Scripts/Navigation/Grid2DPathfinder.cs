@@ -8,17 +8,30 @@ public class Grid2DPathfinder : MonoBehaviour
     public static Grid2DPathfinder Instance { get; private set; }
 
     [Header("Grid Resolution")]
-    [Tooltip("World units per A* cell. 0.50 balances bridge/doorway precision with sub-millisecond queries.")]
-    public float cellSize = 0.50f;
+    [Tooltip("0.35u guarantees at least 1-2 centered walkable cells through every 1-tile bridge regardless of alignment.")]
+    public float cellSize = 0.35f;
     [Tooltip("Radius checked around each cell center for static obstacles.")]
-    public float obstacleCheckRadius = 0.24f;
-    [Tooltip("Maximum cells per axis (auto-scales cellSize if map exceeds this).")]
-    public int maxGridDimension = 340;
-    [Tooltip("Maximum A* node expansions per query to guarantee zero frame spikes.")]
-    public int maxNodesPerQuery = 1400;
+    public float obstacleCheckRadius = 0.18f;
+    [Tooltip("Maximum cells per axis (380 easily covers the full archipelago at 0.35u).")]
+    public int maxGridDimension = 380;
+    [Tooltip("Maximum A* node expansions per query (35000 covers full cross-island bridge routes).")]
+    public int maxNodesPerQuery = 35000;
+
+    [Header("Bridge & Wall Clearance Bias")]
+    [Tooltip("Soft A* cost added to cells hugging a wall/rail so actors walk down bridge centers & avoid corner snags.")]
+    public int cardinalWallPenalty = 65;
+    public int diagonalWallPenalty = 28;
 
     [Header("Debug")]
     public bool drawWalkabilityGizmos = false;
+
+    private struct TempObstacle
+    {
+        public Vector2 pos;
+        public float radiusSq;
+        public float expireTime;
+        public int penalty;
+    }
 
     private bool isBaked;
     private Vector2 gridOrigin;
@@ -26,12 +39,17 @@ public class Grid2DPathfinder : MonoBehaviour
     private int height;
     private bool[] groundWalkable;
     private bool[] elevatedWalkable;
+    private byte[] groundWallPenalty;
+    private byte[] elevatedWallPenalty;
 
     private int actorExcludeLayerMask;
     private readonly HashSet<Collider2D> mountainColliders = new HashSet<Collider2D>();
     private readonly HashSet<Collider2D> upperBoundaryColliders = new HashSet<Collider2D>();
     private readonly Collider2D[] overlapBuffer = new Collider2D[24];
     private readonly RaycastHit2D[] castBuffer = new RaycastHit2D[16];
+
+    // Dynamic temporary obstacles reported when an actor hits an unexpected snag ahead
+    private readonly List<TempObstacle> tempObstacles = new List<TempObstacle>(24);
 
     // Reusable A* scratch buffers (zero GC per query)
     private int[] gScore;
@@ -42,10 +60,13 @@ public class Grid2DPathfinder : MonoBehaviour
     private int[] heapIndices;
     private int[] heapFValues;
     private int heapCount;
+    private readonly List<Vector2> rawPathScratch = new List<Vector2>(512);
+    private readonly List<int> rawCellScratch = new List<int>(512);
 
     private static readonly int[] DirX = { 1, -1, 0, 0, 1, 1, -1, -1 };
     private static readonly int[] DirY = { 0, 0, 1, -1, 1, -1, 1, -1 };
     private static readonly int[] DirCost = { 10, 10, 10, 10, 14, 14, 14, 14 };
+    private static readonly float[] FeelerAngles = { 25f, -25f, 50f, -50f, 75f, -75f, 105f, -105f, 135f, -135f };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -78,6 +99,7 @@ public class Grid2DPathfinder : MonoBehaviour
             return;
         }
         Instance = this;
+        EnforceSmartGridDefaults();
         BuildExcludeMask();
     }
 
@@ -90,6 +112,14 @@ public class Grid2DPathfinder : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+    }
+
+    private void EnforceSmartGridDefaults()
+    {
+        if (maxGridDimension < 380) maxGridDimension = 380;
+        if (maxNodesPerQuery < 35000) maxNodesPerQuery = 35000;
+        if (cellSize > 0.40f) cellSize = 0.35f;
+        if (obstacleCheckRadius > 0.21f) obstacleCheckRadius = 0.18f;
     }
 
     private void BuildExcludeMask()
@@ -120,34 +150,40 @@ public class Grid2DPathfinder : MonoBehaviour
 
     public void BakeGrid()
     {
+        EnforceSmartGridDefaults();
         BuildExcludeMask();
         mountainColliders.Clear();
         upperBoundaryColliders.Clear();
+        tempObstacles.Clear();
         NewElevationEntry.CollectElevationColliderSets(mountainColliders, upperBoundaryColliders);
 
         Bounds worldBounds = ComputeWorldBounds();
-        float spanX = Mathf.Max(10f, worldBounds.size.x + 4f);
-        float spanY = Mathf.Max(10f, worldBounds.size.y + 4f);
+        float snappedMinX = Mathf.Floor(worldBounds.min.x) - 2f;
+        float snappedMinY = Mathf.Floor(worldBounds.min.y) - 2f;
+        float spanX = Mathf.Max(10f, (worldBounds.max.x + 2.5f) - snappedMinX);
+        float spanY = Mathf.Max(10f, (worldBounds.max.y + 2.5f) - snappedMinY);
 
-        float safeCell = Mathf.Clamp(cellSize, 0.35f, 1.25f);
-        int reqW = Mathf.CeilToInt(spanX / safeCell);
-        int reqH = Mathf.CeilToInt(spanY / safeCell);
+        float safeCell = Mathf.Clamp(cellSize, 0.25f, 1.00f);
+        int reqW = Mathf.CeilToInt(spanX / safeCell) + 1;
+        int reqH = Mathf.CeilToInt(spanY / safeCell) + 1;
         if (reqW > maxGridDimension || reqH > maxGridDimension)
         {
             float scaleUp = Mathf.Max((float)reqW / maxGridDimension, (float)reqH / maxGridDimension);
             safeCell *= scaleUp;
             cellSize = safeCell;
-            reqW = Mathf.CeilToInt(spanX / safeCell);
-            reqH = Mathf.CeilToInt(spanY / safeCell);
+            reqW = Mathf.CeilToInt(spanX / safeCell) + 1;
+            reqH = Mathf.CeilToInt(spanY / safeCell) + 1;
         }
 
         width = Mathf.Max(8, reqW);
         height = Mathf.Max(8, reqH);
-        gridOrigin = new Vector2(worldBounds.min.x - 2f, worldBounds.min.y - 2f);
+        gridOrigin = new Vector2(snappedMinX - 0.5f * safeCell, snappedMinY - 0.5f * safeCell);
 
         int total = width * height;
         groundWalkable = new bool[total];
         elevatedWalkable = new bool[total];
+        groundWallPenalty = new byte[total];
+        elevatedWallPenalty = new byte[total];
         gScore = new int[total];
         cameFrom = new int[total];
         closedStamp = new int[total];
@@ -163,7 +199,7 @@ public class Grid2DPathfinder : MonoBehaviour
             layerMask = ~actorExcludeLayerMask
         };
 
-        float checkRad = Mathf.Min(obstacleCheckRadius, cellSize * 0.48f);
+        float checkRad = Mathf.Min(Mathf.Max(0.14f, obstacleCheckRadius), cellSize * 0.52f);
 
         for (int y = 0; y < height; y++)
         {
@@ -207,8 +243,68 @@ public class Grid2DPathfinder : MonoBehaviour
             }
         }
 
+        BakeClearancePenalties(groundWalkable, groundWallPenalty);
+        BakeClearancePenalties(elevatedWalkable, elevatedWallPenalty);
+
         isBaked = true;
-        Debug.Log($"[Grid2DPathfinder] Baked {width}x{height} dual-elevation grid (cell={cellSize:0.00}u, mountainCols={mountainColliders.Count}, upperCols={upperBoundaryColliders.Count}).");
+        Debug.Log($"[Grid2DPathfinder] Baked {width}x{height} smart grid (cell={cellSize:0.00}u, checkRad={checkRad:0.00}u, maxNodes={maxNodesPerQuery}).");
+    }
+
+    private void BakeClearancePenalties(bool[] walkable, byte[] penalties)
+    {
+        int cardPen = Mathf.Clamp(cardinalWallPenalty, 0, 100);
+        int diagPen = Mathf.Clamp(diagonalWallPenalty, 0, 100);
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                int idx = y * width + x;
+                if (!walkable[idx])
+                {
+                    penalties[idx] = 0;
+                    continue;
+                }
+
+                bool bRight = (x + 1 >= width) || !walkable[y * width + (x + 1)];
+                bool bLeft  = (x - 1 < 0)      || !walkable[y * width + (x - 1)];
+                bool bUp    = (y + 1 >= height)|| !walkable[(y + 1) * width + x];
+                bool bDown  = (y - 1 < 0)      || !walkable[(y - 1) * width + x];
+                bool isBridgeCorridor = (bLeft && bRight && !bUp && !bDown) || (bUp && bDown && !bLeft && !bRight);
+
+                int pen = 0;
+                if (isBridgeCorridor)
+                {
+                    // Narrow bridge center lane: light penalty so A* always takes the nearest bridge!
+                    pen = 12;
+                }
+                else
+                {
+                    for (int d = 0; d < 8; d++)
+                    {
+                        int nx = x + DirX[d];
+                        int ny = y + DirY[d];
+                        bool blocked = nx < 0 || nx >= width || ny < 0 || ny >= height || !walkable[ny * width + nx];
+                        if (blocked)
+                            pen += (d < 4) ? cardPen : diagPen;
+                    }
+                }
+
+                // Ring-2 gentle bias so actors naturally prefer bridge centers & open ground
+                if (pen == 0)
+                {
+                    for (int d = 0; d < 4; d++)
+                    {
+                        int nx = x + DirX[d] * 2;
+                        int ny = y + DirY[d] * 2;
+                        if (nx >= 0 && nx < width && ny >= 0 && ny < height && !walkable[ny * width + nx])
+                            pen += 16;
+                    }
+                }
+
+                penalties[idx] = (byte)Mathf.Min(250, pen);
+            }
+        }
     }
 
     private static bool IsDynamicActorCollider(Collider2D col)
@@ -257,7 +353,84 @@ public class Grid2DPathfinder : MonoBehaviour
     }
 
     // =========================================================================
-    // PUBLIC QUERIES
+    // SMART ALTERNATE-ROUTE OBSTACLE REGISTRY
+    // =========================================================================
+
+    /// <summary>
+    /// Temporarily penalizes cells around a spot where an actor hit an obstacle ahead so A*
+    /// immediately chooses an alternate route around it instead of repeatedly pushing into it.
+    /// </summary>
+    public void ReportTemporaryObstacle(Vector2 worldPos, float radius = 0.60f, float duration = 3.5f, int penalty = 280)
+    {
+        PruneExpiredTempObstacles();
+
+        float rad = Mathf.Clamp(radius, 0.25f, 2.5f);
+        float now = Application.isPlaying ? Time.time : 0f;
+        float exp = now + Mathf.Clamp(duration, 0.5f, 12f);
+
+        // Refresh existing nearby temp obstacle instead of stacking duplicates
+        for (int i = 0; i < tempObstacles.Count; i++)
+        {
+            if (Vector2.SqrMagnitude(tempObstacles[i].pos - worldPos) <= 0.16f)
+            {
+                TempObstacle updated = tempObstacles[i];
+                updated.pos = (updated.pos + worldPos) * 0.5f;
+                updated.radiusSq = Mathf.Max(updated.radiusSq, rad * rad);
+                updated.expireTime = exp;
+                updated.penalty = Mathf.Max(updated.penalty, penalty);
+                tempObstacles[i] = updated;
+                return;
+            }
+        }
+
+        if (tempObstacles.Count >= 20)
+            tempObstacles.RemoveAt(0);
+
+        tempObstacles.Add(new TempObstacle
+        {
+            pos = worldPos,
+            radiusSq = rad * rad,
+            expireTime = exp,
+            penalty = penalty
+        });
+    }
+
+    private void PruneExpiredTempObstacles()
+    {
+        if (tempObstacles.Count == 0) return;
+        if (!Application.isPlaying) { tempObstacles.Clear(); return; }
+        float now = Time.time;
+        for (int i = tempObstacles.Count - 1; i >= 0; i--)
+        {
+            if (now >= tempObstacles[i].expireTime)
+                tempObstacles.RemoveAt(i);
+        }
+    }
+
+    private int GetTempObstaclePenalty(Vector2 worldPos)
+    {
+        if (tempObstacles.Count == 0) return 0;
+        int total = 0;
+        for (int i = 0; i < tempObstacles.Count; i++)
+        {
+            if (Vector2.SqrMagnitude(worldPos - tempObstacles[i].pos) <= tempObstacles[i].radiusSq)
+                total += tempObstacles[i].penalty;
+        }
+        return total;
+    }
+
+    /// <summary>
+    /// Smart obstacle-ahead replanner: records the blocked spot ahead and runs A* to find
+    /// a clean alternate detour around it.
+    /// </summary>
+    public bool TryFindSmartAlternatePath(Vector2 startWorld, Vector2 goalWorld, Vector2 blockedAheadWorld, bool isElevated, List<Vector2> outPath)
+    {
+        ReportTemporaryObstacle(blockedAheadWorld, 0.62f, 3.8f, 320);
+        return TryFindPathInternal(startWorld, goalWorld, isElevated, outPath, allowFastStraightLine: false);
+    }
+
+    // =========================================================================
+    // PUBLIC QUERIES & SHARED SMART STEERING
     // =========================================================================
 
     public bool IsWalkableWorld(Vector2 worldPos, bool isElevated)
@@ -280,13 +453,13 @@ public class Grid2DPathfinder : MonoBehaviour
         return false;
     }
 
-    public bool HasClearLineOfSight(Vector2 from, Vector2 to, bool isElevated, float radius = 0.22f)
+    public bool HasClearLineOfSight(Vector2 from, Vector2 to, bool isElevated, float radius = 0.24f)
     {
         if (!isBaked) BakeGrid();
 
         Vector2 delta = to - from;
         float dist = delta.magnitude;
-        if (dist <= 0.12f) return true;
+        if (dist <= 0.10f) return true;
 
         ContactFilter2D filter = new ContactFilter2D
         {
@@ -313,7 +486,60 @@ public class Grid2DPathfinder : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    /// Shared obstacle-aware feeler adjustment used by ALL auto-moving actors (Escorts, Patrols,
+    /// Wanderers, Enemies, and AutoTestBot) so narrow bridge lips and cliff corners never snag.
+    /// </summary>
+    public Vector2 ApplyCornerSlideFeelers(Vector2 currentPos, Vector2 desiredDir, bool isElevated, float probeDist = 0.65f, float feelerRadius = 0.24f)
+    {
+        if (desiredDir.sqrMagnitude <= 0.0001f) return Vector2.zero;
+        desiredDir.Normalize();
+
+        if (HasClearLineOfSight(currentPos, currentPos + desiredDir * probeDist, isElevated, feelerRadius))
+            return desiredDir;
+
+        Vector2 bestDir = desiredDir;
+        float bestScore = -999f;
+        bool foundClear = false;
+
+        for (int i = 0; i < FeelerAngles.Length; i++)
+        {
+            Vector2 cand = RotateVector(desiredDir, FeelerAngles[i]);
+            if (HasClearLineOfSight(currentPos, currentPos + cand * probeDist, isElevated, feelerRadius * 0.88f))
+            {
+                float score = Vector2.Dot(cand, desiredDir);
+                Vector2 probePt = currentPos + cand * probeDist;
+                if (IsWalkableWorld(probePt, isElevated))
+                    score += 0.45f;
+                if (GetTempObstaclePenalty(probePt) > 0)
+                    score -= 0.60f;
+
+                if (!foundClear || score > bestScore)
+                {
+                    foundClear = true;
+                    bestScore = score;
+                    bestDir = cand;
+                }
+            }
+        }
+
+        return bestDir;
+    }
+
+    private static Vector2 RotateVector(Vector2 v, float degrees)
+    {
+        float rad = degrees * Mathf.Deg2Rad;
+        float cos = Mathf.Cos(rad);
+        float sin = Mathf.Sin(rad);
+        return new Vector2(v.x * cos - v.y * sin, v.x * sin + v.y * cos).normalized;
+    }
+
     public bool TryFindPath(Vector2 startWorld, Vector2 goalWorld, bool isElevated, List<Vector2> outPath)
+    {
+        return TryFindPathInternal(startWorld, goalWorld, isElevated, outPath, allowFastStraightLine: true);
+    }
+
+    private bool TryFindPathInternal(Vector2 startWorld, Vector2 goalWorld, bool isElevated, List<Vector2> outPath, bool allowFastStraightLine)
     {
         if (outPath == null) return false;
         outPath.Clear();
@@ -321,8 +547,12 @@ public class Grid2DPathfinder : MonoBehaviour
         if (!isBaked) BakeGrid();
         if (width <= 0 || height <= 0) return false;
 
-        // Fast path: unobstructed straight line needs zero A* work
-        if (HasClearLineOfSight(startWorld, goalWorld, isElevated, 0.23f))
+        PruneExpiredTempObstacles();
+
+        // Fast path: genuinely unobstructed straight line with full actor clearance (and no temp detour active)
+        if (allowFastStraightLine &&
+            tempObstacles.Count == 0 &&
+            HasClearLineOfSight(startWorld, goalWorld, isElevated, 0.30f))
         {
             outPath.Add(goalWorld);
             return true;
@@ -333,13 +563,13 @@ public class Grid2DPathfinder : MonoBehaviour
 
         if (!IsCellWalkable(sx, sy, isElevated))
         {
-            if (!FindNearestWalkableCell(sx, sy, isElevated, 5, out sx, out sy))
+            if (!FindNearestWalkableCell(sx, sy, isElevated, 8, out sx, out sy))
                 return false;
         }
 
         if (!IsCellWalkable(gx, gy, isElevated))
         {
-            if (!FindNearestWalkableCell(gx, gy, isElevated, 6, out gx, out gy))
+            if (!FindNearestWalkableCell(gx, gy, isElevated, 10, out gx, out gy))
                 return false;
         }
 
@@ -352,6 +582,9 @@ public class Grid2DPathfinder : MonoBehaviour
         }
 
         bool[] walkable = isElevated ? elevatedWalkable : groundWalkable;
+        byte[] penalties = isElevated ? elevatedWallPenalty : groundWallPenalty;
+        int nodeBudget = Mathf.Max(maxNodesPerQuery, 35000);
+        bool hasTempObs = tempObstacles.Count > 0;
 
         currentSearchStamp++;
         if (currentSearchStamp >= int.MaxValue - 2)
@@ -373,7 +606,7 @@ public class Grid2DPathfinder : MonoBehaviour
         int bestFallbackH = OctileHeuristic(sx, sy, gx, gy);
         bool reachedGoal = false;
 
-        while (heapCount > 0 && expanded < maxNodesPerQuery)
+        while (heapCount > 0 && expanded < nodeBudget)
         {
             int cur = HeapPop();
             if (closedStamp[cur] == stamp) continue;
@@ -414,7 +647,12 @@ public class Grid2DPathfinder : MonoBehaviour
                         continue;
                 }
 
-                int tentativeG = curG + DirCost[d];
+                // Soft wall-proximity penalty + dynamic temp obstacle penalty steer actors around obstacles & down bridge centers
+                int stepCost = DirCost[d] + penalties[nIdx];
+                if (hasTempObs && nIdx != goalIdx)
+                    stepCost += GetTempObstaclePenalty(GridToWorld(nx, ny));
+
+                int tentativeG = curG + stepCost;
                 if (openStamp[nIdx] != stamp || tentativeG < gScore[nIdx])
                 {
                     cameFrom[nIdx] = cur;
@@ -429,31 +667,39 @@ public class Grid2DPathfinder : MonoBehaviour
         int endIdx = reachedGoal ? goalIdx : bestFallbackIdx;
         if (endIdx == startIdx) return false;
 
-        // Reconstruct raw grid path
-        List<Vector2> raw = new List<Vector2>(48);
+        rawPathScratch.Clear();
+        rawCellScratch.Clear();
         int trace = endIdx;
         int guard = 0;
-        while (trace != -1 && trace != startIdx && guard < 1024)
+        while (trace != -1 && trace != startIdx && guard < 3072)
         {
             int tx = trace % width;
             int ty = trace / width;
-            raw.Add(GridToWorld(tx, ty));
+            rawPathScratch.Add(GridToWorld(tx, ty));
+            rawCellScratch.Add(trace);
             trace = cameFrom[trace];
             guard++;
         }
 
-        if (raw.Count == 0) return false;
-        raw.Reverse();
+        if (rawPathScratch.Count == 0) return false;
+        rawPathScratch.Reverse();
+        rawCellScratch.Reverse();
 
-        if (reachedGoal)
-            raw[raw.Count - 1] = goalWorld;
+        if (reachedGoal && HasClearLineOfSight(rawPathScratch[rawPathScratch.Count - 1], goalWorld, isElevated, 0.24f))
+            rawPathScratch[rawPathScratch.Count - 1] = goalWorld;
 
-        // Line-of-sight string-pull smoothing so actors walk naturally instead of zig-zagging
-        SmoothPath(startWorld, raw, isElevated, outPath);
+        // Bridge-safe string-pull smoothing: preserves exact centerline waypoints through narrow bridges/doorways!
+        SmoothPath(startWorld, rawPathScratch, rawCellScratch, penalties, isElevated, outPath);
         return outPath.Count > 0;
     }
 
-    private void SmoothPath(Vector2 startWorld, List<Vector2> raw, bool isElevated, List<Vector2> output)
+    private void SmoothPath(
+        Vector2 startWorld,
+        List<Vector2> raw,
+        List<int> rawCells,
+        byte[] penalties,
+        bool isElevated,
+        List<Vector2> output)
     {
         output.Clear();
         if (raw.Count <= 1)
@@ -462,20 +708,34 @@ public class Grid2DPathfinder : MonoBehaviour
             return;
         }
 
+        int narrowThreshold = Mathf.Max(20, cardinalWallPenalty);
         Vector2 anchor = startWorld;
         int idx = 0;
 
         while (idx < raw.Count)
         {
-            int furthest = idx;
-            int maxLookahead = Mathf.Min(raw.Count - 1, idx + 12);
-            for (int probe = maxLookahead; probe > idx; probe--)
+            // Never string-pull diagonally across narrow bridge mouths or tight corridors!
+            bool inTightCorridor = penalties[rawCells[idx]] >= narrowThreshold;
+            if (inTightCorridor)
             {
-                if (HasClearLineOfSight(anchor, raw[probe], isElevated, 0.24f))
-                {
-                    furthest = probe;
+                output.Add(raw[idx]);
+                anchor = raw[idx];
+                idx++;
+                continue;
+            }
+
+            int furthest = idx;
+            int maxLookahead = Mathf.Min(raw.Count - 1, idx + 8);
+            for (int probe = idx + 1; probe <= maxLookahead; probe++)
+            {
+                // Stop lookahead as soon as we approach a narrow bridge entrance so we enter straight!
+                if (penalties[rawCells[probe]] >= narrowThreshold)
                     break;
-                }
+
+                if (HasClearLineOfSight(anchor, raw[probe], isElevated, 0.36f))
+                    furthest = probe;
+                else
+                    break;
             }
 
             output.Add(raw[furthest]);
@@ -502,9 +762,11 @@ public class Grid2DPathfinder : MonoBehaviour
             return true;
         }
 
+        byte[] penalties = isElevated ? elevatedWallPenalty : groundWallPenalty;
+
         for (int r = 1; r <= maxRadius; r++)
         {
-            int bestDistSq = int.MaxValue;
+            int bestScore = int.MaxValue;
             int bx = -1, by = -1;
 
             for (int dy = -r; dy <= r; dy++)
@@ -517,9 +779,11 @@ public class Grid2DPathfinder : MonoBehaviour
                     if (!IsCellWalkable(nx, ny, isElevated)) continue;
 
                     int dSq = dx * dx + dy * dy;
-                    if (dSq < bestDistSq)
+                    int pen = penalties != null ? penalties[ny * width + nx] : 0;
+                    int score = dSq * 100 + pen;
+                    if (score < bestScore)
                     {
-                        bestDistSq = dSq;
+                        bestScore = score;
                         bx = nx;
                         by = ny;
                     }

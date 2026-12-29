@@ -32,6 +32,8 @@ public class BagInspectorUI : MonoBehaviour
 
     private InventorySlot selectedSlot;
     private EquipmentSlotUI selectedEquipSlot;
+    private Button mergeButton;
+    private TMP_Text mergeButtonLabel;
 
     public bool IsInspectorActive => inspectorRoot != null && inspectorRoot.activeInHierarchy;
 
@@ -197,7 +199,7 @@ public class BagInspectorUI : MonoBehaviour
 
         if (!hasItem)
         {
-            if (itemNameText != null) itemNameText.text = "NO ITEM SELECTED";
+            if (itemNameText != null) { itemNameText.text = "NO ITEM SELECTED"; itemNameText.color = Color.white; }
             if (itemCategoryAndStackText != null) itemCategoryAndStackText.text = "";
             if (itemStatsText != null) itemStatsText.text = "";
             if (itemDescriptionText != null) itemDescriptionText.text = "Select an item in your Bag or Equipped bar to inspect stats, equip gear, consume items, or pin consumables to [V].";
@@ -205,6 +207,9 @@ public class BagInspectorUI : MonoBehaviour
         }
 
         ItemSO item = inspectingEquipped ? selectedEquipSlot.GetEquippedItem() : selectedSlot.itemSO;
+        int itemEnh = inspectingEquipped
+            ? (EquipmentManager.Instance != null ? EquipmentManager.Instance.GetEquippedEnhanceLevel(selectedEquipSlot.slotType) : 0)
+            : selectedSlot.enhanceLevel;
 
         if (previewIconImage != null)
         {
@@ -215,17 +220,25 @@ public class BagInspectorUI : MonoBehaviour
         }
 
         if (itemNameText != null)
-            itemNameText.text = string.IsNullOrWhiteSpace(item.itemName) ? item.name : item.itemName;
+        {
+            string baseNm = string.IsNullOrWhiteSpace(item.itemName) ? item.name : item.itemName;
+            itemNameText.text = (item.IsEquippable && itemEnh > 0) ? $"{baseNm}  +{itemEnh}" : baseNm;
+            itemNameText.color = item.GetRarityColor(itemEnh);
+        }
 
         if (itemCategoryAndStackText != null)
         {
+            string rarityBadge = $"<color={item.GetRarityColorHex(itemEnh)}>{item.GetRarityDisplayName(itemEnh)}</color>";
             string slotLabel = item.GetSlotDisplayName();
+            string enhTag = (item.IsEquippable && itemEnh > 0)
+                ? $"  |  <color=#FFD966>+{ItemSO.GetEnhanceBonusPercent(itemEnh)}% STATS</color>"
+                : "";
             string origin = !string.IsNullOrWhiteSpace(item.regionTag) ? $"  |  {item.regionTag.ToUpperInvariant()}" : "";
             string rightTag;
             if (inspectingEquipped)
                 rightTag = "EQUIPPED";
             else if (item.IsEquippable)
-                rightTag = "NOT FOR RESALE";
+                rightTag = $"SELL AT MERCHANT: {item.EffectiveSellPrice}G (NO CAP)";
             else if (item.isQuestItem)
                 rightTag = $"OWNED: {selectedSlot.quantity}";
             else if (InventoryManager.ResolveCategory(item) == ItemCategory.Material && item.EffectiveSellPrice > 0)
@@ -233,11 +246,11 @@ public class BagInspectorUI : MonoBehaviour
             else
                 rightTag = $"OWNED: {selectedSlot.quantity}";
 
-            itemCategoryAndStackText.text = $"{slotLabel}{origin}  |  {rightTag}";
+            itemCategoryAndStackText.text = $"{rarityBadge}  |  {slotLabel}{enhTag}{origin}  |  {rightTag}";
         }
 
         if (itemStatsText != null)
-            itemStatsText.text = BuildInspectorStatsText(item, inspectingEquipped);
+            itemStatsText.text = BuildInspectorStatsText(item, itemEnh, inspectingEquipped);
 
         if (itemDescriptionText != null)
         {
@@ -272,41 +285,88 @@ public class BagInspectorUI : MonoBehaviour
             }
         }
 
-        // NRE Quick-Use Pin button (strictly Consumables only)
-        if (pinToNreButton != null)
+        // NRE Quick-Use Pin button (Consumables) OR Copy Merge Enhance button (Weapons & Gear)
+        EnsureMergeButton();
+        if (item.IsEquippable)
         {
-            bool canPin = !inspectingEquipped && item.isUsable && !item.IsEquippable && !item.isGold;
-            pinToNreButton.interactable = canPin;
-            bool isPinned = canPin && quickUseSlot != null && quickUseSlot.EquippedItem == item;
-            if (pinToNreButtonLabel != null)
-                pinToNreButtonLabel.text = !canPin ? "CONSUMABLES ONLY" : (isPinned ? "PINNED (V)" : "PIN TO QUICK-USE");
+            if (pinToNreButton != null) pinToNreButton.gameObject.SetActive(false);
+            if (mergeButton != null)
+            {
+                mergeButton.gameObject.SetActive(true);
+                InventorySlot excl = inspectingEquipped ? null : selectedSlot;
+                int dupCopies = inventoryManager != null ? inventoryManager.CountMergeableDuplicatesInBag(item, excl) : 0;
+                int gainLvls = inventoryManager != null ? inventoryManager.PreviewMergeLevelsAvailable(item, itemEnh, excl) : 0;
+                int nextPct = ItemSO.GetEnhanceBonusPercent(itemEnh + gainLvls);
+
+                if (itemEnh >= ItemSO.MaxEnhanceLevel)
+                {
+                    mergeButton.interactable = false;
+                    if (mergeButtonLabel != null) mergeButtonLabel.text = "MAX (+100%)";
+                }
+                else if (dupCopies > 0 && gainLvls > 0)
+                {
+                    mergeButton.interactable = true;
+                    if (mergeButtonLabel != null) mergeButtonLabel.text = $"MERGE ({dupCopies}) -> +{nextPct}%";
+                }
+                else
+                {
+                    mergeButton.interactable = false;
+                    if (mergeButtonLabel != null) mergeButtonLabel.text = "MERGE (NEED COPY)";
+                }
+            }
+        }
+        else
+        {
+            if (mergeButton != null) mergeButton.gameObject.SetActive(false);
+            if (pinToNreButton != null)
+            {
+                pinToNreButton.gameObject.SetActive(true);
+                bool canPin = !inspectingEquipped && item.isUsable && !item.IsEquippable && !item.isGold;
+                pinToNreButton.interactable = canPin;
+                bool isPinned = canPin && quickUseSlot != null && quickUseSlot.EquippedItem == item;
+                if (pinToNreButtonLabel != null)
+                    pinToNreButtonLabel.text = !canPin ? "CONSUMABLES ONLY" : (isPinned ? "PINNED (V)" : "PIN TO QUICK-USE");
+            }
         }
 
         // Drop button (disabled on quest items or currently equipped slots)
         if (dropButton != null)
         {
-            bool canDrop = !inspectingEquipped && !item.isQuestItem;
+            bool canDrop = !inspectingEquipped && !item.isQuestItem && !item.IsEquippable;
             dropButton.interactable = canDrop;
             if (dropButtonLabel != null)
-                dropButtonLabel.text = item.isQuestItem ? "LOCKED" : (inspectingEquipped ? "UNEQUIP 1ST" : "DROP 1");
+                dropButtonLabel.text = item.isQuestItem ? "LOCKED" : (item.IsEquippable ? "NO DROP" : (inspectingEquipped ? "UNEQUIP 1ST" : "DROP 1"));
         }
     }
 
-    private static string BuildInspectorStatsText(ItemSO item, bool inspectingEquipped)
+    private static string BuildInspectorStatsText(ItemSO item, int enhanceLevel, bool inspectingEquipped)
     {
         StringBuilder sb = new StringBuilder();
-        sb.Append(item.BuildStatsSummary(richColor: true));
+        sb.Append(item.BuildStatsSummary(richColor: true, enhanceLevel: enhanceLevel));
+
+        if (item.IsEquippable)
+        {
+            int pct = ItemSO.GetEnhanceBonusPercent(enhanceLevel);
+            sb.AppendLine();
+            sb.Append(enhanceLevel >= ItemSO.MaxEnhanceLevel
+                ? "<color=#FFD966>Enhancement: MAX (+19 merges | +100% ALL STATS)</color>"
+                : (item.CanAscendRarity() && enhanceLevel < ItemSO.RarityAscendMergeThreshold
+                    ? $"<color=#A8D8FF>Merge Copies: +{enhanceLevel}/{ItemSO.MaxEnhanceLevel} (+{pct}%) | Ascends to <color={ItemSO.GetRarityColorHex(item.GetNextAscendedRarity())}>{ItemSO.GetRarityDisplayName(item.GetNextAscendedRarity())}</color> at +{ItemSO.RarityAscendMergeThreshold}</color>"
+                    : $"<color=#FFD966>Ascended {item.GetRarityDisplayName(enhanceLevel)}! (+{enhanceLevel}/{ItemSO.MaxEnhanceLevel} | +{pct}% STATS)</color>"));
+        }
 
         if (!inspectingEquipped && item.IsEquippable && EquipmentManager.Instance != null)
         {
             ItemSO currentlyEquipped = EquipmentManager.Instance.GetEquipped(item.equipSlot);
             if (currentlyEquipped != null)
             {
-                string diff = BuildComparisonLine(item, currentlyEquipped);
+                int eqEnh = EquipmentManager.Instance.GetEquippedEnhanceLevel(item.equipSlot);
+                string diff = BuildComparisonLine(item, enhanceLevel, currentlyEquipped, eqEnh);
                 if (!string.IsNullOrEmpty(diff))
                 {
                     sb.AppendLine();
-                    sb.Append($"<color=#C8D6E5>vs {currentlyEquipped.itemName}: </color>{diff}");
+                    string eqLbl = eqEnh > 0 ? $"{currentlyEquipped.itemName} +{eqEnh}" : currentlyEquipped.itemName;
+                    sb.Append($"<color=#C8D6E5>vs {eqLbl}: </color>{diff}");
                 }
             }
         }
@@ -314,18 +374,66 @@ public class BagInspectorUI : MonoBehaviour
         return sb.ToString();
     }
 
-    private static string BuildComparisonLine(ItemSO candidate, ItemSO equipped)
+    private static string BuildComparisonLine(ItemSO candidate, int candEnh, ItemSO equipped, int eqEnh)
     {
         StringBuilder parts = new StringBuilder();
-        AppendDiff(parts, candidate.damage - equipped.damage, "Dmg", "");
-        AppendDiff(parts, candidate.maxHealth - equipped.maxHealth, "Max Health", "");
-        AppendDiff(parts, candidate.defence - equipped.defence, "Def", "");
-        AppendDiffFloat(parts, candidate.speedBoostPercent - equipped.speedBoostPercent, "Spd", "%", "0.#");
-        AppendDiffFloat(parts, candidate.critChance - equipped.critChance, "Crit", "%", "0.#");
-        AppendDiffFloat(parts, candidate.critDamage - equipped.critDamage, "Crit Dmg", "%", "0.#");
-        AppendDiffFloat(parts, candidate.stunTime - equipped.stunTime, "Stun", "s", "0.##");
-        AppendDiffFloat(parts, candidate.hpRegen - equipped.hpRegen, "Regen", "/s", "0.##");
+        AppendDiff(parts, candidate.GetScaledDamage(candEnh) - equipped.GetScaledDamage(eqEnh), "Dmg", "");
+        AppendDiff(parts, candidate.GetScaledMaxHealth(candEnh) - equipped.GetScaledMaxHealth(eqEnh), "Max Health", "");
+        AppendDiff(parts, candidate.GetScaledDefence(candEnh) - equipped.GetScaledDefence(eqEnh), "Def", "");
+        AppendDiffFloat(parts, candidate.GetScaledSpeedPercent(candEnh) - equipped.GetScaledSpeedPercent(eqEnh), "Spd", "%", "0.#");
+        AppendDiffFloat(parts, candidate.GetScaledCritChance(candEnh) - equipped.GetScaledCritChance(eqEnh), "Crit", "%", "0.#");
+        AppendDiffFloat(parts, candidate.GetScaledCritDamage(candEnh) - equipped.GetScaledCritDamage(eqEnh), "Crit Dmg", "%", "0.#");
+        AppendDiffFloat(parts, candidate.GetScaledStunTime(candEnh) - equipped.GetScaledStunTime(eqEnh), "Stun", "s", "0.##");
+        AppendDiffFloat(parts, candidate.GetScaledHpRegen(candEnh) - equipped.GetScaledHpRegen(eqEnh), "Regen", "/s", "0.##");
         return parts.Length > 0 ? parts.ToString() : "<color=#C8D6E5>Same stats</color>";
+    }
+
+    private void EnsureMergeButton()
+    {
+        if (mergeButton != null || pinToNreButton == null) return;
+        GameObject clone = Instantiate(pinToNreButton.gameObject, pinToNreButton.transform.parent);
+        clone.name = "MergeCopiesButton";
+        clone.transform.SetSiblingIndex(pinToNreButton.transform.GetSiblingIndex() + 1);
+        mergeButton = clone.GetComponent<Button>();
+        mergeButtonLabel = clone.GetComponentInChildren<TMP_Text>(true);
+        if (mergeButton.targetGraphic is Image mImg)
+            mImg.color = new Color(0.72f, 0.96f, 0.78f, 1f);
+        mergeButton.onClick.RemoveAllListeners();
+        mergeButton.onClick.AddListener(OnMergeCopiesClicked);
+        clone.SetActive(false);
+    }
+
+    private void OnMergeCopiesClicked()
+    {
+        ResolveReferences();
+        if (inventoryManager == null) return;
+
+        if (selectedEquipSlot != null && selectedEquipSlot.GetEquippedItem() != null)
+        {
+            ItemSO eqItem = selectedEquipSlot.GetEquippedItem();
+            if (inventoryManager.TryMergeCopiesIntoEquippedSlot(selectedEquipSlot.slotType, out int used, out int newLvl))
+            {
+                if (SFXManager.Instance != null) SFXManager.Instance.PlayQuestFanfare();
+                string eqAsc = newLvl >= ItemSO.RarityAscendMergeThreshold && eqItem.CanAscendRarity() ? $"  [{eqItem.GetRarityDisplayName(newLvl)}!]" : "";
+                GameToastUI.Show("ITEM ENHANCED!", $"{eqItem.itemName} +{newLvl} (+{ItemSO.GetEnhanceBonusPercent(newLvl)}%){eqAsc}");
+                RefreshEquipmentSlots();
+                RefreshInspector();
+            }
+            return;
+        }
+
+        if (selectedSlot != null && selectedSlot.itemSO != null && selectedSlot.itemSO.IsEquippable)
+        {
+            ItemSO bagItem = selectedSlot.itemSO;
+            if (inventoryManager.TryMergeCopiesIntoBagSlot(selectedSlot, out int used, out int newLvl))
+            {
+                if (SFXManager.Instance != null) SFXManager.Instance.PlayQuestFanfare();
+                string bagAsc = newLvl >= ItemSO.RarityAscendMergeThreshold && bagItem.CanAscendRarity() ? $"  [{bagItem.GetRarityDisplayName(newLvl)}!]" : "";
+                GameToastUI.Show("ITEM ENHANCED!", $"{bagItem.itemName} +{newLvl} (+{ItemSO.GetEnhanceBonusPercent(newLvl)}%){bagAsc}");
+                EnsureValidSelection();
+                RefreshInspector();
+            }
+        }
     }
 
     private static void AppendDiff(StringBuilder sb, int delta, string label, string suffix)

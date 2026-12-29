@@ -22,6 +22,7 @@ public class GameSaveData
     public int currentExp;
     public int expToNextLevel = 10;
     public float damageGrowthCarry;
+    public float defenceGrowthCarry;
 
     // Permanent Base Stats & Magic Ranks
     public int baseDamage = 4;
@@ -68,6 +69,12 @@ public class GameSaveData
     public List<string> spokenActorIds = new List<string>();
     public List<string> unlockedWaypointIds = new List<string>();
     public List<string> collectedPickupIds = new List<string>();
+
+    // Balance v2.1: 5-Level Milestones, First-Time World Feats SP & One-Time 10-Level Trials
+    public List<int> claimedLevelMilestones = new List<int>();
+    public List<string> claimedWorldFeatIds = new List<string>();
+    public List<string> completedTrialIds = new List<string>();
+    public List<TrialProgressSaveEntry> activeTrialProgress = new List<TrialProgressSaveEntry>();
 }
 
 [Serializable]
@@ -93,6 +100,7 @@ public class BagTabSlotSaveEntry
     public int slotIndex;
     public string itemId;
     public int quantity;
+    public int enhanceLevel;
 }
 
 [Serializable]
@@ -100,6 +108,7 @@ public class EquippedSlotSaveEntry
 {
     public int equipSlot;
     public string itemId;
+    public int enhanceLevel;
 }
 
 [Serializable]
@@ -123,4 +132,12 @@ public class SettledEscortNpcSaveEntry
     public string npcName;
     public float destX;
     public float destY;
+}
+
+[Serializable]
+public class TrialProgressSaveEntry
+{
+    public string trialId;
+    public int primaryCount;
+    public int secondaryCount;
 }

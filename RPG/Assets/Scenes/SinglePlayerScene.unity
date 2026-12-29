@@ -1794,6 +1794,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RedGoblin_SR_E_3
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4540,6 +4544,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RedGoblin_RF_NW_1
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4823,6 +4831,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_TW_NW_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7995,11 +8007,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.6854248
+      value: 0.73547363
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.673767
+      value: -1.3237915
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -8036,6 +8048,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_RF_S_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9290,6 +9306,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_SR_N_3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11682,6 +11702,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 647432674}
   nameText: {fileID: 990278292}
 --- !u!114 &347922667
@@ -16271,6 +16293,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 1663797588}
   nameText: {fileID: 232091405}
 --- !u!114 &498768084
@@ -18348,6 +18372,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RedGoblin_SR_N_4
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -20295,6 +20323,7 @@ GameObject:
   - component: {fileID: 598714489}
   - component: {fileID: 598714488}
   - component: {fileID: 598714487}
+  - component: {fileID: 598714492}
   m_Layer: 0
   m_Name: MagicBtn_Fire
   m_TagString: Untagged
@@ -20353,8 +20382,8 @@ MonoBehaviour:
   cooldownOverlay: {fileID: 916131388}
   cooldownText: {fileID: 1270393093}
   keepVisibleWhenLocked: 1
-  lockedIconTint: {r: 0.5, g: 0.54, b: 0.62, a: 0.85}
-  lowEnergyIconTint: {r: 0.62, g: 0.72, b: 0.84, a: 0.92}
+  lockedIconTint: {r: 0.16, g: 0.17, b: 0.2, a: 0.45}
+  lowEnergyIconTint: {r: 0.42, g: 0.48, b: 0.58, a: 0.8}
   cooldownOverlayColor: {r: 0, g: 0, b: 0, a: 0.72}
   lowEnergyOverlayColor: {r: 0.06, g: 0.16, b: 0.3, a: 0.72}
 --- !u!114 &598714489
@@ -20439,6 +20468,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 598714485}
   m_CullTransparentMesh: 1
+--- !u!114 &598714492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 598714485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b307a1138c1167459bf53d7e6529e8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityAndCharIconPolish
+  mode: 0
+  weaponType: 0
+  abilityCategory: 3
+  iconImage: {fileID: 0}
+  frameImage: {fileID: 0}
+  lockedIconColor: {r: 0.16, g: 0.17, b: 0.2, a: 0.45}
+  lockedFrameColor: {r: 0.42, g: 0.44, b: 0.5, a: 0.68}
+  unlockedCharBrightBoost: 0.28
+  activeCharBrightBoost: 0.42
 --- !u!1 &598876374
 GameObject:
   m_ObjectHideFlags: 0
@@ -22514,6 +22564,38 @@ PrefabInstance:
       propertyPath: skillSO
       value: 
       objectReference: {fileID: 11400000, guid: 7c8e7d8fea3454e47b12e17ff69ede64, type: 2}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Type
       value: 1
@@ -23501,6 +23583,7 @@ GameObject:
   - component: {fileID: 652493645}
   - component: {fileID: 652493644}
   - component: {fileID: 652493643}
+  - component: {fileID: 652493648}
   m_Layer: 0
   m_Name: MagicBtn_Ice
   m_TagString: Untagged
@@ -23559,8 +23642,8 @@ MonoBehaviour:
   cooldownOverlay: {fileID: 294619099}
   cooldownText: {fileID: 255167909}
   keepVisibleWhenLocked: 1
-  lockedIconTint: {r: 0.5, g: 0.54, b: 0.62, a: 0.85}
-  lowEnergyIconTint: {r: 0.62, g: 0.72, b: 0.84, a: 0.92}
+  lockedIconTint: {r: 0.16, g: 0.17, b: 0.2, a: 0.45}
+  lowEnergyIconTint: {r: 0.42, g: 0.48, b: 0.58, a: 0.8}
   cooldownOverlayColor: {r: 0, g: 0, b: 0, a: 0.72}
   lowEnergyOverlayColor: {r: 0.06, g: 0.16, b: 0.3, a: 0.72}
 --- !u!114 &652493645
@@ -23645,6 +23728,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 652493641}
   m_CullTransparentMesh: 1
+--- !u!114 &652493648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 652493641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b307a1138c1167459bf53d7e6529e8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityAndCharIconPolish
+  mode: 0
+  weaponType: 0
+  abilityCategory: 4
+  iconImage: {fileID: 0}
+  frameImage: {fileID: 0}
+  lockedIconColor: {r: 0.16, g: 0.17, b: 0.2, a: 0.45}
+  lockedFrameColor: {r: 0.42, g: 0.44, b: 0.5, a: 0.68}
+  unlockedCharBrightBoost: 0.28
+  activeCharBrightBoost: 0.42
 --- !u!1 &656337108
 GameObject:
   m_ObjectHideFlags: 0
@@ -26154,6 +26258,38 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: e9df0590625acfe4e9836cdfac67f7f9, type: 2}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -26386,16 +26522,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_fontColor.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontSizeMax
@@ -26423,7 +26563,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_VerticalAlignment
@@ -27318,6 +27458,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_SR_E_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -31667,6 +31811,38 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: e9df0590625acfe4e9836cdfac67f7f9, type: 2}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -31899,16 +32075,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_fontColor.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontSizeMax
@@ -31936,7 +32116,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_VerticalAlignment
@@ -32402,6 +32582,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_SR_E_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -33709,6 +33893,7 @@ MonoBehaviour:
   fadeInDuration: 0.22
   holdDuration: 2.15
   fadeOutDuration: 0.45
+  duplicateSuppressSeconds: 3
 --- !u!225 &977405071
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -33860,6 +34045,10 @@ PrefabInstance:
     - target: {fileID: 5872028857627025421, guid: 0b86b8dce933a5140a17c89e3d1523f9, type: 3}
       propertyPath: m_Type
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8348933736293431656, guid: 0b86b8dce933a5140a17c89e3d1523f9, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -36194,6 +36383,38 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 8f28e0113881b2f418f531818ea452a3, type: 2}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -36430,16 +36651,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_fontColor.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontSizeMax
@@ -36467,7 +36692,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_VerticalAlignment
@@ -36854,11 +37079,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.5854492
+      value: -1.0145264
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -4.973755
+      value: -4.1237793
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -36895,6 +37120,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_RF_S_3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -36968,19 +37197,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.a
-      value: 0.85
+      value: 0.72
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontSizeMax
@@ -37008,7 +37237,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_VerticalAlignment
@@ -37225,6 +37454,38 @@ PrefabInstance:
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: isUnlocked
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
@@ -38885,6 +39146,10 @@ PrefabInstance:
     - target: {fileID: 5872028857627025421, guid: 0b86b8dce933a5140a17c89e3d1523f9, type: 3}
       propertyPath: m_Type
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8348933736293431656, guid: 0b86b8dce933a5140a17c89e3d1523f9, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -42569,6 +42834,38 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 0
       objectReference: {fileID: 0}
@@ -43068,6 +43365,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 0.92, b: 0.56, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 211483308}
   nameText: {fileID: 1312100580}
 --- !u!114 &1228327267
@@ -43461,14 +43760,14 @@ MonoBehaviour:
   m_text: Option 1
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 38a2192f8d498e84fba1b79c940082bf, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278849300
-  m_fontColor: {r: 0.08, g: 0.06, b: 0.04, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -43485,19 +43784,19 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38
+  m_fontSize: 36
   m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 22
-  m_fontSizeMax: 38
+  m_fontSizeMin: 20
+  m_fontSizeMax: 36
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 1.4
+  m_characterSpacing: 3.4
   m_characterHorizontalScale: 1
-  m_wordSpacing: 3.5
+  m_wordSpacing: 4
   m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
@@ -43524,7 +43823,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 24, y: 12, z: 24, w: 12}
+  m_margin: {x: 34, y: 18, z: 34, w: 18}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -44920,6 +45219,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RedGoblin_RF_NW_4
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -45140,6 +45443,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_TW_NW_3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -46663,19 +46970,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.a
-      value: 0.85
+      value: 0.72
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontSizeMax
@@ -46703,7 +47010,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_VerticalAlignment
@@ -46918,6 +47225,38 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -46993,11 +47332,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.16101074
+      value: -2.4145508
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.8273315
+      value: -2.3737793
       objectReference: {fileID: 0}
     - target: {fileID: 2579464366026630242, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -47034,6 +47373,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_RF_S_1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -47379,6 +47722,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_SR_N_2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -50914,6 +51261,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RedGoblin_TW_NW_1
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -52247,19 +52598,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.a
-      value: 0.85
+      value: 0.72
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontSizeMax
@@ -52287,7 +52638,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_VerticalAlignment
@@ -52506,6 +52857,38 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -52621,6 +53004,38 @@ PrefabInstance:
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: isUnlocked
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
@@ -54600,6 +55015,7 @@ GameObject:
   - component: {fileID: 1503698394}
   - component: {fileID: 1503698393}
   - component: {fileID: 1503698392}
+  - component: {fileID: 1503698397}
   m_Layer: 0
   m_Name: MagicBtn_Thunder
   m_TagString: Untagged
@@ -54658,8 +55074,8 @@ MonoBehaviour:
   cooldownOverlay: {fileID: 1850151067}
   cooldownText: {fileID: 940066783}
   keepVisibleWhenLocked: 1
-  lockedIconTint: {r: 0.5, g: 0.54, b: 0.62, a: 0.85}
-  lowEnergyIconTint: {r: 0.62, g: 0.72, b: 0.84, a: 0.92}
+  lockedIconTint: {r: 0.16, g: 0.17, b: 0.2, a: 0.45}
+  lowEnergyIconTint: {r: 0.42, g: 0.48, b: 0.58, a: 0.8}
   cooldownOverlayColor: {r: 0, g: 0, b: 0, a: 0.72}
   lowEnergyOverlayColor: {r: 0.06, g: 0.16, b: 0.3, a: 0.72}
 --- !u!114 &1503698394
@@ -54744,6 +55160,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1503698390}
   m_CullTransparentMesh: 1
+--- !u!114 &1503698397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1503698390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b307a1138c1167459bf53d7e6529e8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityAndCharIconPolish
+  mode: 0
+  weaponType: 0
+  abilityCategory: 5
+  iconImage: {fileID: 0}
+  frameImage: {fileID: 0}
+  lockedIconColor: {r: 0.16, g: 0.17, b: 0.2, a: 0.45}
+  lockedFrameColor: {r: 0.42, g: 0.44, b: 0.5, a: 0.68}
+  unlockedCharBrightBoost: 0.28
+  activeCharBrightBoost: 0.42
 --- !u!1 &1504941030
 GameObject:
   m_ObjectHideFlags: 0
@@ -59554,6 +59991,7 @@ MonoBehaviour:
   endGameMultiplier: 3.2
   damageGrowthPerLevel: 0.6
   healthGrowthPerLevel: 5
+  defenceGrowthPerLevel: 0.25
   expSlider: {fileID: 974556252}
   currentLevelText: {fileID: 1373426483}
 --- !u!1 &1642774420
@@ -60381,14 +60819,14 @@ MonoBehaviour:
   m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 38a2192f8d498e84fba1b79c940082bf, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0.08, g: 0.06, b: 0.04, a: 1}
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -60405,20 +60843,20 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 50
+  m_fontSize: 44
   m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30
-  m_fontSizeMax: 50
+  m_fontSizeMin: 26
+  m_fontSizeMax: 44
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 256
   m_textAlignment: 65535
-  m_characterSpacing: 1.6
+  m_characterSpacing: 3.6
   m_characterHorizontalScale: 1
-  m_wordSpacing: 4
-  m_lineSpacing: 12
+  m_wordSpacing: 4.5
+  m_lineSpacing: 14
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -60444,7 +60882,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 62, y: 44, z: 64, w: 44}
+  m_margin: {x: 108, y: 92, z: 130, w: 120}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -61615,6 +62053,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RedGoblin_SR_N_1
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -62781,19 +63223,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.a
-      value: 0.85
+      value: 0.72
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontSizeMax
@@ -62821,7 +63263,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_VerticalAlignment
@@ -63034,6 +63476,38 @@ PrefabInstance:
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: isUnlocked
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
@@ -64094,19 +64568,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.a
-      value: 0.85
+      value: 0.72
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontSizeMax
@@ -64134,7 +64608,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_VerticalAlignment
@@ -64351,6 +64825,38 @@ PrefabInstance:
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: isUnlocked
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
@@ -68271,6 +68777,38 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: fb541b0421b8e43408dfaf8614a0f47f, type: 2}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -68507,16 +69045,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_fontColor.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontSizeMax
@@ -68544,7 +69086,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_VerticalAlignment
@@ -68622,6 +69164,38 @@ PrefabInstance:
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: isUnlocked
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
@@ -69530,6 +70104,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 2040157777}
   nameText: {fileID: 1362048559}
 --- !u!114 &1892833537
@@ -69859,6 +70435,38 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 8f28e0113881b2f418f531818ea452a3, type: 2}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -70095,16 +70703,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_fontColor.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontSizeMax
@@ -70132,7 +70744,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_VerticalAlignment
@@ -71521,6 +72133,38 @@ PrefabInstance:
       propertyPath: skillSO
       value: 
       objectReference: {fileID: 11400000, guid: fdc33cc273d1c0d43a88f02fddff29f3, type: 2}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Type
       value: 1
@@ -72452,6 +73096,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 0.92, b: 0.56, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 1363796494}
   nameText: {fileID: 304229746}
 --- !u!114 &1945469645
@@ -73272,10 +73918,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bf571efde967c04bb8851280e9ee286, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Grid2DPathfinder
-  cellSize: 0.5
-  obstacleCheckRadius: 0.24
-  maxGridDimension: 340
-  maxNodesPerQuery: 1400
+  cellSize: 0.35
+  obstacleCheckRadius: 0.18
+  maxGridDimension: 380
+  maxNodesPerQuery: 35000
+  cardinalWallPenalty: 65
+  diagonalWallPenalty: 28
   drawWalkabilityGizmos: 0
 --- !u!4 &1982631080
 Transform:
@@ -74294,6 +74942,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RedGoblin_SS_S_3
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -74582,6 +75234,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RedGoblin_RF_NW_2
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -74798,19 +75454,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.a
-      value: 0.85
+      value: 0.72
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontSizeMax
@@ -74838,7 +75494,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 2505336073763243238, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_VerticalAlignment
@@ -75055,6 +75711,38 @@ PrefabInstance:
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: isUnlocked
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
@@ -76011,6 +76699,10 @@ PrefabInstance:
     - target: {fileID: 7544592991055204843, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Name
       value: RedGoblin_RF_NW_3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -79512,6 +80204,38 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: fb541b0421b8e43408dfaf8614a0f47f, type: 2}
     - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
+    - target: {fileID: 976773656412162617, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: prerequisiteSkillsSlots.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -79748,16 +80472,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
+      propertyPath: m_fontColor.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.b
-      value: 0.74
+      value: 0.54
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.g
-      value: 0.68
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor.r
-      value: 0.66
+      value: 0.46
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontSizeMax
@@ -79785,7 +80513,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 3653086632
+      value: 3096083061
       objectReference: {fileID: 0}
     - target: {fileID: 8184042932821654953, guid: 9fe33dd28ea105243a010c87a690fade, type: 3}
       propertyPath: m_VerticalAlignment
@@ -80115,6 +80843,10 @@ PrefabInstance:
       propertyPath: m_MaxValue
       value: 20
       objectReference: {fileID: 0}
+    - target: {fileID: 7647244349088880843, guid: 4012e630d8b91234a9ec8c6efd1d51bf, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -80222,6 +80954,8 @@ MonoBehaviour:
   resetDailyAtUtcMidnight: 1
   customRefreshHours: 24
   pollIntervalSeconds: 15
+  useGlobalMerchantGoldCap: 1
+  globalMerchantDailyGoldCap: 20
   merchantMinDailyLimit: 3
   merchantMaxDailyLimit: 5
 --- !u!1 &2146139606
@@ -80493,14 +81227,14 @@ MonoBehaviour:
   m_text: Option 1
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 38a2192f8d498e84fba1b79c940082bf, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278849300
-  m_fontColor: {r: 0.08, g: 0.06, b: 0.04, a: 1}
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -80517,19 +81251,19 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 38
+  m_fontSize: 36
   m_fontSizeBase: 60
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 22
-  m_fontSizeMax: 38
+  m_fontSizeMin: 20
+  m_fontSizeMax: 36
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 1.4
+  m_characterSpacing: 3.4
   m_characterHorizontalScale: 1
-  m_wordSpacing: 3.5
+  m_wordSpacing: 4
   m_lineSpacing: 0
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
@@ -80556,7 +81290,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 24, y: 12, z: 24, w: 12}
+  m_margin: {x: 34, y: 18, z: 34, w: 18}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -81114,6 +81848,7 @@ GameObject:
   - component: {fileID: 241658255950083372}
   - component: {fileID: 1644497457892446223}
   - component: {fileID: 5950766757615882696}
+  - component: {fileID: 7954515928792376342}
   m_Layer: 5
   m_Name: Bow
   m_TagString: Untagged
@@ -81521,32 +82256,32 @@ MonoBehaviour:
     price: 12
   shopWeapons:
   - itemSO: {fileID: 11400000, guid: c637ea158f6cd984893e97107b1020e4, type: 2}
-    price: 35
+    price: 55
   - itemSO: {fileID: 11400000, guid: dc4e7de3fec4cfd44aa19ee83dc19971, type: 2}
-    price: 40
+    price: 60
   - itemSO: {fileID: 11400000, guid: 1cc331cc197e20644994e2ddf17b3451, type: 2}
-    price: 40
+    price: 60
   - itemSO: {fileID: 11400000, guid: 4a4ffa134931f2b4caf9f555126f9fe7, type: 2}
-    price: 115
+    price: 175
   - itemSO: {fileID: 11400000, guid: c0aaf5f1cf8b0fd47894c8476f189fb3, type: 2}
-    price: 120
+    price: 180
   - itemSO: {fileID: 11400000, guid: 8d9dbe814998b4548b22063f72ab5820, type: 2}
-    price: 120
+    price: 180
   shopArmours:
   - itemSO: {fileID: 11400000, guid: 35c67bbefb1f80943a769c1fb7a17ea7, type: 2}
-    price: 30
+    price: 45
   - itemSO: {fileID: 11400000, guid: 513eb9e854d6c25409f086b092c87d32, type: 2}
-    price: 30
+    price: 45
   - itemSO: {fileID: 11400000, guid: 8af7eb846526eb749a2bdb4c0fd31db6, type: 2}
-    price: 95
+    price: 145
   - itemSO: {fileID: 11400000, guid: 3fe513d02ceb54942a60e90e893debf5, type: 2}
-    price: 95
+    price: 145
   - itemSO: {fileID: 11400000, guid: 8c1dccc431bf49a4d8e0c4f3a21bbba7, type: 2}
-    price: 90
+    price: 135
   - itemSO: {fileID: 11400000, guid: 73ddf47066e268e41a1c2c8f9bcc0b1e, type: 2}
-    price: 110
+    price: 165
   - itemSO: {fileID: 11400000, guid: cd15ddf4928974f41ae984dbcf31f040, type: 2}
-    price: 105
+    price: 160
 --- !u!114 &252393490587929282
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -81944,7 +82679,7 @@ Transform:
   m_GameObject: {fileID: 2863357880959251327}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.31, y: 10.28, z: 0}
+  m_LocalPosition: {x: 13.450012, y: 2.4500122, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -82400,8 +83135,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.01864469, y: -0.096473694}
-  m_Size: {x: 0.62592864, y: 0.9429474}
+  m_Offset: {x: -0.02, y: -0.2}
+  m_Size: {x: 0.5, y: 0.58}
   m_Direction: 0
 --- !u!1 &746355855156860310
 GameObject:
@@ -83058,8 +83793,8 @@ MonoBehaviour:
   skillIcon: {fileID: 2809421939082868172}
   skillButton: {fileID: 7173417560030907741}
   skillLevelText: {fileID: 8184042932057303125}
-  lockedIconTint: {r: 0.36, g: 0.38, b: 0.44, a: 0.72}
-  lockedTextTint: {r: 0.66, g: 0.68, b: 0.74, a: 0.85}
+  lockedIconTint: {r: 0.16, g: 0.18, b: 0.22, a: 0.48}
+  lockedTextTint: {r: 0.46, g: 0.48, b: 0.54, a: 0.72}
   unlockedTextTint: {r: 1, g: 0.96, b: 0.86, a: 1}
 --- !u!114 &976773656472174337
 MonoBehaviour:
@@ -83081,8 +83816,8 @@ MonoBehaviour:
   skillIcon: {fileID: 2809421939332453640}
   skillButton: {fileID: 7173417559206768025}
   skillLevelText: {fileID: 1342594546}
-  lockedIconTint: {r: 0.36, g: 0.38, b: 0.44, a: 0.72}
-  lockedTextTint: {r: 0.66, g: 0.68, b: 0.74, a: 0.85}
+  lockedIconTint: {r: 0.16, g: 0.18, b: 0.22, a: 0.48}
+  lockedTextTint: {r: 0.46, g: 0.48, b: 0.54, a: 0.72}
   unlockedTextTint: {r: 1, g: 0.96, b: 0.86, a: 1}
 --- !u!114 &988526575109426585
 MonoBehaviour:
@@ -83870,6 +84605,10 @@ PrefabInstance:
     - target: {fileID: 7663358527376771999, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_AnchorMin.y
       value: 0.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: 8948297810357999686, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Color.a
@@ -85063,7 +85802,6 @@ MonoBehaviour:
   Conversations:
   - {fileID: 11400000, guid: 8178f78fcbf3f774c89e4c6510302839, type: 2}
   - {fileID: 11400000, guid: 26409edeef3b8e045adbcac64452bfe9, type: 2}
-  - {fileID: 11400000, guid: 52fe080e58bb6c64baa2f2cb9d691637, type: 2}
   - {fileID: 11400000, guid: ace504ff911537f4e89634c2a567e344, type: 2}
   - {fileID: 11400000, guid: acc44d7f4b168b948be032858337cb98, type: 2}
   - {fileID: 11400000, guid: be387bbe909098c46bc7f04b1b27d891, type: 2}
@@ -85580,6 +86318,8 @@ MonoBehaviour:
   bossEnemyPrefab: {fileID: 5131625189386681083, guid: 4012e630d8b91234a9ec8c6efd1d51bf, type: 3}
   bossRespawnDelay: 60
   minEnemySeparation: 8
+  minBossArenaClearance: 16
+  fallbackBossArenaCenter: {x: 25.5, y: 11.5}
   minPlayerDistance: 6
   recentPointCooldownCount: 3
   fallbackToDeathPosition: 1
@@ -99672,6 +100412,10 @@ PrefabInstance:
       propertyPath: m_AnchorMin.y
       value: 0.24
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     - target: {fileID: 8948297810357999686, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Color.a
       value: 0.94
@@ -99732,9 +100476,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -101971,7 +102715,7 @@ Transform:
   m_GameObject: {fileID: 6152231784460505463}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 22.86, y: 7.62, z: 0}
+  m_LocalPosition: {x: 11.349976, y: 5.5999756, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -103834,6 +104578,10 @@ PrefabInstance:
       propertyPath: m_AnchorMin.y
       value: 0.24
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     - target: {fileID: 8798508717833304318, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: scatterRadius
       value: 1
@@ -104286,6 +105034,10 @@ PrefabInstance:
       propertyPath: m_AnchorMin.y
       value: 0.24
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     - target: {fileID: 8948297810357999686, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Color.a
       value: 0.94
@@ -104726,6 +105478,10 @@ PrefabInstance:
     - target: {fileID: 7663358527376771999, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_AnchorMin.y
       value: 0.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
       objectReference: {fileID: 0}
     - target: {fileID: 8948297810357999686, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Color.a
@@ -185701,6 +186457,10 @@ PrefabInstance:
       propertyPath: m_AnchorMin.y
       value: 0.24
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     - target: {fileID: 8948297810357999686, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Color.a
       value: 0.94
@@ -185849,7 +186609,7 @@ CapsuleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0.02219677, y: -0.004162073}
-  m_Size: {x: 0.95, y: 0.95}
+  m_Size: {x: 0.54, y: 0.72}
   m_Direction: 0
 --- !u!1 &3953767791680318843
 GameObject:
@@ -192016,7 +192776,7 @@ Tilemap:
       - {fileID: 727681364, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: -2095044513, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: 1893431802, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -47, y: -42, z: 0}
@@ -192168,7 +192928,7 @@ Tilemap:
       - {fileID: 727681364, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: -2095044513, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: 1893431802, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -39, y: -42, z: 0}
@@ -192643,7 +193403,7 @@ Tilemap:
       - {fileID: 727681364, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: -2095044513, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: 1893431802, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -14, y: -42, z: 0}
@@ -193270,7 +194030,7 @@ Tilemap:
       - {fileID: 727681364, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: -2095044513, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: 1893431802, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 26, y: -42, z: 0}
@@ -193346,7 +194106,7 @@ Tilemap:
       - {fileID: 19941967, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
       - {fileID: 920584271, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
       - {fileID: -511283332, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 33, y: -42, z: 0}
@@ -193650,7 +194410,7 @@ Tilemap:
       - {fileID: 19941967, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
       - {fileID: 920584271, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
       - {fileID: -511283332, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 7, y: -41, z: 0}
@@ -194021,7 +194781,7 @@ Tilemap:
       - {fileID: 727681364, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: -2095044513, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: 1893431802, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 31, y: -33, z: 0}
@@ -194184,7 +194944,7 @@ Tilemap:
       - {fileID: 30735631, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: -1749937975, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: 922010312, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -12, y: -28, z: 0}
@@ -194241,7 +195001,7 @@ Tilemap:
       - {fileID: 19941967, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
       - {fileID: 920584271, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
       - {fileID: -511283332, guid: c4715f50cd38c48488619302d889a4c0, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 34, y: -27, z: 0}
@@ -194609,7 +195369,7 @@ Tilemap:
       - {fileID: 727681364, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: -2095044513, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: 1893431802, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -30, y: -20, z: 0}
@@ -194951,7 +195711,7 @@ Tilemap:
       - {fileID: 727681364, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: -2095044513, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: 1893431802, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -16, y: -18, z: 0}
@@ -195835,7 +196595,7 @@ Tilemap:
       - {fileID: 775644936, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
       - {fileID: 849287246, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
       - {fileID: 392786164, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 12, y: -2, z: 0}
@@ -196343,7 +197103,7 @@ Tilemap:
       - {fileID: 30735631, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: -1749937975, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: 922010312, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 9, y: 6, z: 0}
@@ -196673,7 +197433,7 @@ Tilemap:
       - {fileID: 775644936, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
       - {fileID: 849287246, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
       - {fileID: 392786164, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 6, y: 13, z: 0}
@@ -196851,7 +197611,7 @@ Tilemap:
       - {fileID: 775644936, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
       - {fileID: 849287246, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
       - {fileID: 392786164, guid: c3a02266cc35e56429f3b8157ad24bb2, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 48, y: 15, z: 0}
@@ -196953,7 +197713,7 @@ Tilemap:
       - {fileID: 30735631, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: -1749937975, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: 922010312, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -40, y: 18, z: 0}
@@ -197522,7 +198282,7 @@ Tilemap:
       - {fileID: 727681364, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: -2095044513, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
       - {fileID: 1893431802, guid: 897b5b10c97de5f4e8a49343df6e20cb, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -63, y: 31, z: 0}
@@ -197898,7 +198658,7 @@ Tilemap:
       - {fileID: 30735631, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: -1749937975, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: 922010312, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -15, y: 41, z: 0}
@@ -198003,7 +198763,7 @@ Tilemap:
       - {fileID: 30735631, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: -1749937975, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
       - {fileID: 922010312, guid: 643a4e3d6e79a984f8328d90bbe14f07, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -18, y: 42, z: 0}
@@ -198457,6 +199217,7 @@ GameObject:
   - component: {fileID: 721230838329114876}
   - component: {fileID: 8056862588516566260}
   - component: {fileID: 6220703535827746763}
+  - component: {fileID: 8056862588516566261}
   m_Layer: 5
   m_Name: Sword
   m_TagString: Untagged
@@ -201752,6 +202513,10 @@ PrefabInstance:
       propertyPath: m_AnchorMin.y
       value: 0.24
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     - target: {fileID: 8798508717833304318, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: lootEntries.Array.data[0].baseDropChance
       value: 100
@@ -204681,7 +205446,7 @@ Transform:
   m_GameObject: {fileID: 6679729390868265401}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 32.2, y: 16.7, z: 0}
+  m_LocalPosition: {x: 16.599976, y: -3.1500244, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -204751,32 +205516,32 @@ MonoBehaviour:
     price: 12
   shopWeapons:
   - itemSO: {fileID: 11400000, guid: c637ea158f6cd984893e97107b1020e4, type: 2}
-    price: 35
+    price: 55
   - itemSO: {fileID: 11400000, guid: dc4e7de3fec4cfd44aa19ee83dc19971, type: 2}
-    price: 40
+    price: 60
   - itemSO: {fileID: 11400000, guid: 1cc331cc197e20644994e2ddf17b3451, type: 2}
-    price: 40
+    price: 60
   - itemSO: {fileID: 11400000, guid: 32cba1c74c7b79b46ba087f846c3c645, type: 2}
-    price: 65
+    price: 100
   - itemSO: {fileID: 11400000, guid: b0e1e3f7a9eae874abb17af2a08953e3, type: 2}
-    price: 70
+    price: 105
   - itemSO: {fileID: 11400000, guid: 28e4e798661ae9a478dbc7bbfc30f1cc, type: 2}
-    price: 70
+    price: 105
   shopArmours:
   - itemSO: {fileID: 11400000, guid: 35c67bbefb1f80943a769c1fb7a17ea7, type: 2}
-    price: 30
+    price: 45
   - itemSO: {fileID: 11400000, guid: 513eb9e854d6c25409f086b092c87d32, type: 2}
-    price: 30
+    price: 45
   - itemSO: {fileID: 11400000, guid: e5ef9d8a188e79540b4dc9b1090b9df8, type: 2}
-    price: 55
+    price: 85
   - itemSO: {fileID: 11400000, guid: fe4f434457c52884cb5efb54d4ad34a4, type: 2}
-    price: 55
+    price: 85
   - itemSO: {fileID: 11400000, guid: 57b26a9160d17ba4dbad45950245f5f2, type: 2}
-    price: 50
+    price: 75
   - itemSO: {fileID: 11400000, guid: d44e0529e44666948bc1b6a63db95939, type: 2}
-    price: 65
+    price: 100
   - itemSO: {fileID: 11400000, guid: dffb8ec9ae20cb64a8d8a2e166a6b45c, type: 2}
-    price: 60
+    price: 90
 --- !u!1001 &5481669228824643857
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -206933,9 +207698,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -208625,9 +209390,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -209959,6 +210724,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 1
+  revealQuestFlagId: BlueFound
   nameplateRoot: {fileID: 1170635653}
   nameText: {fileID: 192097674}
 --- !u!114 &6727590574453424256
@@ -210081,7 +210848,7 @@ CapsuleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0.02219677, y: -0.004162073}
-  m_Size: {x: 0.95, y: 0.95}
+  m_Size: {x: 0.54, y: 0.72}
   m_Direction: 0
 --- !u!114 &6790376199878053522
 MonoBehaviour:
@@ -210102,6 +210869,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 454606957}
   nameText: {fileID: 1655794670}
 --- !u!114 &6790376199878053523
@@ -219664,6 +220433,10 @@ PrefabInstance:
       propertyPath: m_AnchorMin.y
       value: 0.24
       objectReference: {fileID: 0}
+    - target: {fileID: 8185040077145399934, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
+      propertyPath: damagePerPlayerLevel
+      value: 0.45
+      objectReference: {fileID: 0}
     - target: {fileID: 8948297810357999686, guid: e91dd6e38d1ee774dac92f3a01b9716d, type: 3}
       propertyPath: m_Color.a
       value: 0.94
@@ -219737,6 +220510,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 1
+  revealQuestFlagId: RedFound
   nameplateRoot: {fileID: 420662604}
   nameText: {fileID: 871324825}
 --- !u!114 &7220037697702898634
@@ -222408,6 +223183,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 350042281}
   nameText: {fileID: 1253154532}
 --- !u!114 &7585221834742945586
@@ -223911,6 +224688,27 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 102, y: 102}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7954515928792376342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 204652825515666190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b307a1138c1167459bf53d7e6529e8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityAndCharIconPolish
+  mode: 1
+  weaponType: 1
+  abilityCategory: 3
+  iconImage: {fileID: 0}
+  frameImage: {fileID: 0}
+  lockedIconColor: {r: 0.18, g: 0.2, b: 0.24, a: 0.48}
+  lockedFrameColor: {r: 0.45, g: 0.47, b: 0.52, a: 0.72}
+  unlockedCharBrightBoost: 0.28
+  activeCharBrightBoost: 0.42
 --- !u!1 &7957009665532859799
 GameObject:
   m_ObjectHideFlags: 0
@@ -224068,6 +224866,27 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1.5
+--- !u!114 &8056862588516566261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4027811895054927116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b307a1138c1167459bf53d7e6529e8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityAndCharIconPolish
+  mode: 1
+  weaponType: 0
+  abilityCategory: 3
+  iconImage: {fileID: 0}
+  frameImage: {fileID: 0}
+  lockedIconColor: {r: 0.18, g: 0.2, b: 0.24, a: 0.48}
+  lockedFrameColor: {r: 0.45, g: 0.47, b: 0.52, a: 0.72}
+  unlockedCharBrightBoost: 0.28
+  activeCharBrightBoost: 0.42
 --- !u!4 &8078676845368074379
 Transform:
   m_ObjectHideFlags: 0
@@ -228894,7 +229713,7 @@ Tilemap:
       - {fileID: 91134128, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 511730391, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 806394820, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 40, y: -37, z: 0}
@@ -228927,7 +229746,7 @@ Tilemap:
       - {fileID: 442976938, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2082482572, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 2054634455, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -14, y: -36, z: 0}
@@ -229103,7 +229922,7 @@ Tilemap:
       - {fileID: -816661215, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2106740451, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 65743523, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 13, y: -34, z: 0}
@@ -229345,7 +230164,7 @@ Tilemap:
       - {fileID: 154561945, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -476296224, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -1875583065, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -21, y: -32, z: 0}
@@ -229521,7 +230340,7 @@ Tilemap:
       - {fileID: 442976938, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2082482572, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 2054634455, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 4, y: -31, z: 0}
@@ -229950,7 +230769,7 @@ Tilemap:
       - {fileID: -371797691, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 811853891, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2098087207, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 13, y: -19, z: 0}
@@ -230071,7 +230890,7 @@ Tilemap:
       - {fileID: 442976938, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2082482572, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 2054634455, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 3, y: -17, z: 0}
@@ -230357,7 +231176,7 @@ Tilemap:
       - {fileID: -371797691, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 811853891, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2098087207, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 30, y: -13, z: 0}
@@ -230621,7 +231440,7 @@ Tilemap:
       - {fileID: 91134128, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 511730391, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 806394820, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 9, y: -10, z: 0}
@@ -230720,7 +231539,7 @@ Tilemap:
       - {fileID: -816661215, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2106740451, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 65743523, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 8, y: -9, z: 0}
@@ -230742,7 +231561,7 @@ Tilemap:
       - {fileID: -313065692, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2137364407, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 564785852, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 10, y: -9, z: 0}
@@ -230852,7 +231671,7 @@ Tilemap:
       - {fileID: 154561945, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -476296224, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -1875583065, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 9, y: -8, z: 0}
@@ -231072,7 +231891,7 @@ Tilemap:
       - {fileID: 4134985361545656292, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -1566730818833404899, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -7301469273254094464, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -19, y: -5, z: 0}
@@ -231083,7 +231902,7 @@ Tilemap:
       - {fileID: 91134128, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 511730391, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 806394820, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -18, y: -5, z: 0}
@@ -231226,7 +232045,7 @@ Tilemap:
       - {fileID: 91134128, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 511730391, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 806394820, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 41, y: -4, z: 0}
@@ -231248,7 +232067,7 @@ Tilemap:
       - {fileID: -816661215, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2106740451, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 65743523, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -42, y: -3, z: 0}
@@ -231413,7 +232232,7 @@ Tilemap:
       - {fileID: 154561945, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -476296224, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -1875583065, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -40, y: 4, z: 0}
@@ -231578,7 +232397,7 @@ Tilemap:
       - {fileID: 442976938, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2082482572, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 2054634455, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -18, y: 5, z: 0}
@@ -232172,7 +232991,7 @@ Tilemap:
       - {fileID: -313065692, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2137364407, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 564785852, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 0, y: 13, z: 0}
@@ -232656,7 +233475,7 @@ Tilemap:
       - {fileID: -371797691, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 811853891, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2098087207, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -5, y: 18, z: 0}
@@ -232788,7 +233607,7 @@ Tilemap:
       - {fileID: 154561945, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -476296224, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -1875583065, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5
+      m_AnimationSpeed: 5.0000005
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -7, y: 19, z: 0}
@@ -232942,7 +233761,7 @@ Tilemap:
       - {fileID: 91134128, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 511730391, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 806394820, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: 35, y: 20, z: 0}
@@ -233525,7 +234344,7 @@ Tilemap:
       - {fileID: -313065692, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: -2137364407, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
       - {fileID: 564785852, guid: 7dcad2e9fdf9f574eaca7d1ff80fedcc, type: 3}
-      m_AnimationSpeed: 5.0000005
+      m_AnimationSpeed: 5
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -43, y: 28, z: 0}
@@ -234647,6 +235466,38 @@ PrefabInstance:
       propertyPath: m_Name
       value: SkillButtonRed
       objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.a
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.b
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.g
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedIconTint.r
+      value: 0.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.a
+      value: 0.72
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.b
+      value: 0.54
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.g
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 6347224034930065927, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
+      propertyPath: lockedTextTint.r
+      value: 0.46
+      objectReference: {fileID: 0}
     - target: {fileID: 8201260015682769309, guid: 00df943d1f7fff54c982ccc295b4fdc0, type: 3}
       propertyPath: m_Type
       value: 1
@@ -234809,6 +235660,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 2114556986}
   nameText: {fileID: 1477361758}
 --- !u!114 &8163232749207212922
@@ -235711,6 +236564,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 1781909409}
   nameText: {fileID: 1436465666}
 --- !u!114 &8494095645636820534
@@ -236136,6 +236991,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 647793618}
   nameText: {fileID: 1719509985}
 --- !u!114 &8600837040378763515
@@ -236579,6 +237436,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 1736725142}
   nameText: {fileID: 1438496008}
 --- !u!114 &8647748542806754497
@@ -236654,6 +237513,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 767709747}
   nameText: {fileID: 2069505232}
 --- !u!114 &8650443034922997649
@@ -237300,6 +238161,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 635411363}
   nameText: {fileID: 1866634842}
 --- !u!114 &8904167136838964063
@@ -237483,6 +238346,7 @@ GameObject:
   - component: {fileID: 2064352429370490242}
   - component: {fileID: 3894875184121745832}
   - component: {fileID: 2346435081027779726}
+  - component: {fileID: 8930395154357780261}
   m_Layer: 5
   m_Name: Spear
   m_TagString: Untagged
@@ -237490,6 +238354,27 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8930395154357780261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8930395154357780260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b307a1138c1167459bf53d7e6529e8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityAndCharIconPolish
+  mode: 1
+  weaponType: 2
+  abilityCategory: 3
+  iconImage: {fileID: 0}
+  frameImage: {fileID: 0}
+  lockedIconColor: {r: 0.18, g: 0.2, b: 0.24, a: 0.48}
+  lockedFrameColor: {r: 0.45, g: 0.47, b: 0.52, a: 0.72}
+  unlockedCharBrightBoost: 0.28
+  activeCharBrightBoost: 0.42
 --- !u!4 &8933542158271961528
 Transform:
   m_ObjectHideFlags: 0
@@ -237560,6 +238445,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 22370656}
   nameText: {fileID: 447946475}
 --- !u!114 &8938163041590096867
@@ -238031,6 +238918,8 @@ MonoBehaviour:
   textColor: {r: 1, g: 1, b: 1, a: 1}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.55}
   sortingOrder: 50
+  hideIdentityUntilMet: 0
+  revealQuestFlagId: 
   nameplateRoot: {fileID: 850659554}
   nameText: {fileID: 2103039669}
 --- !u!114 &9007480284746206440
@@ -238215,7 +239104,7 @@ MonoBehaviour:
   swordSwitchButton: {fileID: 6220703535827746763}
   bowSwitchButton: {fileID: 5950766757615882696}
   spearSwitchButton: {fileID: 2346435081027779726}
-  lockedIconTint: {r: 0.58, g: 0.62, b: 0.7, a: 0.85}
+  lockedIconTint: {r: 0.18, g: 0.2, b: 0.24, a: 0.48}
   activeSlotSprite: {fileID: -8941588773078715307, guid: 3c4c085f9aa53bc4d9827231dbcb936c, type: 3}
   inactiveSlotSprite: {fileID: 7837974418413876008, guid: 3c4c085f9aa53bc4d9827231dbcb936c, type: 3}
   mobileAttackButtonImage: {fileID: 7429437241796719797}

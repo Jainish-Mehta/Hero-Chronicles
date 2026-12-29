@@ -60,6 +60,10 @@ public class QuestSO : ScriptableObject
     public int requiredAmount;
 
     public int expReward;
+    [Tooltip("Optional bonus Skill Points granted when this quest is completed.")]
+    public int bonusSkillPoints;
+    [Tooltip("True = Level Milestone Challenge Quest (auto-added to [J] at Required Level; claimed in [J] once objectives are met).")]
+    public bool isLevelMilestoneQuest;
     public List<QuestReward> rewardItems = new List<QuestReward>();
 
     public List<OtherObjectives> objectives = new List<OtherObjectives>();

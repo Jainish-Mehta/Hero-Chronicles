@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,9 +17,13 @@ public class EnemyRespawnManager : MonoBehaviour
     public Transform eliteEnemiesFolder;
     public Transform bossEnemiesFolder;
 
-    [Header("Elite & Boss Variants")]
+    [Header("Elite & Boss Variants (Strict Tier-Matched Respawn)")]
     public GameObject eliteEnemyPrefab;
-    [Range(0f, 1f)] public float eliteSpawnChance = 0.20f;
+    [Tooltip("Respawn delay for dedicated Solo Elites (respawns at their own home arena).")]
+    public float eliteRespawnDelay = 35f;
+    [Tooltip("Legacy random Elite mutation chance. Keep OFF so Normal kills never convert the world into extra Elites.")]
+    public bool allowRandomEliteMutation = false;
+    [Range(0f, 1f)] public float eliteSpawnChance = 0.0f;
     public int minPlayerLevelForElites = 1;
 
     public GameObject bossEnemyPrefab;
@@ -27,6 +32,11 @@ public class EnemyRespawnManager : MonoBehaviour
     [Header("Anti-Hoarding Scatter")]
     [Tooltip("Minimum distance from any living enemy for a respawn point to be considered free.")]
     public float minEnemySeparation = 8f;
+
+    [Header("Boss Arena Isolation")]
+    [Tooltip("Normal & Elite goblins will NEVER respawn within this radius of any Boss Arena.")]
+    public float minBossArenaClearance = 16.0f;
+    public Vector2 fallbackBossArenaCenter = new Vector2(25.5f, 11.5f);
 
     [Tooltip("Avoid spawning right on top of the player when a farther point is available.")]
     public float minPlayerDistance = 6f;
@@ -40,6 +50,11 @@ public class EnemyRespawnManager : MonoBehaviour
 
     private readonly Queue<Transform> recentPoints = new Queue<Transform>();
 
+    // Strict scene population caps captured at Start() so enemies can NEVER over-spawn when none are dead
+    private int initialNormalCap = -1;
+    private int initialEliteCap = -1;
+    private int initialBossCap = -1;
+
     private void Awake()
     {
         ResolveHierarchyReferences();
@@ -48,12 +63,38 @@ public class EnemyRespawnManager : MonoBehaviour
     private void Start()
     {
         ResolveHierarchyReferences();
+        CaptureInitialPopulationCaps();
 
         if (enemyPrefab == null)
             Debug.LogError($"[EnemyRespawnManager] '{name}' has NO enemyPrefab assigned!", this);
 
         if ((respawnPoints == null || respawnPoints.Length == 0) && !fallbackToDeathPosition)
             Debug.LogWarning($"[EnemyRespawnManager] '{name}' has 0 respawnPoints assigned!", this);
+    }
+
+    private void CaptureInitialPopulationCaps()
+    {
+        initialNormalCap = Mathf.Max(1, CountLivingPersistentByTier(EnemyTier.Normal));
+        initialEliteCap  = Mathf.Max(1, CountLivingPersistentByTier(EnemyTier.Elite));
+        initialBossCap   = Mathf.Max(1, CountLivingPersistentByTier(EnemyTier.Boss));
+    }
+
+    private static int CountLivingPersistentByTier(EnemyTier targetTier)
+    {
+        EnemyHealth[] all = FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        int count = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            EnemyHealth eh = all[i];
+            if (eh == null || eh.IsDead || !eh.gameObject.activeInHierarchy) continue;
+            if (eh.gameObject.name.StartsWith("EscortAmbush_", StringComparison.OrdinalIgnoreCase)) continue;
+
+            EnemyTierController tc = eh.GetComponent<EnemyTierController>();
+            EnemyTier tier = tc != null ? tc.tier : EnemyTier.Normal;
+            if (tier == targetTier)
+                count++;
+        }
+        return count;
     }
 
     private void ResolveHierarchyReferences()
@@ -110,9 +151,18 @@ public class EnemyRespawnManager : MonoBehaviour
         }
 
         if (logRespawns)
-            Debug.Log($"[EnemyRespawnManager] Respawn scheduled in {respawnDelay:0.#}s.");
+            Debug.Log($"[EnemyRespawnManager] Normal respawn scheduled in {respawnDelay:0.#}s.");
 
-        StartCoroutine(RespawnCoroutine(deathPosition));
+        StartCoroutine(RespawnNormalCoroutine(deathPosition));
+    }
+
+    public void RespawnElite(Vector3 eliteHomePosition)
+    {
+        if (eliteEnemyPrefab == null) return;
+        if (logRespawns)
+            Debug.Log($"[EnemyRespawnManager] Solo Elite respawn scheduled in {eliteRespawnDelay:0.#}s at {eliteHomePosition}.");
+
+        StartCoroutine(RespawnEliteCoroutine(eliteHomePosition));
     }
 
     public void RespawnBoss(Vector3 bossHomePosition)
@@ -124,10 +174,33 @@ public class EnemyRespawnManager : MonoBehaviour
         StartCoroutine(RespawnBossCoroutine(bossHomePosition));
     }
 
+    private IEnumerator RespawnEliteCoroutine(Vector3 eliteHomePosition)
+    {
+        yield return new WaitForSeconds(eliteRespawnDelay);
+        ResolveHierarchyReferences();
+
+        if (initialEliteCap > 0 && CountLivingPersistentByTier(EnemyTier.Elite) >= initialEliteCap)
+            yield break;
+
+        Transform targetParent = ResolveTargetParent(EnemyTier.Elite);
+        GameObject clone = targetParent != null
+            ? Instantiate(eliteEnemyPrefab, eliteHomePosition, Quaternion.identity, targetParent)
+            : Instantiate(eliteEnemyPrefab, eliteHomePosition, Quaternion.identity);
+
+        clone.name = eliteEnemyPrefab.name;
+        clone.SetActive(true);
+
+        if (logRespawns)
+            Debug.Log($"[EnemyRespawnManager] Respawned Solo ELITE '{clone.name}' under '{(targetParent ? targetParent.name : "SceneRoot")}' at {eliteHomePosition} (Player Lv.{ExpManager.CurrentPlayerLevel}).");
+    }
+
     private IEnumerator RespawnBossCoroutine(Vector3 bossHomePosition)
     {
         yield return new WaitForSeconds(bossRespawnDelay);
         ResolveHierarchyReferences();
+
+        if (initialBossCap > 0 && CountLivingPersistentByTier(EnemyTier.Boss) >= initialBossCap)
+            yield break;
 
         Transform targetParent = ResolveTargetParent(EnemyTier.Boss);
         GameObject clone = targetParent != null
@@ -141,11 +214,15 @@ public class EnemyRespawnManager : MonoBehaviour
             Debug.Log($"[EnemyRespawnManager] Respawned Boss '{clone.name}' under '{(targetParent ? targetParent.name : "SceneRoot")}' at {bossHomePosition} (Player Lv.{ExpManager.CurrentPlayerLevel}).");
     }
 
-    private IEnumerator RespawnCoroutine(Vector3 deathPosition)
+    private IEnumerator RespawnNormalCoroutine(Vector3 deathPosition)
     {
         yield return new WaitForSeconds(respawnDelay);
 
         ResolveHierarchyReferences();
+
+        // Strict population cap guard: never spawn if Normal pool is already full
+        if (initialNormalCap > 0 && CountLivingPersistentByTier(EnemyTier.Normal) >= initialNormalCap)
+            yield break;
 
         Transform chosenPoint = PickScatteredRespawnPoint();
         Vector3 spawnPos;
@@ -157,7 +234,7 @@ public class EnemyRespawnManager : MonoBehaviour
             spawnRot = chosenPoint.rotation;
             RecordRecentPoint(chosenPoint);
         }
-        else if (fallbackToDeathPosition)
+        else if (fallbackToDeathPosition && !IsInsideBossArena(deathPosition))
         {
             spawnPos = deathPosition;
             spawnRot = Quaternion.identity;
@@ -168,9 +245,12 @@ public class EnemyRespawnManager : MonoBehaviour
             yield break;
         }
 
-        bool spawnElite = eliteEnemyPrefab != null
+        // Strict tier lock: Normal deaths ONLY respawn as Normal unless explicitly opted in AND under Elite cap
+        bool spawnElite = allowRandomEliteMutation
+            && eliteEnemyPrefab != null
             && ExpManager.CurrentPlayerLevel >= minPlayerLevelForElites
-            && Random.value < eliteSpawnChance;
+            && (initialEliteCap <= 0 || CountLivingPersistentByTier(EnemyTier.Elite) < initialEliteCap)
+            && UnityEngine.Random.value < eliteSpawnChance;
 
         GameObject prefabToSpawn = spawnElite ? eliteEnemyPrefab : enemyPrefab;
         Transform targetParent = ResolveTargetParent(spawnElite ? EnemyTier.Elite : EnemyTier.Normal);
@@ -198,13 +278,14 @@ public class EnemyRespawnManager : MonoBehaviour
         List<Transform> validPoints = new List<Transform>();
         for (int i = 0; i < respawnPoints.Length; i++)
         {
-            if (respawnPoints[i] != null) validPoints.Add(respawnPoints[i]);
+            if (respawnPoints[i] != null && !IsInsideBossArena(respawnPoints[i].position))
+                validPoints.Add(respawnPoints[i]);
         }
 
         if (validPoints.Count == 0) return null;
         if (validPoints.Count == 1) return validPoints[0];
 
-        EnemyHealth[] livingEnemies = FindObjectsByType<EnemyHealth>();
+        EnemyHealth[] livingEnemies = FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         Vector2? playerPos = playerObj != null ? (Vector2?)playerObj.transform.position : null;
 
@@ -238,10 +319,10 @@ public class EnemyRespawnManager : MonoBehaviour
         }
 
         if (idealPoints.Count > 0)
-            return idealPoints[Random.Range(0, idealPoints.Count)];
+            return idealPoints[UnityEngine.Random.Range(0, idealPoints.Count)];
 
         if (clearPoints.Count > 0)
-            return clearPoints[Random.Range(0, clearPoints.Count)];
+            return clearPoints[UnityEngine.Random.Range(0, clearPoints.Count)];
 
         return furthestFromEnemies;
     }
@@ -269,5 +350,26 @@ public class EnemyRespawnManager : MonoBehaviour
         recentPoints.Enqueue(pt);
         while (recentPoints.Count > recentPointCooldownCount)
             recentPoints.Dequeue();
+    }
+
+    private bool IsInsideBossArena(Vector2 pos)
+    {
+        if (minBossArenaClearance <= 0.1f) return false;
+
+        bool foundAnyBoss = false;
+        EnemyTierController[] tiers = FindObjectsByType<EnemyTierController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < tiers.Length; i++)
+        {
+            EnemyTierController t = tiers[i];
+            if (t == null || t.tier != EnemyTier.Boss) continue;
+            foundAnyBoss = true;
+            if (Vector2.Distance(pos, t.transform.position) < minBossArenaClearance) return true;
+            if (Vector2.Distance(pos, t.HomeSpawnPosition) < minBossArenaClearance) return true;
+        }
+
+        if (!foundAnyBoss && Vector2.Distance(pos, fallbackBossArenaCenter) < minBossArenaClearance)
+            return true;
+
+        return false;
     }
 }

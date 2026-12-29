@@ -22,9 +22,9 @@ MonoBehaviour:
   requiredItems: []
   requiredQuestSO: {fileID: 11400000, guid: a39633ec0b589c644aee3b663d218c1a, type: 2}
   soQuestRequirementState: 2
-  requiredQuestId: Greetings
-  stringQuestRequirementState: 2
-  priority: 10
+  requiredQuestId: 
+  stringQuestRequirementState: 0
+  priority: 12
   questSOToTrigger: {fileID: 0}
   soTriggerState: 0
   questIdToTrigger: 

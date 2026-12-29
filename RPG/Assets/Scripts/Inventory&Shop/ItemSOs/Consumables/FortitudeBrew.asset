@@ -21,11 +21,13 @@ MonoBehaviour:
   stackLimit: 2000
   category: 0
   equipSlot: 0
+  rarity: 1
   buyPrice: 12
   sellPrice: 6
   isQuestItem: 0
   regionTag: Hearthvale Crossing
   currentHealth: 0
+  healBaseHpPercent: 0
   maxHealth: 10
   speed: 0
   damage: 0

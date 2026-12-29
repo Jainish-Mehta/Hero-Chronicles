@@ -114,7 +114,11 @@ public class NPC_Wanderer : MonoBehaviour
             transform.localScale = new Vector3(-transform.localScale.x, transform.localScale.y, transform.localScale.z);
         }
 
-        rb.linearVelocity = direction.sqrMagnitude > 0.0001f ? direction.normalized * speed : Vector2.zero;
+        Vector2 moveDir = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.zero;
+        Grid2DPathfinder pfW = Grid2DPathfinder.Instance;
+        if (pfW != null && moveDir.sqrMagnitude > 0.0001f)
+            moveDir = pfW.ApplyCornerSlideFeelers(currentPos, moveDir, Grid2DPathfinder.IsTransformElevated(transform), 0.60f, 0.20f);
+        rb.linearVelocity = moveDir * speed;
 
         if (direction.sqrMagnitude > 0.0004f && actualSpeed > 0.14f)
         {

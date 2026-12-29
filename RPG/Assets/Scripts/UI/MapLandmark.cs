@@ -6,7 +6,8 @@ public class MapLandmark : MonoBehaviour
     {
         Shop,
         Guild,
-        Custom
+        Custom,
+        Merchant
     }
 
     public LandmarkKind kind = LandmarkKind.Shop;

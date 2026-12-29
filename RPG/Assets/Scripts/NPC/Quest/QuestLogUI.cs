@@ -230,8 +230,10 @@ public class QuestLogUI : MonoBehaviour
         var qm = QuestManager.Instance;
         if (questSO == null || questSO == noAvailableQuestSO || qm == null) return;
 
-        // Enforce in-person NPC hand-in (cannot complete remotely from [J] Quest Log!)
-        if (!isTurnInMode || questSO != activeTurnInQuest)
+        // Level Milestone Challenge Quests have no NPC giver and can be claimed in [J] once completed.
+        // All standard NPC quests still strictly require in-person NPC hand-in!
+        bool isSelfClaimableTrial = questSO.isLevelMilestoneQuest && qm.IsQuestComplete(questSO);
+        if (!isSelfClaimableTrial && (!isTurnInMode || questSO != activeTurnInQuest))
         {
             string who = ResolveTurnInNpcName(questSO);
             GameToastUI.Show("RETURN TO NPC", "Deliver to " + who + " to complete this quest.");
@@ -508,15 +510,29 @@ public class QuestLogUI : MonoBehaviour
 
                 if (!isDone && isAcc && qm.IsQuestComplete(questSO) && (!isTurnInMode || questSO != activeTurnInQuest))
                 {
-                    string npcName = ResolveTurnInNpcName(questSO);
-                    sb.AppendLine("<color=#FFD95A>Objectives Complete! Return to " + npcName + " to turn in.</color>");
+                    if (questSO.isLevelMilestoneQuest)
+                        sb.AppendLine("<color=#6EFF9A>Trial Complete! Press COMPLETE below to claim your rewards.</color>");
+                    else
+                        sb.AppendLine("<color=#FFD95A>Objectives Complete! Return to " + ResolveTurnInNpcName(questSO) + " to turn in.</color>");
+                }
+
+                if (questSO.bonusSkillPoints > 0)
+                {
+                    sb.AppendLine("<color=#6CEEFF>Bonus Trial Reward: +" + questSO.bonusSkillPoints + " Skill Points</color>");
                 }
 
                 if (!isDone && questSO.isEscortQuest && isAcc)
                 {
-                    int cp = qm.GetEscortCheckpointIndex(questSO);
-                    string cpTxt = cp >= 0 ? ("Save Point " + (cp + 1) + " Reached") : "Start of Route";
-                    sb.AppendLine("<color=#6CEEFF>Escort Checkpoint: " + cpTxt + "</color>");
+                    if (qm.IsEscortArrived(questSO))
+                    {
+                        sb.AppendLine("<color=#6EFF9A>Escort Status: Destination Reached</color>");
+                    }
+                    else
+                    {
+                        int cp = qm.GetEscortCheckpointIndex(questSO);
+                        string cpTxt = cp >= 0 ? ("Save Point " + (cp + 1) + " Reached") : "Start of Route";
+                        sb.AppendLine("<color=#6CEEFF>Escort Checkpoint: " + cpTxt + "</color>");
+                    }
                 }
 
                 if (sb.Length > 0) sb.AppendLine();
@@ -559,8 +575,8 @@ public class QuestLogUI : MonoBehaviour
         bool isBusy = qm.TryGetBusyConflict(questSO, out _, out _);
         bool isReadyToTurnIn = isAccepted && qm.IsQuestComplete(questSO) && !isBusy;
 
-        // COMPLETE button ONLY appears when actively talking to the turn-in NPC!
-        bool canCompleteNow = isTurnInMode && questSO == activeTurnInQuest && isReadyToTurnIn;
+        // COMPLETE button appears at turn-in NPC, OR in [J] for finished Level Milestone Challenge Quests!
+        bool canCompleteNow = isReadyToTurnIn && (questSO.isLevelMilestoneQuest || (isTurnInMode && questSO == activeTurnInQuest));
 
         SetCanvasState(acceptCanvasGroup, isOfferMode && !isAccepted && !isHandedIn && !isLocked);
         SetCanvasState(declineCanvasGroup, isOfferMode && !isAccepted && !isHandedIn);

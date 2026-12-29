@@ -14,17 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Worn Leather Boots
   itemDescription: Broken-in traveler boots that keep your step brisk.
-  icon: {fileID: -1654635010, guid: d6b500432130fb740b819754378f4587, type: 3}
+  icon: {fileID: -1470356126, guid: d6b500432130fb740b819754378f4587, type: 3}
   isUsable: 0
   isGold: 0
   stackLimit: 1
   category: 2
   equipSlot: 6
-  buyPrice: 30
-  sellPrice: 15
+  rarity: 0
+  buyPrice: 45
+  sellPrice: 22
   isQuestItem: 0
   regionTag: 
   currentHealth: 0
+  healBaseHpPercent: 0
   maxHealth: 0
   speed: 0
   damage: 0

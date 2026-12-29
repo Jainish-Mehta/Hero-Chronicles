@@ -78,6 +78,8 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     private readonly List<MapLandmark> landmarks = new List<MapLandmark>();
     private readonly List<RectTransform> landmarkRects = new List<RectTransform>();
+    private readonly List<Transform> merchantPins = new List<Transform>();
+    private readonly List<RectTransform> merchantPinRects = new List<RectTransform>();
 
     private readonly List<LocationVisitedTrigger> islands = new List<LocationVisitedTrigger>();
     private readonly List<RectTransform> islandLabelRects = new List<RectTransform>();
@@ -86,6 +88,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
     private Image questCircleImage;
     private bool hasQuestCircle;
     private Vector3 questCircleWorldPos;
+    private Vector3 questExactTargetWorldPos;
     private float questCircleWorldRadius;
 
     private Rigidbody2D playerRb;
@@ -97,6 +100,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     public bool HasActiveQuestCircle => hasQuestCircle;
     public Vector3 QuestCircleWorldPos => questCircleWorldPos;
+    public Vector3 QuestExactTargetWorldPos => questExactTargetWorldPos;
     public float QuestCircleWorldRadius => questCircleWorldRadius;
 
     private void Awake()
@@ -259,6 +263,8 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         waypointImages.Clear();
         landmarks.Clear();
         landmarkRects.Clear();
+        merchantPins.Clear();
+        merchantPinRects.Clear();
         islands.Clear();
         islandLabelRects.Clear();
 
@@ -349,6 +355,20 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             landmarkRects.Add(rt);
         }
 
+        // Auto-pin all Material Merchants (Tolan, Corin, etc.) with crisp Gold-Medallion Merchant icons!
+        Sprite merchantGoldIcon = ResolveMerchantIconSprite();
+        ShopInteraction[] foundShops = FindObjectsByType<ShopInteraction>(FindObjectsInactive.Include);
+        for (int i = 0; i < foundShops.Length; i++)
+        {
+            ShopInteraction s = foundShops[i];
+            if (s == null || !s.gameObject.activeInHierarchy || s.shopMode != ShopMode.MaterialMerchant) continue;
+            if (s.GetComponent<MapLandmark>() != null) continue;
+
+            merchantPins.Add(s.transform);
+            RectTransform mRt = CreateMerchantBadgePin(markersLayer, $"MerchantPin_{s.merchantDisplayName}", landmarkMarkerSize, merchantGoldIcon);
+            merchantPinRects.Add(mRt);
+        }
+
         TeleportPoint[] foundWaypoints = FindObjectsByType<TeleportPoint>(FindObjectsInactive.Include);
         foreach (TeleportPoint wp in foundWaypoints)
         {
@@ -419,6 +439,13 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             if (landmarks[i] == null || landmarkRects[i] == null) continue;
             landmarkRects[i].anchoredPosition = WorldToMapLocal(landmarks[i].transform.position);
             landmarkRects[i].localScale = markerScale;
+        }
+
+        for (int i = 0; i < merchantPins.Count && i < merchantPinRects.Count; i++)
+        {
+            if (merchantPins[i] == null || merchantPinRects[i] == null) continue;
+            merchantPinRects[i].anchoredPosition = WorldToMapLocal(merchantPins[i].position);
+            merchantPinRects[i].localScale = markerScale;
         }
 
         for (int i = 0; i < waypoints.Count && i < waypointButtons.Count; i++)
@@ -808,6 +835,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         }
 
         hasQuestCircle = true;
+        questExactTargetWorldPos = exactTarget;
         questCircleWorldPos = center;
         questCircleWorldRadius = radius;
     }
@@ -906,16 +934,42 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
     private bool TryFindActorNpcPosition(ActorSO actor, out Vector3 pos)
     {
         pos = Vector3.zero;
+        if (actor == null) return false;
+        string actorName = !string.IsNullOrWhiteSpace(actor.actorName) ? actor.actorName.Trim() : actor.name.Trim();
+        string compactActor = actorName.Replace(" ", "");
+
         NPC_Talk[] talks = FindObjectsByType<NPC_Talk>(FindObjectsInactive.Include);
-        foreach (NPC_Talk talk in talks)
+
+        // Pass 1: exact NPC GameObject name or NPC_NameTag match (guarantees BlueBob/RedBob/Shin/Rio accuracy)
+        for (int i = 0; i < talks.Length; i++)
         {
+            NPC_Talk talk = talks[i];
+            if (talk == null || !talk.gameObject.activeInHierarchy) continue;
+            string goCompact = talk.gameObject.name.Replace(" ", "");
+            if (string.Equals(goCompact, compactActor, StringComparison.OrdinalIgnoreCase))
+            {
+                pos = talk.transform.position;
+                return true;
+            }
+            NPC_NameTag nt = talk.GetComponent<NPC_NameTag>();
+            if (nt != null && string.Equals(nt.ResolveDisplayName().Replace(" ", ""), compactActor, StringComparison.OrdinalIgnoreCase))
+            {
+                pos = talk.transform.position;
+                return true;
+            }
+        }
+
+        // Pass 2: conversation dialogue line actor match
+        for (int i = 0; i < talks.Length; i++)
+        {
+            NPC_Talk talk = talks[i];
             if (talk == null || !talk.gameObject.activeInHierarchy || talk.Conversations == null) continue;
             foreach (DialogueSO convo in talk.Conversations)
             {
                 if (convo == null || convo.dialogueLines == null) continue;
                 foreach (var line in convo.dialogueLines)
                 {
-                    if (line.actor == actor)
+                    if (line != null && line.actor == actor)
                     {
                         pos = talk.transform.position;
                         return true;
@@ -1133,5 +1187,60 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         if (parent == null) return;
         for (int i = parent.childCount - 1; i >= 0; i--)
             Destroy(parent.GetChild(i).gameObject);
+    }
+
+    public static Sprite ResolveMerchantIconSprite()
+    {
+        SaveAssetRegistry reg = SaveAssetRegistry.Load();
+        if (reg != null && reg.items != null)
+        {
+            for (int i = 0; i < reg.items.Count; i++)
+                if (reg.items[i] != null && reg.items[i].isGold && reg.items[i].icon != null)
+                    return reg.items[i].icon;
+        }
+        ItemSO[] loaded = Resources.FindObjectsOfTypeAll<ItemSO>();
+        for (int i = 0; i < loaded.Length; i++)
+            if (loaded[i] != null && loaded[i].isGold && loaded[i].icon != null)
+                return loaded[i].icon;
+        return null;
+    }
+
+    public static RectTransform CreateMerchantBadgePin(Transform parent, string name, float size, Sprite goldSprite)
+    {
+        GameObject root = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline));
+        root.transform.SetParent(parent, false);
+        root.layer = parent.gameObject.layer;
+
+        RectTransform rt = root.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(size * 0.84f, size * 0.84f);
+
+        Image bg = root.GetComponent<Image>();
+        bg.color = new Color(0.11f, 0.14f, 0.22f, 0.96f);
+        bg.raycastTarget = false;
+
+        Outline ring = root.GetComponent<Outline>();
+        ring.effectColor = new Color(1.00f, 0.84f, 0.28f, 1f);
+        ring.effectDistance = new Vector2(2.5f, -2.5f);
+
+        if (goldSprite != null)
+        {
+            GameObject icGo = new GameObject("GoldIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            icGo.transform.SetParent(root.transform, false);
+            icGo.layer = root.layer;
+            RectTransform icRt = icGo.GetComponent<RectTransform>();
+            icRt.anchorMin = Vector2.zero;
+            icRt.anchorMax = Vector2.one;
+            icRt.offsetMin = new Vector2(4f, 4f);
+            icRt.offsetMax = new Vector2(-4f, -4f);
+            Image icImg = icGo.GetComponent<Image>();
+            icImg.sprite = goldSprite;
+            icImg.color = Color.white;
+            icImg.preserveAspect = true;
+            icImg.raycastTarget = false;
+        }
+        return rt;
     }
 }

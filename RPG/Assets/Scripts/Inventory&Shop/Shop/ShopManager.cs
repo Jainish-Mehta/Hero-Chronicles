@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public enum ShopMode
@@ -46,7 +47,10 @@ public class ShopManager : MonoBehaviour
     private TMP_Text selectedTotalText;
     private Button sellSelectedButton;
     private TMP_Text sellSelectedButtonLabel;
-    private readonly List<MerchantRowUI> merchantRows = new List<MerchantRowUI>(8);
+    private readonly List<MerchantRowUI> merchantRows = new List<MerchantRowUI>(16);
+    private Transform merchantListContent;
+    private TMP_FontAsset cachedMerchantFont;
+    private Material cachedMerchantOutline;
     private string lastSaleMessage = "";
     private float nextTimerUpdate;
 
@@ -69,6 +73,8 @@ public class ShopManager : MonoBehaviour
         public TMP_InputField qtyInput;
         public Button plusBtn;
         public TMP_Text subtotalText;
+        public GameObject rowRoot;
+        public bool isEquippableNoCap;
         public bool isChecked;
         public int selectedQty;
     }
@@ -110,10 +116,35 @@ public class ShopManager : MonoBehaviour
 
     private void Update()
     {
-        if (!isShopOpen || !CanSellHere || refreshTimerText == null) return;
+        if (!isShopOpen) return;
+
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            CloseShopFromEscape();
+            return;
+        }
+
+        if (!CanSellHere || refreshTimerText == null) return;
         if (Time.unscaledTime < nextTimerUpdate) return;
         nextTimerUpdate = Time.unscaledTime + 1f;
         UpdateRefreshTimerLabel();
+    }
+
+    public void CloseShopFromEscape()
+    {
+        if (confirmModalRoot != null && confirmModalRoot.activeSelf)
+        {
+            HideConfirmModal();
+            return;
+        }
+
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = 0f;
+            canvasGroup.interactable = false;
+            canvasGroup.blocksRaycasts = false;
+        }
+        ToggleShop(false);
     }
 
     private void HandleInventoryChanged()
@@ -314,7 +345,8 @@ public class ShopManager : MonoBehaviour
     public void SellItem(ItemSO itemSO)
     {
         if (!CanSellHere || itemSO == null || itemSO.isQuestItem) return;
-        if (InventoryManager.ResolveCategory(itemSO) != ItemCategory.Material) return;
+        ItemCategory c = InventoryManager.ResolveCategory(itemSO);
+        if (c != ItemCategory.Material && c != ItemCategory.Weapon && c != ItemCategory.Gear) return;
         if (inventoryManager == null)
             inventoryManager = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
         if (inventoryManager == null) return;
@@ -327,6 +359,7 @@ public class ShopManager : MonoBehaviour
     public void FocusMerchantItem(ItemSO itemSO)
     {
         if (!isShopOpen || !CanSellHere || itemSO == null) return;
+        SyncOwnedEquippableMerchantRows();
         for (int i = 0; i < merchantRows.Count; i++)
         {
             MerchantRowUI r = merchantRows[i];
@@ -365,7 +398,12 @@ public class ShopManager : MonoBehaviour
         }
     }
 
-    private int GetMaxSellableToday(ItemSO item)
+    private static bool CountsTowardDailyCap(ItemSO item)
+    {
+        return item != null && !item.IsEquippable;
+    }
+
+    private int GetMaxSellableToday(ItemSO item, MerchantRowUI excludeRowForBudget = null)
     {
         if (item == null || item.isQuestItem || item.isGold || item.EffectiveSellPrice <= 0)
             return 0;
@@ -376,7 +414,30 @@ public class ShopManager : MonoBehaviour
         int owned = inventoryManager != null ? inventoryManager.GetItemQuantity(item) : 0;
         if (owned <= 0) return 0;
 
+        // Weapons & Gear sell freely to Merchants WITHOUT counting toward the 20 G/day Global Material Cap!
+        if (!CountsTowardDailyCap(item))
+            return owned;
+
         GameCycleManager gcm = GameCycleManager.EnsureInstance();
+        if (gcm.useGlobalMerchantGoldCap)
+        {
+            gcm.GetGlobalMerchantGoldBudget(out int remGold, out _, out _);
+            int otherGold = 0;
+            if (excludeRowForBudget != null)
+            {
+                for (int i = 0; i < merchantRows.Count; i++)
+                {
+                    MerchantRowUI other = merchantRows[i];
+                    if (other == null || other == excludeRowForBudget || !other.isChecked || other.item == null) continue;
+                    if (!CountsTowardDailyCap(other.item)) continue;
+                    otherGold += Mathf.Max(0, other.selectedQty) * other.item.EffectiveSellPrice;
+                }
+            }
+            int availGold = Mathf.Max(0, remGold - otherGold);
+            int maxByGold = availGold / Mathf.Max(1, item.EffectiveSellPrice);
+            return Mathf.Max(0, Mathf.Min(owned, maxByGold));
+        }
+
         gcm.GetMerchantItemLimit(ActiveMerchantId, item, out int remaining, out _, out _);
         return Mathf.Max(0, Mathf.Min(owned, remaining));
     }
@@ -541,6 +602,10 @@ public class ShopManager : MonoBehaviour
         csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         sr.content = cntRt;
 
+        merchantListContent = contentGo.transform;
+        cachedMerchantFont = font;
+        cachedMerchantOutline = outlineMat;
+
         List<ItemSO> catalog = ResolveBuybackMaterials();
         merchantRows.Clear();
         for (int i = 0; i < catalog.Count; i++)
@@ -620,9 +685,8 @@ public class ShopManager : MonoBehaviour
 
     private MerchantRowUI CreateMerchantRow(Transform parent, ItemSO mat, TMP_FontAsset font, Material outlineMat)
     {
-        MerchantRowUI ui = new MerchantRowUI { item = mat };
-
         GameObject rowGo = CreateUiChild(parent, "MerchantRow_" + mat.itemName);
+        MerchantRowUI ui = new MerchantRowUI { item = mat, rowRoot = rowGo, isEquippableNoCap = mat.IsEquippable };
         LayoutElement le = rowGo.AddComponent<LayoutElement>();
         le.preferredHeight = 92f;
         le.minHeight = 92f;
@@ -661,8 +725,8 @@ public class ShopManager : MonoBehaviour
 
         // Name (x=134..334)
         TMP_Text nameTxt = CreateLabel(
-            rowGo.transform, "Name", mat.itemName.ToUpperInvariant(), 25f,
-            Color.white, TextAlignmentOptions.MidlineLeft, font, outlineMat);
+            rowGo.transform, "Name", mat.itemName.ToUpperInvariant(), 23f,
+            mat.IsEquippable ? mat.GetRarityColor() : Color.white, TextAlignmentOptions.MidlineLeft, font, outlineMat);
         nameTxt.enableAutoSizing = true;
         nameTxt.fontSizeMin = 18f;
         nameTxt.fontSizeMax = 25f;
@@ -831,8 +895,13 @@ public class ShopManager : MonoBehaviour
         {
             MerchantRowUI r = merchantRows[i];
             if (r == null) continue;
-            int maxSell = GetMaxSellableToday(r.item);
-            if (anyEligibleUnchecked && maxSell > 0)
+            if (!anyEligibleUnchecked)
+            {
+                r.isChecked = false;
+                continue;
+            }
+            int maxSell = GetMaxSellableToday(r.item, r);
+            if (maxSell > 0)
             {
                 r.isChecked = true;
                 if (r.selectedQty <= 0) r.selectedQty = maxSell;
@@ -841,6 +910,7 @@ public class ShopManager : MonoBehaviour
             else
             {
                 r.isChecked = false;
+                r.selectedQty = 0;
             }
         }
 
@@ -850,7 +920,7 @@ public class ShopManager : MonoBehaviour
     private void OnRowCheckboxClicked(MerchantRowUI row)
     {
         if (row == null) return;
-        int maxSell = GetMaxSellableToday(row.item);
+        int maxSell = GetMaxSellableToday(row.item, row);
         if (maxSell <= 0) return;
 
         if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
@@ -864,7 +934,7 @@ public class ShopManager : MonoBehaviour
     private void AdjustRowQty(MerchantRowUI row, int delta)
     {
         if (row == null) return;
-        int maxSell = GetMaxSellableToday(row.item);
+        int maxSell = GetMaxSellableToday(row.item, row);
         if (maxSell <= 0) return;
 
         if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
@@ -877,7 +947,7 @@ public class ShopManager : MonoBehaviour
     private void OnRowQtyInputChanged(MerchantRowUI row, string rawText)
     {
         if (row == null || row.qtyInput == null) return;
-        int maxSell = GetMaxSellableToday(row.item);
+        int maxSell = GetMaxSellableToday(row.item, row);
         if (maxSell <= 0)
         {
             row.selectedQty = 0;
@@ -908,7 +978,7 @@ public class ShopManager : MonoBehaviour
     private void OnRowQtyInputEndEdit(MerchantRowUI row, string rawText)
     {
         if (row == null) return;
-        int maxSell = GetMaxSellableToday(row.item);
+        int maxSell = GetMaxSellableToday(row.item, row);
         if (maxSell <= 0)
         {
             row.selectedQty = 0;
@@ -934,16 +1004,28 @@ public class ShopManager : MonoBehaviour
         totalGold = 0;
         var list = new List<PendingSaleEntry>();
 
+        GameCycleManager gcm = GameCycleManager.EnsureInstance();
+        int globalRem = int.MaxValue;
+        if (gcm.useGlobalMerchantGoldCap)
+            gcm.GetGlobalMerchantGoldBudget(out globalRem, out _, out _);
+
+        int cappedGoldUsed = 0;
         for (int i = 0; i < merchantRows.Count; i++)
         {
             MerchantRowUI r = merchantRows[i];
             if (r == null || !r.isChecked || r.item == null) continue;
 
             int maxSell = GetMaxSellableToday(r.item);
+            int unitPrice = Mathf.Max(1, r.item.EffectiveSellPrice);
+            bool usesCap = gcm.useGlobalMerchantGoldCap && CountsTowardDailyCap(r.item);
+            if (usesCap)
+                maxSell = Mathf.Min(maxSell, Mathf.Max(0, globalRem - cappedGoldUsed) / unitPrice);
+
             int qty = Mathf.Clamp(r.selectedQty, 0, maxSell);
             if (qty <= 0) continue;
 
-            int sub = qty * r.item.EffectiveSellPrice;
+            int sub = qty * unitPrice;
+            if (usesCap) cappedGoldUsed += sub;
             list.Add(new PendingSaleEntry { item = r.item, qty = qty, subtotalGold = sub });
             totalItems += qty;
             totalGold += sub;
@@ -1002,7 +1084,8 @@ public class ShopManager : MonoBehaviour
             PendingSaleEntry e = pending[i];
             if (inventoryManager.TrySellItemQuantity(e.item, e.qty, out int earned))
             {
-                gcm.RecordMerchantItemSold(ActiveMerchantId, e.item, e.qty);
+                if (CountsTowardDailyCap(e.item))
+                    gcm.RecordMerchantItemSold(ActiveMerchantId, e.item, e.qty);
                 soldItemsTotal += e.qty;
                 earnedGoldTotal += earned;
             }
@@ -1023,6 +1106,35 @@ public class ShopManager : MonoBehaviour
         RefreshMerchantUI();
     }
 
+    private void SyncOwnedEquippableMerchantRows()
+    {
+        if (merchantListContent == null || inventoryManager == null) return;
+        List<ItemSO> ownedEquip = inventoryManager.GetDistinctOwnedEquippables();
+
+        // Ensure a row exists for each owned unequipped Weapon / Gear
+        for (int i = 0; i < ownedEquip.Count; i++)
+        {
+            ItemSO eq = ownedEquip[i];
+            if (eq == null || eq.EffectiveSellPrice <= 0) continue;
+            bool exists = false;
+            for (int r = 0; r < merchantRows.Count; r++)
+            {
+                if (merchantRows[r] != null && merchantRows[r].item == eq) { exists = true; break; }
+            }
+            if (!exists)
+                merchantRows.Add(CreateMerchantRow(merchantListContent, eq, cachedMerchantFont, cachedMerchantOutline));
+        }
+
+        // Hide equippable rows once sold out (owned == 0) so the list stays clean
+        for (int r = 0; r < merchantRows.Count; r++)
+        {
+            MerchantRowUI row = merchantRows[r];
+            if (row == null || !row.isEquippableNoCap || row.rowRoot == null) continue;
+            int owned = inventoryManager.GetItemQuantity(row.item);
+            row.rowRoot.SetActive(owned > 0);
+        }
+    }
+
     private void RefreshMerchantUI()
     {
         if (merchantOverlayRoot == null) return;
@@ -1030,6 +1142,7 @@ public class ShopManager : MonoBehaviour
         if (inventoryManager == null)
             inventoryManager = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
 
+        SyncOwnedEquippableMerchantRows();
         GameCycleManager gcm = GameCycleManager.EnsureInstance();
 
         if (merchantTitleText != null)
@@ -1077,18 +1190,34 @@ public class ShopManager : MonoBehaviour
 
             if (r.limitText != null)
             {
-                r.limitText.text = remaining > 0
-                    ? "LEFT: " + remaining + "/" + dailyLimit
-                    : "MAXED 0/" + dailyLimit;
-                r.limitText.color = remaining > 0
-                    ? new Color(0.56f, 0.92f, 1.00f, 1f)
-                    : new Color(1.00f, 0.46f, 0.44f, 1f);
+                if (!CountsTowardDailyCap(r.item))
+                {
+                    r.limitText.text = "NO CAP";
+                    r.limitText.color = new Color(0.45f, 0.94f, 0.58f, 1f);
+                }
+                else if (gcm.useGlobalMerchantGoldCap)
+                {
+                    r.limitText.text = remaining > 0 ? ("UP TO " + remaining) : "CAP 0G";
+                    r.limitText.color = remaining > 0
+                        ? new Color(0.56f, 0.92f, 1.00f, 1f)
+                        : new Color(0.62f, 0.64f, 0.70f, 0.85f);
+                }
+                else
+                {
+                    r.limitText.text = remaining > 0
+                        ? "LEFT: " + remaining + "/" + dailyLimit
+                        : "MAXED 0/" + dailyLimit;
+                    r.limitText.color = remaining > 0
+                        ? new Color(0.56f, 0.92f, 1.00f, 1f)
+                        : new Color(1.00f, 0.46f, 0.44f, 1f);
+                }
             }
 
             if (r.checkBtn != null) r.checkBtn.interactable = canInteract;
             if (r.checkFill != null) r.checkFill.enabled = canInteract && r.isChecked;
             if (r.minusBtn != null) r.minusBtn.interactable = canInteract && r.selectedQty > 0;
-            if (r.plusBtn != null) r.plusBtn.interactable = canInteract && r.selectedQty < maxSell;
+            int rowBudgetMax = GetMaxSellableToday(r.item, r);
+            if (r.plusBtn != null) r.plusBtn.interactable = canInteract && r.selectedQty < rowBudgetMax;
             if (r.qtyInput != null)
             {
                 r.qtyInput.interactable = canInteract;
@@ -1165,7 +1294,18 @@ public class ShopManager : MonoBehaviour
     {
         if (refreshTimerText == null) return;
         GameCycleManager gcm = GameCycleManager.EnsureInstance();
-        refreshTimerText.text = "LIMITS RESET IN " + gcm.GetFormattedTimeUntilRefresh();
+        if (gcm.useGlobalMerchantGoldCap)
+        {
+            gcm.GetGlobalMerchantGoldBudget(out int remG, out int capG, out _);
+            refreshTimerText.text = "GLOBAL CAP: " + remG + "/" + capG + "G  |  RESETS " + gcm.GetFormattedTimeUntilRefresh();
+            refreshTimerText.color = remG <= 0
+                ? new Color(1.00f, 0.42f, 0.40f, 1f)
+                : new Color(0.76f, 0.90f, 1.00f, 1f);
+        }
+        else
+        {
+            refreshTimerText.text = "LIMITS RESET IN " + gcm.GetFormattedTimeUntilRefresh();
+        }
     }
 
     private List<ItemSO> ResolveBuybackMaterials()

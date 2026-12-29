@@ -113,9 +113,20 @@ public class NPC_Movement : MonoBehaviour
         if (Vector2.Distance(currentPos, lastProgressPos) < 0.04f)
         {
             stuckTimer += dt;
-            if (stuckTimer >= stuckRecoverySeconds * 0.5f && stuckTimer - dt < stuckRecoverySeconds * 0.5f)
+            if (stuckTimer >= stuckRecoverySeconds * 0.45f && stuckTimer - dt < stuckRecoverySeconds * 0.45f)
             {
-                RequestPathToTarget();
+                Grid2DPathfinder pfAlt = usePathfinding ? Grid2DPathfinder.Instance : null;
+                if (pfAlt != null)
+                {
+                    Vector2 ahead = (target - currentPos).normalized;
+                    pathIndex = 0;
+                    repathTimer = 1.25f;
+                    pfAlt.TryFindSmartAlternatePath(currentPos, target, currentPos + ahead * 0.55f, Grid2DPathfinder.IsTransformElevated(transform), activePath);
+                }
+                else
+                {
+                    RequestPathToTarget();
+                }
             }
             else if (stuckTimer >= stuckRecoverySeconds)
             {
@@ -182,15 +193,7 @@ public class NPC_Movement : MonoBehaviour
         if (dir.sqrMagnitude <= 0.0001f) return Vector2.zero;
         dir.Normalize();
 
-        if (!pf.HasClearLineOfSight(currentPos, currentPos + dir * 0.55f, isElevated, 0.20f))
-        {
-            Vector2 leftSlide = RotateDir(dir, 45f);
-            Vector2 rightSlide = RotateDir(dir, -45f);
-            if (pf.HasClearLineOfSight(currentPos, currentPos + leftSlide * 0.60f, isElevated, 0.18f)) return leftSlide;
-            if (pf.HasClearLineOfSight(currentPos, currentPos + rightSlide * 0.60f, isElevated, 0.18f)) return rightSlide;
-        }
-
-        return dir;
+        return pf.ApplyCornerSlideFeelers(currentPos, dir, isElevated, 0.65f, 0.22f);
     }
 
     private void RequestPathToTarget()

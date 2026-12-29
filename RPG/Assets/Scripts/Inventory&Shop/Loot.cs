@@ -59,6 +59,18 @@ public class Loot : MonoBehaviour
             sr.sprite = itemSO.icon;
             this.name = itemSO.itemName;
 
+            // Clamp world visual size so high-res item sheet icons never spawn giant on the ground
+            if (sr.sprite != null)
+            {
+                Vector2 sz = sr.sprite.bounds.size;
+                float maxDim = Mathf.Max(sz.x, sz.y);
+                if (maxDim > 0.72f)
+                {
+                    float s = 0.72f / maxDim;
+                    transform.localScale = new Vector3(s, s, 1f);
+                }
+            }
+
             GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
             SpriteRenderer playerSR = playerObj != null ? playerObj.GetComponent<SpriteRenderer>() : null;
             if (playerSR != null)

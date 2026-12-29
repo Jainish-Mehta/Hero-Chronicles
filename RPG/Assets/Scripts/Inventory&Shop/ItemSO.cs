@@ -23,6 +23,15 @@ public enum EquipmentSlotType
     Crown = 8
 }
 
+public enum ItemRarity
+{
+    Common = 0,     // Steel  (#9BA7B4)
+    Uncommon = 1,   // Green  (#2ECC71)
+    Rare = 2,       // Blue   (#3B9EFF)
+    Epic = 3,       // Pink   (#F252B8)
+    Legendary = 4   // Yellow (#FFD700)
+}
+
 [CreateAssetMenu(fileName = "NewItem", menuName = "Dungeon/Item")]
 public class ItemSO : ScriptableObject
 {
@@ -37,6 +46,7 @@ public class ItemSO : ScriptableObject
     [Header("Classification & Economy")]
     public ItemCategory category = ItemCategory.Consumable;
     public EquipmentSlotType equipSlot = EquipmentSlotType.None;
+    public ItemRarity rarity = ItemRarity.Common;
     public int buyPrice;
     public int sellPrice;
     public bool isQuestItem;
@@ -44,8 +54,10 @@ public class ItemSO : ScriptableObject
     public string regionTag = "";
 
     [Header("Health & Flat Combat Stats")]
-    [Tooltip("Instant Health restored when consumed (strictly capped at Max Health).")]
+    [Tooltip("Instant flat Health restored when consumed (strictly capped at Max Health).")]
     public int currentHealth;
+    [Tooltip("Bonus instant Heal equal to % of StatsManager.baseMaxHealth (e.g. 12 = +12% Base HP).")]
+    public float healBaseHpPercent;
     [Tooltip("Max Health bonus (active while equipped on Gear, or timed buff on Consumables).")]
     public int maxHealth;
     [Tooltip("Legacy flat speed field (prefer speedBoostPercent).")]
@@ -106,6 +118,108 @@ public class ItemSO : ScriptableObject
         }
     }
 
+    public const int RarityAscendMergeThreshold = 15; // +15 merges (+75% stats) -> ascends +1 Rarity Grade!
+
+    public ItemRarity GetEffectiveRarity(int enhanceLevel)
+    {
+        if (!IsEquippable || enhanceLevel < RarityAscendMergeThreshold)
+            return rarity;
+
+        int nextGrade = Mathf.Min((int)ItemRarity.Legendary, (int)rarity + 1);
+        return (ItemRarity)nextGrade;
+    }
+
+    public bool CanAscendRarity() => IsEquippable && rarity < ItemRarity.Legendary;
+    public ItemRarity GetNextAscendedRarity() => (ItemRarity)Mathf.Min((int)ItemRarity.Legendary, (int)rarity + 1);
+
+    public string GetRarityDisplayName() => GetRarityDisplayName(rarity);
+    public string GetRarityColorHex() => GetRarityColorHex(rarity);
+    public Color GetRarityColor() => GetRarityColor(rarity);
+
+    public string GetRarityDisplayName(int enhanceLevel) => GetRarityDisplayName(GetEffectiveRarity(enhanceLevel));
+    public string GetRarityColorHex(int enhanceLevel) => GetRarityColorHex(GetEffectiveRarity(enhanceLevel));
+    public Color GetRarityColor(int enhanceLevel) => GetRarityColor(GetEffectiveRarity(enhanceLevel));
+
+    public static string GetRarityDisplayName(ItemRarity r)
+    {
+        switch (r)
+        {
+            case ItemRarity.Uncommon:  return "UNCOMMON";
+            case ItemRarity.Rare:      return "RARE";
+            case ItemRarity.Epic:      return "EPIC";
+            case ItemRarity.Legendary: return "LEGENDARY";
+            default:                   return "COMMON";
+        }
+    }
+
+    public static string GetRarityColorHex(ItemRarity r)
+    {
+        switch (r)
+        {
+            case ItemRarity.Uncommon:  return "#2ECC71"; // Emerald Green
+            case ItemRarity.Rare:      return "#3B9EFF"; // Sapphire Blue
+            case ItemRarity.Epic:      return "#F252B8"; // Vivid Rose-Pink
+            case ItemRarity.Legendary: return "#FFD700"; // Loot Gold / Yellow
+            default:                   return "#9BA7B4"; // Brushed Steel
+        }
+    }
+
+    public static Color GetRarityColor(ItemRarity r)
+    {
+        switch (r)
+        {
+            case ItemRarity.Uncommon:  return new Color(0.18f, 0.80f, 0.44f, 1f);
+            case ItemRarity.Rare:      return new Color(0.23f, 0.62f, 1.00f, 1f);
+            case ItemRarity.Epic:      return new Color(0.95f, 0.32f, 0.72f, 1f);
+            case ItemRarity.Legendary: return new Color(1.00f, 0.84f, 0.00f, 1f);
+            default:                   return new Color(0.61f, 0.65f, 0.71f, 1f);
+        }
+    }
+
+    public const int MaxEnhanceLevel = 19; // 1 base + 19 merged copies = 20 total pieces = +100% ALL stats
+
+    public static int GetEnhanceBonusPercent(int enhanceLevel)
+    {
+        int clamped = Mathf.Clamp(enhanceLevel, 0, MaxEnhanceLevel);
+        if (clamped <= 0) return 0;
+        if (clamped >= MaxEnhanceLevel) return 100;
+        return clamped * 5;
+    }
+
+    public static float GetEnhanceMultiplier(int enhanceLevel)
+    {
+        return 1f + (GetEnhanceBonusPercent(enhanceLevel) / 100f);
+    }
+
+    private static int ScaleIntStat(int baseVal, int enhanceLevel)
+    {
+        if (baseVal == 0 || enhanceLevel <= 0) return baseVal;
+        return Mathf.FloorToInt((baseVal * GetEnhanceMultiplier(enhanceLevel)) + 0.5f);
+    }
+
+    private static float ScaleFloatStat(float baseVal, int enhanceLevel)
+    {
+        if (Mathf.Abs(baseVal) < 0.0001f || enhanceLevel <= 0) return baseVal;
+        return baseVal * GetEnhanceMultiplier(enhanceLevel);
+    }
+
+    public int GetScaledDamage(int enhanceLevel) => IsEquippable ? ScaleIntStat(damage, enhanceLevel) : damage;
+    public int GetScaledMaxHealth(int enhanceLevel) => IsEquippable ? ScaleIntStat(maxHealth, enhanceLevel) : maxHealth;
+    public int GetScaledDefence(int enhanceLevel) => IsEquippable ? ScaleIntStat(defence, enhanceLevel) : defence;
+    public float GetScaledSpeedPercent(int enhanceLevel) => IsEquippable ? ScaleFloatStat(speedBoostPercent, enhanceLevel) : speedBoostPercent;
+    public float GetScaledCritChance(int enhanceLevel) => IsEquippable ? ScaleFloatStat(critChance, enhanceLevel) : critChance;
+    public float GetScaledCritDamage(int enhanceLevel) => IsEquippable ? ScaleFloatStat(critDamage, enhanceLevel) : critDamage;
+    public float GetScaledStunTime(int enhanceLevel) => IsEquippable ? ScaleFloatStat(stunTime, enhanceLevel) : stunTime;
+    public float GetScaledHpRegen(int enhanceLevel) => IsEquippable ? ScaleFloatStat(hpRegen, enhanceLevel) : hpRegen;
+
+    public int ComputeHealAmount(int playerBaseMaxHealth)
+    {
+        int pctPart = healBaseHpPercent > 0.001f
+            ? Mathf.FloorToInt((Mathf.Max(1, playerBaseMaxHealth) * (healBaseHpPercent / 100f)) + 0.5f)
+            : 0;
+        return Mathf.Max(0, currentHealth) + pctPart;
+    }
+
     public string GetSlotDisplayName()
     {
         switch (equipSlot)
@@ -137,42 +251,59 @@ public class ItemSO : ScriptableObject
         return $"{seconds:0.#}s";
     }
 
-    public List<string> BuildStatLines(bool richColor)
+    public List<string> BuildStatLines(bool richColor) => BuildStatLines(richColor, 0);
+
+    public List<string> BuildStatLines(bool richColor, int enhanceLevel)
     {
         var lines = new List<string>();
         string durText = duration > 0f ? $" ({FormatDurationLabel(duration)})" : "";
 
-        if (currentHealth > 0)
+        int sMaxHp = GetScaledMaxHealth(enhanceLevel);
+        int sDmg   = GetScaledDamage(enhanceLevel);
+        int sDef   = GetScaledDefence(enhanceLevel);
+        float sSpd = GetScaledSpeedPercent(enhanceLevel);
+        float sReg = GetScaledHpRegen(enhanceLevel);
+        float sCc  = GetScaledCritChance(enhanceLevel);
+        float sCd  = GetScaledCritDamage(enhanceLevel);
+        float sStn = GetScaledStunTime(enhanceLevel);
+
+        if (currentHealth > 0 && healBaseHpPercent > 0.001f)
+            lines.Add(Wrap(richColor, "#6EFF9A", $"+{currentHealth} + {healBaseHpPercent:0.#}% Base HP Heal"));
+        else if (currentHealth > 0)
             lines.Add(Wrap(richColor, "#6EFF9A", $"+{currentHealth} Heal"));
-        if (maxHealth != 0)
-            lines.Add(Wrap(richColor, "#6EFF9A", $"+{maxHealth} Max Health{durText}"));
-        if (damage != 0)
-            lines.Add(Wrap(richColor, "#FFD966", $"+{damage} Damage{durText}"));
+        else if (healBaseHpPercent > 0.001f)
+            lines.Add(Wrap(richColor, "#6EFF9A", $"+{healBaseHpPercent:0.#}% Base HP Heal"));
+        if (sMaxHp != 0)
+            lines.Add(Wrap(richColor, "#6EFF9A", $"+{sMaxHp} Max Health{durText}"));
+        if (sDmg != 0)
+            lines.Add(Wrap(richColor, "#FFD966", $"+{sDmg} Damage{durText}"));
         if (damageBoostPercent > 0f)
             lines.Add(Wrap(richColor, "#FFD966", $"+{damageBoostPercent:0.#}% Damage{durText}"));
-        if (defence != 0)
-            lines.Add(Wrap(richColor, "#9BD4FF", $"+{defence} Defence{durText}"));
-        if (speedBoostPercent > 0f)
-            lines.Add(Wrap(richColor, "#7CE8FF", $"+{speedBoostPercent:0.#}% Move Speed{durText}"));
+        if (sDef != 0)
+            lines.Add(Wrap(richColor, "#9BD4FF", $"+{sDef} Defence{durText}"));
+        if (sSpd > 0f)
+            lines.Add(Wrap(richColor, "#7CE8FF", $"+{sSpd:0.#}% Move Speed{durText}"));
         else if (speed != 0)
             lines.Add(Wrap(richColor, "#7CE8FF", $"+{speed} Move Speed{durText}"));
-        if (hpRegen > 0f)
-            lines.Add(Wrap(richColor, "#8CFFBA", $"+{hpRegen:0.##}/s Health Regen{durText}"));
+        if (sReg > 0f)
+            lines.Add(Wrap(richColor, "#8CFFBA", $"+{sReg:0.##}/s Health Regen{durText}"));
         if (regenBoostPercent > 0f)
             lines.Add(Wrap(richColor, "#8CFFBA", $"+{regenBoostPercent:0.#}% Health Regen{durText}"));
-        if (critChance > 0f)
-            lines.Add(Wrap(richColor, "#FFB86C", $"+{critChance:0.#}% Crit Chance{durText}"));
-        if (critDamage > 0f)
-            lines.Add(Wrap(richColor, "#FFB86C", $"+{critDamage:0.#}% Crit Damage{durText}"));
-        if (stunTime > 0f)
-            lines.Add(Wrap(richColor, "#E0B3FF", $"+{stunTime:0.##}s Stun{durText}"));
+        if (sCc > 0f)
+            lines.Add(Wrap(richColor, "#FFB86C", $"+{sCc:0.#}% Crit Chance{durText}"));
+        if (sCd > 0f)
+            lines.Add(Wrap(richColor, "#FFB86C", $"+{sCd:0.#}% Crit Damage{durText}"));
+        if (sStn > 0f)
+            lines.Add(Wrap(richColor, "#E0B3FF", $"+{sStn:0.##}s Stun{durText}"));
 
         return lines;
     }
 
-    public string BuildStatsSummary(bool richColor = true)
+    public string BuildStatsSummary(bool richColor = true) => BuildStatsSummary(richColor, 0);
+
+    public string BuildStatsSummary(bool richColor, int enhanceLevel)
     {
-        List<string> lines = BuildStatLines(richColor);
+        List<string> lines = BuildStatLines(richColor, enhanceLevel);
         if (lines.Count == 0)
         {
             if (isQuestItem) return "Quest Item (cannot be sold or dropped).";

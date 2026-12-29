@@ -45,6 +45,7 @@ public class UIManager : MonoBehaviour
     private bool hasUiPause;
     private bool hasShopPause;
     private bool isShopOpen;
+    private ShopManager activeShopManager;
 
     private CanvasGroup characterSwitchCanvasGroup;
     private CanvasGroup gameUiCanvasGroup;
@@ -137,6 +138,7 @@ public class UIManager : MonoBehaviour
     private void HandleShopStateChanged(ShopManager shop, bool open)
     {
         isShopOpen = open;
+        activeShopManager = open ? shop : null;
 
         if (open)
         {
@@ -237,7 +239,11 @@ public class UIManager : MonoBehaviour
 
     public void ToggleMainMenu()
     {
-        if (isShopOpen) return;
+        if (isShopOpen)
+        {
+            CloseActiveShopIfOpen();
+            return;
+        }
 
         if (hasUiPause || hasExternalQuestPause || isMenuActive)
         {
@@ -246,6 +252,26 @@ public class UIManager : MonoBehaviour
         }
 
         ToggleSettingsMenu();
+    }
+
+    public void CloseActiveShopIfOpen()
+    {
+        if (!isShopOpen) return;
+        ShopManager sm = activeShopManager != null
+            ? activeShopManager
+            : FindAnyObjectByType<ShopManager>(FindObjectsInactive.Include);
+        if (sm != null)
+        {
+            sm.CloseShopFromEscape();
+        }
+        else
+        {
+            isShopOpen = false;
+            SetMenuState(bagMenu, false);
+            ApplyBagFullMapLayout();
+            EnsureShopUnpaused();
+            SetHudVisible(true);
+        }
     }
 
     public void OpenQuestPanelExternal()
@@ -266,6 +292,12 @@ public class UIManager : MonoBehaviour
 
     public void CloseAllMenus()
     {
+        if (isShopOpen)
+        {
+            CloseActiveShopIfOpen();
+            return;
+        }
+
         SetMenuState(menuBar, false);
         HideAllModalPanels();
 
@@ -273,9 +305,7 @@ public class UIManager : MonoBehaviour
         hasExternalQuestPause = false;
         UpdateToggleSprite(false);
 
-        if (!isShopOpen)
-            SetHudVisible(true);
-
+        SetHudVisible(true);
         EnsureUnpaused();
     }
 
@@ -324,16 +354,19 @@ public class UIManager : MonoBehaviour
             bagSlotsInsetRect.offsetMax = new Vector2(-14f, hasEquipBar ? -340f : -206f);
         }
 
-        if (bagSlotsGrid != null)
+        InventoryManager invFull = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
+        GridLayoutGroup activeGridFull = (invFull != null && invFull.ActiveBagGrid != null) ? invFull.ActiveBagGrid : bagSlotsGrid;
+        if (activeGridFull != null)
         {
             bool hasEquipBar = equippedGearBarObj != null;
-            bagSlotsGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            bagSlotsGrid.constraintCount = 4;
-            bagSlotsGrid.cellSize = hasEquipBar ? new Vector2(174f, 174f) : new Vector2(210f, 210f);
-            bagSlotsGrid.spacing = hasEquipBar ? new Vector2(26f, 20f) : new Vector2(28f, 28f);
-            bagSlotsGrid.padding = hasEquipBar ? new RectOffset(28, 28, 18, 18) : new RectOffset(32, 32, 32, 32);
-            bagSlotsGrid.childAlignment = TextAnchor.MiddleCenter;
+            activeGridFull.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            activeGridFull.constraintCount = 4;
+            activeGridFull.cellSize = hasEquipBar ? new Vector2(174f, 174f) : new Vector2(210f, 210f);
+            activeGridFull.spacing = hasEquipBar ? new Vector2(26f, 20f) : new Vector2(28f, 28f);
+            activeGridFull.padding = hasEquipBar ? new RectOffset(28, 28, 18, 24) : new RectOffset(32, 32, 24, 24);
+            activeGridFull.childAlignment = TextAnchor.UpperCenter;
         }
+        if (invFull != null) invFull.ResetScrollToTop();
 
         if (bagInspector != null)
             bagInspector.SetInspectorVisible(true);
@@ -375,15 +408,18 @@ public class UIManager : MonoBehaviour
             bagSlotsInsetRect.offsetMax = new Vector2(-26f, bagTabBarRect != null ? -166f : -120f);
         }
 
-        if (bagSlotsGrid != null)
+        InventoryManager invDock = FindAnyObjectByType<InventoryManager>(FindObjectsInactive.Include);
+        GridLayoutGroup activeGridDock = (invDock != null && invDock.ActiveBagGrid != null) ? invDock.ActiveBagGrid : bagSlotsGrid;
+        if (activeGridDock != null)
         {
-            bagSlotsGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            bagSlotsGrid.constraintCount = 3;
-            bagSlotsGrid.cellSize = new Vector2(102f, 102f);
-            bagSlotsGrid.spacing = new Vector2(12f, 14f);
-            bagSlotsGrid.padding = new RectOffset(10, 10, 12, 12);
-            bagSlotsGrid.childAlignment = TextAnchor.MiddleCenter;
+            activeGridDock.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            activeGridDock.constraintCount = 3;
+            activeGridDock.cellSize = new Vector2(102f, 102f);
+            activeGridDock.spacing = new Vector2(12f, 14f);
+            activeGridDock.padding = new RectOffset(10, 10, 12, 20);
+            activeGridDock.childAlignment = TextAnchor.UpperCenter;
         }
+        if (invDock != null) invDock.ResetScrollToTop();
 
         if (bagInspector != null)
             bagInspector.SetInspectorVisible(false);

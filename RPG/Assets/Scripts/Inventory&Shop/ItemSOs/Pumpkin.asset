@@ -13,18 +13,21 @@ MonoBehaviour:
   m_Name: Pumpkin
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Pumpkin
-  itemDescription: Ripe island pumpkin. Useful for village errands or sold to a material merchant.
+  itemDescription: Ripe island pumpkin. Useful for village errands or sold to a material
+    merchant.
   icon: {fileID: 8389134475083476877, guid: e1c29138ca5a0264d983c29fb3e99586, type: 3}
   isUsable: 0
   isGold: 0
   stackLimit: 2000
   category: 3
   equipSlot: 0
+  rarity: 0
   buyPrice: 0
   sellPrice: 2
   isQuestItem: 0
   regionTag: 
   currentHealth: 0
+  healBaseHpPercent: 0
   maxHealth: 0
   speed: 0
   damage: 0

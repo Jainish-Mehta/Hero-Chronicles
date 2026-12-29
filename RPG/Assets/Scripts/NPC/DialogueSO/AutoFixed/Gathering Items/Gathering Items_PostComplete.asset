@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
   - actor: {fileID: 11400000, guid: c3da93869ec6b7243b9e065048de735b, type: 2}
-    text: Thanks again for your help with Gathering Items, traveler!
+    text: Thanks again for bringing provisions for the watch, traveler!
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []

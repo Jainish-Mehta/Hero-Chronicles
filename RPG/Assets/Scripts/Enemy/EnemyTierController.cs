@@ -26,7 +26,7 @@ public class EnemyTierController : MonoBehaviour
     public int baseLv1Health = 24;
     public int healthPerPlayerLevel = 5;
     public int baseLv1Damage = 3;
-    public float damagePerPlayerLevel = 0.6f;
+    public float damagePerPlayerLevel = 0.45f;
     public int baseLv1Exp = 3;
     public float expPerPlayerLevel = 0.5f;
 
@@ -203,7 +203,7 @@ public class EnemyTierController : MonoBehaviour
 
         if (tier != EnemyTier.Normal && useWorldBracketForElitesAndBosses && scaleWithPlayerLevel)
         {
-            // Genshin-style bracket leveling:
+            // V2.1 World-Bracket Scaling:
             // Player Lv.1-10 -> Lv.20 | Lv.11-20 -> Lv.40 | Lv.21-30 -> Lv.60 ...
             int bracketIdx = ComputeWorldBracketIndex(playerLvl, playerLevelsPerBracket);
             int bracketNum = bracketIdx + 1;
@@ -211,27 +211,41 @@ public class EnemyTierController : MonoBehaviour
 
             if (tier == EnemyTier.Elite)
             {
-                // Tuned Elite curve: Lv.20 = 82 HP / 6 Dmg, Lv.40 = 160 HP / 12 Dmg, Lv.60 = 250 HP / 18 Dmg
-                finalHp = Mathf.Max(20, Mathf.RoundToInt(16f + scaledLevel * 3.0f + scaledLevel * scaledLevel * 0.015f));
-                finalDmg = Mathf.Max(4, Mathf.RoundToInt(scaledLevel * 0.30f));
-                finalExp = Mathf.Max(5, Mathf.RoundToInt(8f + scaledLevel * 0.35f));
+                int baseEliteHp  = Mathf.Max(20, Mathf.RoundToInt(16f + scaledLevel * 3.0f + scaledLevel * scaledLevel * 0.015f));
+                int baseEliteDmg = Mathf.Max(4, Mathf.RoundToInt(scaledLevel * 0.30f));
+                float hpMult  = bracketNum == 1 ? 1.5f : (bracketNum == 2 ? 2.0f : 2.4f);
+                float dmgMult = bracketNum == 1 ? 1.5f : (bracketNum == 2 ? 2.0f : 2.2f);
+
+                // V2.1 Elite: Lv.20 = 123/9 (28 EXP), Lv.40 = 320/24 (55 EXP), Lv.60 = 600/40 (95 EXP)
+                finalHp  = Mathf.Max(20, Mathf.FloorToInt(baseEliteHp * hpMult + 0.5f));
+                finalDmg = Mathf.Max(4, Mathf.FloorToInt(baseEliteDmg * dmgMult + 0.5f));
+                finalExp = bracketNum == 1 ? 28 : (bracketNum == 2 ? 55 : (95 + (bracketNum - 3) * 45));
                 activeBonusGold = 3 + bracketNum * 2; // 5g, 7g, 9g...
             }
             else
             {
-                // Tuned Boss curve: Lv.20 = 167 HP / 9 Dmg, Lv.40 = 323 HP / 18 Dmg, Lv.60 = 503 HP / 27 Dmg
-                finalHp = Mathf.Max(40, Mathf.RoundToInt(35f + scaledLevel * 6.0f + scaledLevel * scaledLevel * 0.030f));
-                finalDmg = Mathf.Max(6, Mathf.RoundToInt(scaledLevel * 0.45f));
-                finalExp = Mathf.Max(15, Mathf.RoundToInt(22f + scaledLevel * 0.90f));
+                int baseBossHp  = Mathf.Max(40, Mathf.RoundToInt(35f + scaledLevel * 6.0f + scaledLevel * scaledLevel * 0.030f));
+                int baseBossDmg = Mathf.Max(6, Mathf.RoundToInt(scaledLevel * 0.45f));
+                float hpMult  = bracketNum == 1 ? 2.0f : (bracketNum == 2 ? 2.0f : 2.4f);
+                float dmgMult = bracketNum == 1 ? 2.0f : (bracketNum == 2 ? 2.0f : 2.2f);
+
+                // V2.1 Boss: Lv.20 = 334/18 (80 EXP), Lv.40 = 646/36 (160 EXP), Lv.60 = 1207/59 (280 EXP)
+                finalHp  = Mathf.Max(40, Mathf.FloorToInt(baseBossHp * hpMult + 0.5f));
+                finalDmg = Mathf.Max(6, Mathf.FloorToInt(baseBossDmg * dmgMult + 0.5f));
+                finalExp = bracketNum == 1 ? 80 : (bracketNum == 2 ? 160 : (280 + (bracketNum - 3) * 140));
                 activeBonusGold = 10 + bracketNum * 5; // 15g, 20g, 25g...
             }
         }
         else
         {
-            // Normal enemies track player level directly so regular mobs stay smooth to farm
+            // Normal enemies track player level with smooth V2.1 HP bands (1.0x / 1.15x / 1.30x / 1.65x)
             scaledLevel = scaleWithPlayerLevel ? playerLvl : Mathf.Max(1, scaledLevel);
 
-            float hpMult  = tier == EnemyTier.Boss ? bossHealthMultiplier : (tier == EnemyTier.Elite ? eliteHealthMultiplier : 1f);
+            float normalBandHpMult = scaledLevel <= 10 ? 1.00f
+                                   : (scaledLevel <= 20 ? 1.15f
+                                   : (scaledLevel <= 40 ? 1.30f : 1.65f));
+
+            float hpMult  = tier == EnemyTier.Boss ? bossHealthMultiplier : (tier == EnemyTier.Elite ? eliteHealthMultiplier : normalBandHpMult);
             float dmgMult = tier == EnemyTier.Boss ? bossDamageMultiplier : (tier == EnemyTier.Elite ? eliteDamageMultiplier : 1f);
             float expMult = tier == EnemyTier.Boss ? bossExpMultiplier    : (tier == EnemyTier.Elite ? eliteExpMultiplier    : 1f);
 
@@ -239,15 +253,16 @@ public class EnemyTierController : MonoBehaviour
             int baseDmg = baseLv1Damage + Mathf.FloorToInt((scaledLevel - 1) * damagePerPlayerLevel);
             int baseExp = baseLv1Exp    + Mathf.FloorToInt((scaledLevel - 1) * expPerPlayerLevel);
 
-            finalHp  = Mathf.Max(1, Mathf.RoundToInt(baseHp * hpMult));
-            finalDmg = Mathf.Max(1, Mathf.RoundToInt(baseDmg * dmgMult));
-            finalExp = Mathf.Max(1, Mathf.RoundToInt(baseExp * expMult));
+            finalHp  = Mathf.Max(1, Mathf.FloorToInt(baseHp * hpMult + 0.5f));
+            finalDmg = Mathf.Max(1, Mathf.FloorToInt(baseDmg * dmgMult + 0.5f));
+            finalExp = Mathf.Max(1, Mathf.FloorToInt(baseExp * expMult + 0.5f));
             activeBonusGold = tier == EnemyTier.Boss ? bossBonusGold : (tier == EnemyTier.Elite ? eliteBonusGold : 0);
         }
 
         if (enemyHealth != null)
         {
             enemyHealth.expWorth = finalExp;
+            enemyHealth.regenPercentPerSecond = (tier == EnemyTier.Normal) ? 0.05f : 0.03f;
             enemyHealth.SetMaxHealthAndFill(finalHp);
             if (tier == EnemyTier.Boss)
                 enemyHealth.useGlobalRespawnManager = false;

@@ -75,6 +75,20 @@ public class NPCQuestMarker : MonoBehaviour
 
     private void LateUpdate()
     {
+        bool dialogueActiveNow = GameManager.Instance != null &&
+                                 GameManager.Instance.DialogueManager != null &&
+                                 GameManager.Instance.DialogueManager.isDialogueActive;
+        if (dialogueActiveNow)
+        {
+            if (markerRoot != null && markerRoot.gameObject.activeSelf)
+                markerRoot.gameObject.SetActive(false);
+            return;
+        }
+        if (markerRoot != null && !markerRoot.gameObject.activeSelf && currentVisual != MarkerVisualState.Hidden)
+        {
+            RefreshMarkerState();
+        }
+
         if (Time.unscaledTime >= nextRefreshTime)
         {
             nextRefreshTime = Time.unscaledTime + 0.65f;
@@ -155,6 +169,8 @@ public class NPCQuestMarker : MonoBehaviour
     private MarkerVisualState EvaluateState()
     {
         if (npcController != null && npcController.IsEscorting)
+            return MarkerVisualState.Hidden;
+        if (GameManager.Instance != null && GameManager.Instance.DialogueManager != null && GameManager.Instance.DialogueManager.isDialogueActive)
             return MarkerVisualState.Hidden;
 
         QuestManager qm = QuestManager.Instance;

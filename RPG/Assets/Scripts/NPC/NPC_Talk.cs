@@ -17,6 +17,7 @@ public class NPC_Talk : MonoBehaviour
 
     private bool playerInRange;
     private NPC_NameTag nameTag;
+    private NPC npcOwnerRef;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -26,6 +27,8 @@ public class NPC_Talk : MonoBehaviour
 
     public bool HasEligibleConversation()
     {
+        if (npcOwnerRef == null) npcOwnerRef = GetComponent<NPC>();
+        if (npcOwnerRef != null && npcOwnerRef.IsEscorting) return false;
         if (Conversations == null || Conversations.Count == 0) return false;
         for (int i = 0; i < Conversations.Count; i++)
         {
@@ -60,6 +63,7 @@ public class NPC_Talk : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponentInChildren<Animator>();
         nameTag = GetComponent<NPC_NameTag>();
+        npcOwnerRef = GetComponent<NPC>();
         HideLegacySpeechBubble();
         QuestEvents.OnQuestAccepted += OnQuestAccepted_RemoveOfferings;
     }

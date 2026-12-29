@@ -10,12 +10,13 @@ public class BagItemEntry
 {
     public ItemSO itemSO;
     public int quantity;
+    public int enhanceLevel;
 }
 
 public class InventoryManager : MonoBehaviour
 {
     public const int TabCount = 4;
-    public const int SlotsPerTab = 12;
+    public const int SlotsPerTab = 36;
 
     public static event Action OnInventoryChanged;
     public static event Action<int> OnGoldChanged;
@@ -37,6 +38,9 @@ public class InventoryManager : MonoBehaviour
     private readonly Dictionary<ItemSO, float> itemCooldownEndTimes = new Dictionary<ItemSO, float>();
     private readonly Dictionary<ItemSO, float> itemCooldownDurations = new Dictionary<ItemSO, float>();
     private bool storageInitialized;
+    private bool scrollUiBootstrapped;
+    public ScrollRect BagScrollRect { get; private set; }
+    public GridLayoutGroup ActiveBagGrid { get; private set; }
 
     private static readonly Color ActiveTabColor = new Color(1.00f, 0.92f, 0.62f, 1f);
     private static readonly Color InactiveTabColor = new Color(0.74f, 0.72f, 0.68f, 0.92f);
@@ -44,6 +48,7 @@ public class InventoryManager : MonoBehaviour
     private void Awake()
     {
         EnsureStorageInitialized();
+        BootstrapScrollableBagUI();
         BindTabButtons();
     }
 
@@ -130,6 +135,7 @@ public class InventoryManager : MonoBehaviour
         activeTab = category;
         RefreshActiveTabUI();
         UpdateTabButtonVisuals();
+        ResetScrollToTop();
         OnBagTabChanged?.Invoke(activeTab);
 
         if (BagInspectorUI.Instance != null && BagInspectorUI.Instance.IsInspectorActive)
@@ -155,6 +161,298 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
+    public void CompactCategoryTab(ItemCategory category)
+    {
+        EnsureStorageInitialized();
+        int tabIdx = Mathf.Clamp((int)category, 0, TabCount - 1);
+        BagItemEntry[] bucket = tabStorage[tabIdx];
+
+        int writeIdx = 0;
+        for (int readIdx = 0; readIdx < SlotsPerTab; readIdx++)
+        {
+            if (bucket[readIdx].itemSO != null && bucket[readIdx].quantity > 0)
+            {
+                if (writeIdx != readIdx)
+                {
+                    bucket[writeIdx].itemSO = bucket[readIdx].itemSO;
+                    bucket[writeIdx].quantity = bucket[readIdx].quantity;
+                    bucket[writeIdx].enhanceLevel = bucket[readIdx].enhanceLevel;
+                    bucket[readIdx].itemSO = null;
+                    bucket[readIdx].quantity = 0;
+                    bucket[readIdx].enhanceLevel = 0;
+                }
+                writeIdx++;
+            }
+            else
+            {
+                bucket[readIdx].itemSO = null;
+                bucket[readIdx].quantity = 0;
+                bucket[readIdx].enhanceLevel = 0;
+            }
+        }
+    }
+
+    public List<ItemSO> GetDistinctOwnedEquippables()
+    {
+        EnsureStorageInitialized();
+        var result = new List<ItemSO>();
+        int[] equipTabs = { (int)ItemCategory.Weapon, (int)ItemCategory.Gear };
+        for (int t = 0; t < equipTabs.Length; t++)
+        {
+            BagItemEntry[] bucket = tabStorage[equipTabs[t]];
+            for (int i = 0; i < SlotsPerTab; i++)
+            {
+                ItemSO it = bucket[i].itemSO;
+                if (it != null && bucket[i].quantity > 0 && it.IsEquippable && !it.isQuestItem && !result.Contains(it))
+                    result.Add(it);
+            }
+        }
+        return result;
+    }
+
+    public void BootstrapScrollableBagUI()
+    {
+        if (scrollUiBootstrapped) return;
+        if (inventorySlots == null || inventorySlots.Length == 0 || inventorySlots[0] == null) return;
+        scrollUiBootstrapped = true;
+
+        Transform origParent = inventorySlots[0].transform.parent;
+        if (origParent == null) return;
+
+        GridLayoutGroup origGrid = origParent.GetComponent<GridLayoutGroup>();
+        if (origParent.GetComponentInParent<ScrollRect>() == null)
+        {
+            // Wrap existing BagSlotsInset cleanly in ScrollRect + RectMask2D Viewport + Content Grid
+            ScrollRect sr = origParent.GetComponent<ScrollRect>();
+            if (sr == null) sr = origParent.gameObject.AddComponent<ScrollRect>();
+            sr.horizontal = false;
+            sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Clamped;
+            sr.scrollSensitivity = 32f;
+
+            GameObject vpGo = new GameObject("BagScrollViewport", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(RectMask2D));
+            vpGo.transform.SetParent(origParent, false);
+            vpGo.layer = origParent.gameObject.layer;
+            RectTransform vpRt = vpGo.GetComponent<RectTransform>();
+            vpRt.anchorMin = Vector2.zero;
+            vpRt.anchorMax = Vector2.one;
+            vpRt.offsetMin = Vector2.zero;
+            vpRt.offsetMax = Vector2.zero;
+            vpRt.localScale = Vector3.one;
+            Image vpImg = vpGo.GetComponent<Image>();
+            vpImg.color = new Color(0f, 0f, 0f, 0f);
+            vpImg.raycastTarget = true;
+
+            GameObject contentGo = new GameObject("BagScrollContent", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
+            contentGo.transform.SetParent(vpGo.transform, false);
+            contentGo.layer = origParent.gameObject.layer;
+            RectTransform cRt = contentGo.GetComponent<RectTransform>();
+            cRt.anchorMin = new Vector2(0f, 1f);
+            cRt.anchorMax = new Vector2(1f, 1f);
+            cRt.pivot = new Vector2(0.5f, 1f);
+            cRt.anchoredPosition = Vector2.zero;
+            cRt.sizeDelta = Vector2.zero;
+            cRt.localScale = Vector3.one;
+
+            GridLayoutGroup newGrid = contentGo.GetComponent<GridLayoutGroup>();
+            if (origGrid != null)
+            {
+                newGrid.cellSize = origGrid.cellSize;
+                newGrid.spacing = origGrid.spacing;
+                newGrid.padding = new RectOffset(origGrid.padding.left, origGrid.padding.right, origGrid.padding.top, origGrid.padding.bottom);
+                newGrid.constraint = origGrid.constraint;
+                newGrid.constraintCount = origGrid.constraintCount;
+                newGrid.startCorner = origGrid.startCorner;
+                newGrid.startAxis = origGrid.startAxis;
+                origGrid.enabled = false;
+            }
+            newGrid.childAlignment = TextAnchor.UpperCenter;
+
+            ContentSizeFitter csf = contentGo.GetComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            sr.viewport = vpRt;
+            sr.content = cRt;
+            BagScrollRect = sr;
+            ActiveBagGrid = newGrid;
+
+            for (int i = 0; i < inventorySlots.Length; i++)
+            {
+                if (inventorySlots[i] != null)
+                    inventorySlots[i].transform.SetParent(contentGo.transform, false);
+            }
+        }
+        else
+        {
+            BagScrollRect = origParent.GetComponentInParent<ScrollRect>();
+            ActiveBagGrid = origGrid != null ? origGrid : origParent.GetComponentInChildren<GridLayoutGroup>(true);
+        }
+
+        // Expand visible UI slots from 12 -> 36 per tab (144 total bag slots across 4 tabs!)
+        if (ActiveBagGrid != null && inventorySlots.Length < SlotsPerTab)
+        {
+            var expanded = new List<InventorySlot>(SlotsPerTab);
+            for (int i = 0; i < inventorySlots.Length; i++)
+                if (inventorySlots[i] != null) expanded.Add(inventorySlots[i]);
+
+            InventorySlot template = expanded[0];
+            while (expanded.Count < SlotsPerTab)
+            {
+                InventorySlot clone = Instantiate(template, ActiveBagGrid.transform);
+                clone.name = "InventorySlot (" + expanded.Count + ")";
+                clone.itemSO = null;
+                clone.quantity = 0;
+                clone.enhanceLevel = 0;
+                clone.inventoryManager = this;
+                expanded.Add(clone);
+            }
+            inventorySlots = expanded.ToArray();
+        }
+    }
+
+    public int CountMergeableDuplicatesInBag(ItemSO targetItem, InventorySlot excludeBagSlot = null)
+    {
+        if (targetItem == null || !targetItem.IsEquippable) return 0;
+        EnsureStorageInitialized();
+
+        int tabIdx = (int)ResolveCategory(targetItem);
+        BagItemEntry[] bucket = tabStorage[tabIdx];
+        BagItemEntry excludedEntry = excludeBagSlot != null ? GetEntryForVisibleSlot(excludeBagSlot) : null;
+
+        int copies = 0;
+        for (int i = 0; i < SlotsPerTab; i++)
+        {
+            BagItemEntry e = bucket[i];
+            if (e == null || e == excludedEntry || e.itemSO != targetItem || e.quantity <= 0) continue;
+            copies += e.quantity;
+        }
+        return copies;
+    }
+
+    public int PreviewMergeLevelsAvailable(ItemSO targetItem, int currentEnhanceLevel, InventorySlot excludeBagSlot = null)
+    {
+        if (targetItem == null || !targetItem.IsEquippable) return 0;
+        int room = Mathf.Max(0, ItemSO.MaxEnhanceLevel - Mathf.Clamp(currentEnhanceLevel, 0, ItemSO.MaxEnhanceLevel));
+        if (room <= 0) return 0;
+
+        EnsureStorageInitialized();
+        int tabIdx = (int)ResolveCategory(targetItem);
+        BagItemEntry[] bucket = tabStorage[tabIdx];
+        BagItemEntry excludedEntry = excludeBagSlot != null ? GetEntryForVisibleSlot(excludeBagSlot) : null;
+
+        int totalGain = 0;
+        for (int i = 0; i < SlotsPerTab && totalGain < room; i++)
+        {
+            BagItemEntry e = bucket[i];
+            if (e == null || e == excludedEntry || e.itemSO != targetItem || e.quantity <= 0) continue;
+            int valuePerCopy = 1 + Mathf.Max(0, e.enhanceLevel);
+            totalGain += valuePerCopy * e.quantity;
+        }
+        return Mathf.Min(room, totalGain);
+    }
+
+    public bool TryMergeCopiesIntoBagSlot(InventorySlot targetSlot, out int copiesConsumed, out int newEnhanceLevel)
+    {
+        copiesConsumed = 0;
+        newEnhanceLevel = 0;
+        if (targetSlot == null || targetSlot.itemSO == null || !targetSlot.itemSO.IsEquippable) return false;
+
+        EnsureStorageInitialized();
+        BagItemEntry targetEntry = GetEntryForVisibleSlot(targetSlot);
+        if (targetEntry == null || targetEntry.itemSO == null || targetEntry.quantity <= 0) return false;
+
+        ItemSO targetItem = targetEntry.itemSO;
+        if (targetEntry.enhanceLevel >= ItemSO.MaxEnhanceLevel) return false;
+
+        int gained = ConsumeDuplicateCopiesForMerge(targetItem, targetEntry, targetEntry.enhanceLevel, out copiesConsumed);
+        if (gained <= 0 || copiesConsumed <= 0) return false;
+
+        targetEntry.enhanceLevel = Mathf.Clamp(targetEntry.enhanceLevel + gained, 0, ItemSO.MaxEnhanceLevel);
+        newEnhanceLevel = targetEntry.enhanceLevel;
+
+        CompactCategoryTab(ResolveCategory(targetItem));
+        RefreshActiveTabUI();
+        NotifyInventoryChanged();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
+        return true;
+    }
+
+    public bool TryMergeCopiesIntoEquippedSlot(EquipmentSlotType slotType, out int copiesConsumed, out int newEnhanceLevel)
+    {
+        copiesConsumed = 0;
+        newEnhanceLevel = 0;
+        if (EquipmentManager.Instance == null) return false;
+
+        ItemSO equipped = EquipmentManager.Instance.GetEquipped(slotType);
+        if (equipped == null || !equipped.IsEquippable) return false;
+
+        int curLvl = EquipmentManager.Instance.GetEquippedEnhanceLevel(slotType);
+        if (curLvl >= ItemSO.MaxEnhanceLevel) return false;
+
+        int gained = ConsumeDuplicateCopiesForMerge(equipped, null, curLvl, out copiesConsumed);
+        if (gained <= 0 || copiesConsumed <= 0) return false;
+
+        newEnhanceLevel = Mathf.Clamp(curLvl + gained, 0, ItemSO.MaxEnhanceLevel);
+        EquipmentManager.Instance.SetEquippedEnhanceLevel(slotType, newEnhanceLevel, recalculate: true);
+
+        CompactCategoryTab(ResolveCategory(equipped));
+        RefreshActiveTabUI();
+        NotifyInventoryChanged();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
+        return true;
+    }
+
+    private int ConsumeDuplicateCopiesForMerge(ItemSO targetItem, BagItemEntry excludeEntry, int currentEnhanceLevel, out int copiesConsumed)
+    {
+        copiesConsumed = 0;
+        int room = Mathf.Max(0, ItemSO.MaxEnhanceLevel - Mathf.Clamp(currentEnhanceLevel, 0, ItemSO.MaxEnhanceLevel));
+        if (room <= 0) return 0;
+
+        EnsureStorageInitialized();
+        int tabIdx = (int)ResolveCategory(targetItem);
+        BagItemEntry[] bucket = tabStorage[tabIdx];
+
+        // Consume lowest-enhanced (+0) duplicates first
+        var candidates = new List<BagItemEntry>();
+        for (int i = 0; i < SlotsPerTab; i++)
+        {
+            BagItemEntry e = bucket[i];
+            if (e == null || e == excludeEntry || e.itemSO != targetItem || e.quantity <= 0) continue;
+            candidates.Add(e);
+        }
+        candidates.Sort((a, b) => a.enhanceLevel.CompareTo(b.enhanceLevel));
+
+        int totalGained = 0;
+        for (int i = 0; i < candidates.Count && totalGained < room; i++)
+        {
+            BagItemEntry e = candidates[i];
+            while (e.quantity > 0 && totalGained < room)
+            {
+                int value = 1 + Mathf.Max(0, e.enhanceLevel);
+                e.quantity--;
+                copiesConsumed++;
+                totalGained = Mathf.Min(room, totalGained + value);
+                if (e.quantity <= 0)
+                {
+                    e.itemSO = null;
+                    e.quantity = 0;
+                    e.enhanceLevel = 0;
+                }
+            }
+        }
+        return totalGained;
+    }
+
+    public void ResetScrollToTop()
+    {
+        if (BagScrollRect != null)
+        {
+            Canvas.ForceUpdateCanvases();
+            BagScrollRect.verticalNormalizedPosition = 1f;
+        }
+    }
+
     public void RefreshActiveTabUI()
     {
         EnsureStorageInitialized();
@@ -171,6 +469,7 @@ public class InventoryManager : MonoBehaviour
             uiSlot.tabSlotIndex = i;
             uiSlot.itemSO = bucket[i].itemSO;
             uiSlot.quantity = bucket[i].quantity;
+            uiSlot.enhanceLevel = bucket[i].enhanceLevel;
             uiSlot.UpdateUI();
             uiSlot.SyncCooldownVisualFromManager();
         }
@@ -240,7 +539,7 @@ public class InventoryManager : MonoBehaviour
         return false;
     }
 
-    private int AddItemToStorageOnly(ItemSO itemSO, int quantity)
+    private int AddItemToStorageOnly(ItemSO itemSO, int quantity, int enhanceLevel = 0)
     {
         if (itemSO == null || quantity <= 0) return 0;
         EnsureStorageInitialized();
@@ -271,6 +570,7 @@ public class InventoryManager : MonoBehaviour
                 int add = Mathf.Min(Mathf.Max(1, itemSO.stackLimit), quantity);
                 entry.itemSO = itemSO;
                 entry.quantity = add;
+                entry.enhanceLevel = itemSO.IsEquippable ? Mathf.Clamp(enhanceLevel, 0, ItemSO.MaxEnhanceLevel) : 0;
                 quantity -= add;
             }
         }
@@ -314,6 +614,12 @@ public class InventoryManager : MonoBehaviour
             return;
         }
 
+        if (slot.itemSO.IsEquippable)
+        {
+            GameToastUI.Show("CANNOT DROP", $"{slot.itemSO.itemName} cannot be dropped. Sell to a Merchant instead.");
+            return;
+        }
+
         EnsureStorageInitialized();
         BagItemEntry entry = GetEntryForVisibleSlot(slot);
         if (entry == null || entry.itemSO == null || entry.quantity <= 0) return;
@@ -324,6 +630,7 @@ public class InventoryManager : MonoBehaviour
         {
             entry.itemSO = null;
             entry.quantity = 0;
+            CompactCategoryTab(activeTab);
         }
 
         RefreshActiveTabUI();
@@ -345,9 +652,10 @@ public class InventoryManager : MonoBehaviour
             return false;
         }
 
-        if (ResolveCategory(entry.itemSO) != ItemCategory.Material)
+        ItemCategory sellCat = ResolveCategory(entry.itemSO);
+        if (sellCat != ItemCategory.Material && sellCat != ItemCategory.Weapon && sellCat != ItemCategory.Gear)
         {
-            GameToastUI.Show("MATERIALS ONLY", "Only gathered materials can be sold to material merchants.");
+            GameToastUI.Show("CANNOT SELL", "Only materials, weapons, and gear can be sold to merchants.");
             return false;
         }
 
@@ -360,6 +668,7 @@ public class InventoryManager : MonoBehaviour
         {
             entry.itemSO = null;
             entry.quantity = 0;
+            CompactCategoryTab(activeTab);
         }
 
         RefreshActiveTabUI();
@@ -450,27 +759,34 @@ public class InventoryManager : MonoBehaviour
         if (entry == null || entry.itemSO == null || entry.quantity <= 0) return false;
 
         ItemSO toEquip = entry.itemSO;
-        ItemSO previous = EquipmentManager.Instance.Equip(toEquip);
+        int toEquipEnh = entry.enhanceLevel;
+        ItemSO previous = EquipmentManager.Instance.Equip(toEquip, toEquipEnh, out int prevEnh);
 
         entry.quantity--;
         if (entry.quantity <= 0)
         {
             entry.itemSO = null;
             entry.quantity = 0;
+            entry.enhanceLevel = 0;
         }
 
-        // Swap previous equipped item cleanly back into this exact slot if empty (works even when 12/12 full)
+        // Swap previous equipped item cleanly back into this exact slot with its enhancement level!
         if (previous != null)
         {
             if (entry.itemSO == null)
             {
                 entry.itemSO = previous;
                 entry.quantity = 1;
+                entry.enhanceLevel = prevEnh;
             }
             else
             {
-                AddItemToStorageOnly(previous, 1);
+                AddItemToStorageOnly(previous, 1, prevEnh);
             }
+        }
+        else if (entry.itemSO == null)
+        {
+            CompactCategoryTab(activeTab);
         }
 
         RefreshActiveTabUI();
@@ -491,10 +807,10 @@ public class InventoryManager : MonoBehaviour
             return false;
         }
 
-        ItemSO removed = EquipmentManager.Instance.Unequip(equipSlot);
+        ItemSO removed = EquipmentManager.Instance.Unequip(equipSlot, out int removedEnh);
         if (removed != null)
         {
-            AddItemToStorageOnly(removed, 1);
+            AddItemToStorageOnly(removed, 1, removedEnh);
             RefreshActiveTabUI();
             NotifyInventoryChanged();
             if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
@@ -563,17 +879,20 @@ public class InventoryManager : MonoBehaviour
 
         if (useItem != null) useItem.ApplyItemEffect(usedItem);
         entry.quantity--;
+        bool emptied = false;
         if (entry.quantity <= 0)
         {
             entry.itemSO = null;
             entry.quantity = 0;
+            emptied = true;
+            CompactCategoryTab(activeTab);
         }
 
         float cd = usedItem.EffectiveCooldown;
         if (cd > 0f)
         {
             StartItemCooldown(usedItem, cd);
-            slot.StartBorderCountdown(cd, usedItem.icon);
+            if (!emptied) slot.StartBorderCountdown(cd, usedItem.icon);
         }
 
         RefreshActiveTabUI();
@@ -606,6 +925,7 @@ public class InventoryManager : MonoBehaviour
         {
             bucket[foundIndex].itemSO = null;
             bucket[foundIndex].quantity = 0;
+            CompactCategoryTab(ItemCategory.Consumable);
         }
 
         cooldownDuration = itemSO.EffectiveCooldown;
@@ -651,31 +971,39 @@ public class InventoryManager : MonoBehaviour
         EnsureStorageInitialized();
 
         bool changed = false;
-        for (int t = 0; t < TabCount && quantity > 0; t++)
+        var matchingEntries = new List<BagItemEntry>();
+        for (int t = 0; t < TabCount; t++)
         {
             BagItemEntry[] bucket = tabStorage[t];
-            for (int i = 0; i < SlotsPerTab && quantity > 0; i++)
+            for (int i = 0; i < SlotsPerTab; i++)
             {
-                BagItemEntry entry = bucket[i];
-                if (entry.itemSO != itemSO || entry.quantity <= 0) continue;
+                if (bucket[i].itemSO == itemSO && bucket[i].quantity > 0)
+                    matchingEntries.Add(bucket[i]);
+            }
+        }
+        matchingEntries.Sort((a, b) => a.enhanceLevel.CompareTo(b.enhanceLevel));
 
-                changed = true;
-                if (entry.quantity > quantity)
-                {
-                    entry.quantity -= quantity;
-                    quantity = 0;
-                }
-                else
-                {
-                    quantity -= entry.quantity;
-                    entry.itemSO = null;
-                    entry.quantity = 0;
-                }
+        for (int i = 0; i < matchingEntries.Count && quantity > 0; i++)
+        {
+            BagItemEntry entry = matchingEntries[i];
+            changed = true;
+            if (entry.quantity > quantity)
+            {
+                entry.quantity -= quantity;
+                quantity = 0;
+            }
+            else
+            {
+                quantity -= entry.quantity;
+                entry.itemSO = null;
+                entry.quantity = 0;
+                entry.enhanceLevel = 0;
             }
         }
 
         if (changed)
         {
+            for (int t = 0; t < TabCount; t++) CompactCategoryTab((ItemCategory)t);
             RefreshActiveTabUI();
             NotifyInventoryChanged();
         }
@@ -708,6 +1036,7 @@ public class InventoryManager : MonoBehaviour
             {
                 tabStorage[t][i].itemSO = null;
                 tabStorage[t][i].quantity = 0;
+                tabStorage[t][i].enhanceLevel = 0;
             }
         }
         itemCooldownEndTimes.Clear();
@@ -734,7 +1063,8 @@ public class InventoryManager : MonoBehaviour
                     category = t,
                     slotIndex = i,
                     itemId = SaveAssetRegistry.GetItemKey(bucket[i].itemSO),
-                    quantity = bucket[i].quantity
+                    quantity = bucket[i].quantity,
+                    enhanceLevel = bucket[i].enhanceLevel
                 });
             }
         }
@@ -762,10 +1092,11 @@ public class InventoryManager : MonoBehaviour
                 {
                     tabStorage[catIdx][entry.slotIndex].itemSO = itemSO;
                     tabStorage[catIdx][entry.slotIndex].quantity = Mathf.Clamp(entry.quantity, 1, Mathf.Max(1, itemSO.stackLimit));
+                    tabStorage[catIdx][entry.slotIndex].enhanceLevel = itemSO.IsEquippable ? Mathf.Clamp(entry.enhanceLevel, 0, ItemSO.MaxEnhanceLevel) : 0;
                 }
                 else
                 {
-                    AddItemToStorageOnly(itemSO, entry.quantity);
+                    AddItemToStorageOnly(itemSO, entry.quantity, entry.enhanceLevel);
                 }
             }
         }

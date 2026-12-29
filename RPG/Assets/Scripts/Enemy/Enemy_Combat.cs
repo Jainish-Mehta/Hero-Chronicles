@@ -91,9 +91,15 @@ public class Enemy_Combat : MonoBehaviour
         }
 
         Vector2 origin = attackPoint != null ? (Vector2)attackPoint.position : (Vector2)transform.position;
+        float moveRange = enemyMovement != null ? enemyMovement.attackRange : 1.0f;
+        float effectiveReach = Mathf.Max(attackRange, moveRange + 0.30f);
+        Vector2 effectiveBox = new Vector2(
+            Mathf.Max(attackBoxSize.x, moveRange * 1.35f),
+            Mathf.Max(attackBoxSize.y, 1.15f));
+
         Collider2D[] hits = useBoxHitbox
-            ? Physics2D.OverlapBoxAll(origin, attackBoxSize, 0f)
-            : Physics2D.OverlapCircleAll(origin, attackRange);
+            ? Physics2D.OverlapBoxAll(origin, effectiveBox, 0f)
+            : Physics2D.OverlapCircleAll(origin, effectiveReach);
 
         foreach (Collider2D hit in hits)
         {
@@ -136,6 +142,24 @@ public class Enemy_Combat : MonoBehaviour
             }
         }
 
+        // Foot-capsule fallback: if player is within melee reach & facing arc, land the hit reliably
+        GameObject taggedP = GameObject.FindGameObjectWithTag("Player");
+        if (taggedP != null && taggedP.activeInHierarchy)
+        {
+            if (!requireSameElevation || Enemy_Movement.IsSameElevation(transform, taggedP.transform, elevationSortingThreshold))
+            {
+                float distToPlayer = Vector2.Distance(transform.position, taggedP.transform.position);
+                if (distToPlayer <= effectiveReach && (!requireTargetInFront || IsTargetInsideFlameArc(taggedP.transform, origin)))
+                {
+                    if (DealHitToPlayer(taggedP))
+                    {
+                        hasHitThisSwing = true;
+                        return;
+                    }
+                }
+            }
+        }
+
         if (logAttackChecks)
             Debug.Log($"[Enemy_Combat] {name} swing ({source}, t={normTime:F2}) missed at {origin}.");
     }
@@ -145,8 +169,9 @@ public class Enemy_Combat : MonoBehaviour
         float facingDir = transform.localScale.x >= 0f ? 1f : -1f;
         float dx = target.position.x - transform.position.x;
         float dy = Mathf.Abs(target.position.y - origin.y);
+        float allowedDy = Mathf.Max(maxVerticalOffset, 0.72f);
 
-        return (dx * facingDir) >= -0.15f && dy <= maxVerticalOffset;
+        return (dx * facingDir) >= -0.35f && dy <= allowedDy;
     }
 
     private bool IsPlayingAttackClip(out string activeClipName, out float normalizedTime)

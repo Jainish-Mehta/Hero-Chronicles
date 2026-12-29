@@ -269,6 +269,7 @@ public class SaveSystem : MonoBehaviour
     public void DeleteSaveFileAndGameplayPrefs()
     {
         collectedPickupIds.Clear();
+        if (ProgressionMilestoneManager.Instance != null) ProgressionMilestoneManager.Instance.ClearAllState();
         isDirty = false;
         dirtyTimer = 0f;
 
@@ -498,7 +499,8 @@ public class SaveSystem : MonoBehaviour
                 data.equippedItems.Add(new EquippedSlotSaveEntry
                 {
                     equipSlot = slotIdx,
-                    itemId = SaveAssetRegistry.GetItemKey(eq)
+                    itemId = SaveAssetRegistry.GetItemKey(eq),
+                    enhanceLevel = equipMgr.GetEquippedEnhanceLevel((EquipmentSlotType)slotIdx)
                 });
             }
         }
@@ -533,14 +535,22 @@ public class SaveSystem : MonoBehaviour
         foreach (string pid in collectedPickupIds)
             data.collectedPickupIds.Add(pid);
 
+        // 8. Balance v2.1 Milestones, World Feats & One-Time 10-Level Trials
+        ProgressionMilestoneManager.EnsureInstance().ExportSaveData(data);
+
         return data;
     }
 
     private void ApplySnapshot(GameSaveData data, SaveAssetRegistry registry)
     {
-        // 1. StatsManager base stats
+        // 1. StatsManager base stats (auto-sync Lv/4 Base DEF for existing pre-v2.1 saves!)
         if (StatsManager.instance != null)
+        {
             StatsManager.instance.ImportSaveData(data);
+            int expectedBaseDef = Mathf.Max(0, data.level / 4);
+            if (StatsManager.instance.baseDefence < expectedBaseDef)
+                StatsManager.instance.UpdateDefence(expectedBaseDef - StatsManager.instance.baseDefence, true);
+        }
 
         // 2. ExpManager
         ExpManager expMgr = ExpManager.Instance != null
@@ -611,7 +621,7 @@ public class SaveSystem : MonoBehaviour
                     if (eqEntry == null || eqEntry.equipSlot <= 0) continue;
                     ItemSO eqItem = registry.FindItem(eqEntry.itemId);
                     if (eqItem != null)
-                        equipMgr.SetSlotDirect((EquipmentSlotType)eqEntry.equipSlot, eqItem);
+                        equipMgr.SetSlotDirect((EquipmentSlotType)eqEntry.equipSlot, eqItem, eqEntry.enhanceLevel);
                 }
             }
             equipMgr.RecalculateAndApplyStats();
@@ -678,6 +688,9 @@ public class SaveSystem : MonoBehaviour
             mapCtrl.RefreshWaypointStates();
             mapCtrl.RefreshQuestSearchZone();
         }
+
+        // 8b. Restore Balance v2.1 Milestones, World Feats & One-Time 10-Level Trials
+        ProgressionMilestoneManager.EnsureInstance().ImportSaveData(data);
 
         // 9. Despawn already collected one-time world pickups
         collectedPickupIds.Clear();

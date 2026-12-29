@@ -169,22 +169,63 @@ public class StatsUI : MonoBehaviour
 
     private void RenderMagicTab(StatsManager sm)
     {
-        if (playerCombat == null) playerCombat = FindAnyObjectByType<Player_Combat>();
-        if (expManager == null) expManager = FindAnyObjectByType<ExpManager>();
+        PlayerMagicController pmc = PlayerMagicController.Instance != null
+            ? PlayerMagicController.Instance
+            : FindAnyObjectByType<PlayerMagicController>(FindObjectsInactive.Include);
 
-        float atkCd = playerCombat != null ? playerCombat.attackCooldown : 1f;
-        string levelStr = expManager != null
-            ? $"Lv. {expManager.level} ({expManager.currentExp}/{expManager.expToNextLevel})"
-            : "Lv. 1";
+        float maxE   = pmc != null ? pmc.maxEnergy : 100f;
+        float passE  = pmc != null ? pmc.passiveEnergyPerSecond : 2f;
+        float meleeE = pmc != null ? pmc.meleeHitEnergyGain : 14f;
+        float bowE   = pmc != null ? pmc.bowHitEnergyGain : 10f;
+        float fCost  = pmc != null ? pmc.fireEnergyCost : 35f;
+        float iCost  = pmc != null ? pmc.iceEnergyCost : 40f;
+        float tCost  = pmc != null ? pmc.thunderEnergyCost : 45f;
+        float gcd    = pmc != null ? pmc.globalCastLock : 1.25f;
 
-        SetSlot(0, $"Range: {sm.weaponRange:0.##}");
-        SetSlot(1, $"Knockback: {sm.knockbackForce:0.##}");
-        SetSlot(2, $"Atk CD: {atkCd:0.##}s");
-        SetSlot(3, levelStr);
-        SetSlot(4, $"Fire Magic: Lv.{sm.fireMagicRank}");
-        SetSlot(5, $"Ice Magic: Lv.{sm.iceMagicRank}");
-        SetSlot(6, $"Thunder: Lv.{sm.thunderMagicRank}");
-        SetSlot(7, $"Poison: Lv.{sm.poisonSkillRank}");
+        SetSlot(0, $"Energy: {WrapBlackOutline("#7CE8FF", $"{maxE:0} Max")} (+{passE:0.#}/s)");
+        SetSlot(1, $"Hit Gain: {WrapBlackOutline("#6EFF9A", $"+{meleeE:0} Melee")} / +{bowE:0} Bow");
+        SetSlot(2, $"Cast Cost: {fCost:0}F / {iCost:0}I / {tCost:0}T");
+        SetSlot(3, $"Cast Lock: {gcd:0.##}s GCD");
+
+        if (sm.fireMagicRank > 0)
+        {
+            SkillManager.GetFireStats(sm.fireMagicRank, out int fDmg, out float fCd, out _);
+            SetSlot(4, $"Fire Lv.{sm.fireMagicRank}: {WrapBlackOutline("#FF7838", $"{fDmg} DMG")} ({fCd:0.#}s)");
+        }
+        else
+        {
+            SetSlot(4, "Fire [Q]: Locked");
+        }
+
+        if (sm.iceMagicRank > 0)
+        {
+            SkillManager.GetIceStats(sm.iceMagicRank, out int iDmg, out float iFrz, out int iChill, out _, out _);
+            SetSlot(5, $"Ice Lv.{sm.iceMagicRank}: {WrapBlackOutline("#7CE8FF", $"{iDmg}+{iChill}x3")} ({iFrz:0.##}s)");
+        }
+        else
+        {
+            SetSlot(5, "Ice [E]: Locked");
+        }
+
+        if (sm.thunderMagicRank > 0)
+        {
+            SkillManager.GetThunderStats(sm.thunderMagicRank, out int tDmg, out float tStn, out _, out _);
+            SetSlot(6, $"Thunder Lv.{sm.thunderMagicRank}: {WrapBlackOutline("#FFD966", $"{tDmg} DMG")} ({tStn:0.##}s)");
+        }
+        else
+        {
+            SetSlot(6, "Thunder [R]: Locked");
+        }
+
+        if (sm.poisonSkillRank > 0)
+        {
+            SkillManager.GetPoisonStats(sm.poisonSkillRank, out int pDps, out _, out float pLs, out _);
+            SetSlot(7, $"Poison Lv.{sm.poisonSkillRank}: {WrapBlackOutline("#CC78FF", $"{pDps} DPS")} ({Mathf.RoundToInt(pLs * 100f)}% LS)");
+        }
+        else
+        {
+            SetSlot(7, "Poison: Locked");
+        }
     }
 
     private void RenderBuffsTab(StatsManager sm)
@@ -226,6 +267,12 @@ public class StatsUI : MonoBehaviour
         if (tmp != null)
         {
             tmp.richText = true;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 15f;
+            tmp.fontSizeMax = 28f;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.overflowMode = TextOverflowModes.Truncate;
+            tmp.margin = new Vector4(12f, 2f, 12f, 2f);
             tmp.text = text;
         }
     }

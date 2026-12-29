@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class MinimapController : MonoBehaviour
 {
-    private enum PinKind { WaypointUnlocked, WaypointLocked, Shop, Guild }
+    private enum PinKind { WaypointUnlocked, WaypointLocked, Shop, Guild, Merchant }
 
     private struct MapPin
     {
@@ -60,6 +60,7 @@ public class MinimapController : MonoBehaviour
 
     private readonly List<MapPin> staticPins = new List<MapPin>(32);
     private readonly List<Image> pinPool = new List<Image>(32);
+    private Sprite cachedMerchantGoldSprite;
 
     // Live Cyan Companion Blip during active Escort quests
     private RectTransform escortBlipRect;
@@ -198,11 +199,28 @@ public class MinimapController : MonoBehaviour
         {
             MapLandmark lm = landmarks[i];
             if (lm == null || !lm.gameObject.activeInHierarchy) continue;
+            PinKind pk = lm.kind == MapLandmark.LandmarkKind.Guild
+                ? PinKind.Guild
+                : (lm.kind == MapLandmark.LandmarkKind.Merchant ? PinKind.Merchant : PinKind.Shop);
             staticPins.Add(new MapPin
             {
                 transform = lm.transform,
-                kind = lm.kind == MapLandmark.LandmarkKind.Guild ? PinKind.Guild : PinKind.Shop,
+                kind = pk,
                 customSprite = lm.customIcon
+            });
+        }
+
+        // Auto-add Material Merchants (Tolan, Corin, etc.) to Minimap
+        ShopInteraction[] shops = FindObjectsByType<ShopInteraction>(FindObjectsInactive.Include);
+        for (int i = 0; i < shops.Length; i++)
+        {
+            ShopInteraction s = shops[i];
+            if (s == null || !s.gameObject.activeInHierarchy || s.shopMode != ShopMode.MaterialMerchant) continue;
+            if (s.GetComponent<MapLandmark>() != null) continue;
+            staticPins.Add(new MapPin
+            {
+                transform = s.transform,
+                kind = PinKind.Merchant
             });
         }
     }
@@ -351,6 +369,10 @@ public class MinimapController : MonoBehaviour
             case PinKind.WaypointUnlocked: return waypointUnlockedSprite;
             case PinKind.WaypointLocked: return waypointLockedSprite;
             case PinKind.Guild: return guildPinSprite;
+            case PinKind.Merchant:
+                if (cachedMerchantGoldSprite == null)
+                    cachedMerchantGoldSprite = WorldMapController.ResolveMerchantIconSprite();
+                return cachedMerchantGoldSprite != null ? cachedMerchantGoldSprite : shopPinSprite;
             default: return shopPinSprite;
         }
     }

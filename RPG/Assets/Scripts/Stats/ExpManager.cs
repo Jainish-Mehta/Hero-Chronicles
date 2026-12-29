@@ -26,6 +26,8 @@ public class ExpManager : MonoBehaviour
     [Tooltip("Average base damage gained per level (0.6 = 40% lower than the original +1/lvl).")]
     public float damageGrowthPerLevel = 0.6f;
     public int healthGrowthPerLevel = 5;
+    [Tooltip("Average base defence gained per level (0.25 = +1 Base DEF every 4 levels -> +7 by Lv.30).")]
+    public float defenceGrowthPerLevel = 0.25f;
 
     public Slider expSlider;
     public TMP_Text currentLevelText;
@@ -33,6 +35,7 @@ public class ExpManager : MonoBehaviour
     public static event Action<int> OnLevelUp;
 
     private float damageGrowthCarry;
+    private float defenceGrowthCarry;
     private bool restoredFromSave;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -61,6 +64,7 @@ public class ExpManager : MonoBehaviour
             level = Mathf.Max(1, level);
             currentExp = 0;
             damageGrowthCarry = 0f;
+            defenceGrowthCarry = 0f;
             if (useMilestoneCurve)
                 expToNextLevel = ComputeExpRequiredForLevel(level);
         }
@@ -75,6 +79,13 @@ public class ExpManager : MonoBehaviour
     private void OnDisable()
     {
         EnemyHealth.OnMonsterDead -= GainExp;
+    }
+
+    public static int ComputeSkillPointsForLevel(int reachedLevel)
+    {
+        if (reachedLevel >= 21) return 3;
+        if (reachedLevel >= 11) return 2;
+        return 1;
     }
 
     public int ComputeExpRequiredForLevel(int currentLvl)
@@ -99,6 +110,7 @@ public class ExpManager : MonoBehaviour
         data.currentExp = Mathf.Max(0, currentExp);
         data.expToNextLevel = Mathf.Max(1, expToNextLevel);
         data.damageGrowthCarry = damageGrowthCarry;
+        data.defenceGrowthCarry = defenceGrowthCarry;
     }
 
     public void ImportSaveData(GameSaveData data)
@@ -111,6 +123,7 @@ public class ExpManager : MonoBehaviour
             : Mathf.Max(1, data.expToNextLevel);
         currentExp = Mathf.Clamp(data.currentExp, 0, Mathf.Max(0, expToNextLevel - 1));
         damageGrowthCarry = Mathf.Max(0f, data.damageGrowthCarry);
+        defenceGrowthCarry = Mathf.Max(0f, data.defenceGrowthCarry);
         UpdateExpUI();
     }
 
@@ -146,10 +159,20 @@ public class ExpManager : MonoBehaviour
                 StatsManager.instance.UpdateDamage(dmgGain);
             }
 
+            if (defenceGrowthPerLevel > 0f)
+            {
+                int prevMilestoneDef = Mathf.FloorToInt((level - 1) * defenceGrowthPerLevel + 0.0001f);
+                int newMilestoneDef = Mathf.FloorToInt(level * defenceGrowthPerLevel + 0.0001f);
+                int defGain = newMilestoneDef - prevMilestoneDef;
+                if (defGain > 0)
+                    StatsManager.instance.UpdateDefence(defGain, true);
+            }
+
             StatsManager.instance.UpdateMaxHealth(healthGrowthPerLevel);
         }
 
-        OnLevelUp?.Invoke(1);
+        int spGain = ComputeSkillPointsForLevel(level);
+        OnLevelUp?.Invoke(spGain);
     }
 
     public void UpdateExpUI()

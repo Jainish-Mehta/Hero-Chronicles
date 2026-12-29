@@ -53,6 +53,7 @@ public class NPC : MonoBehaviour
         defaultState = currentState;
         if (npcTalk != null) npcTalk.SetPlayerInRange(false);
         NewElevationEntry.IgnoreGroundBoundariesFor(gameObject);
+        IgnoreSolidCollisionWithPlayer();
         SwitchState(currentState);
     }
 
@@ -166,5 +167,23 @@ public class NPC : MonoBehaviour
             SwitchState(defaultState);
 
         if (npcMovement != null) npcMovement.isPaused = false;
+    }
+
+    private void IgnoreSolidCollisionWithPlayer()
+    {
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        if (playerObj == null) return;
+
+        Collider2D[] npcCols = GetComponentsInChildren<Collider2D>(true);
+        Collider2D[] playerCols = playerObj.GetComponentsInChildren<Collider2D>(true);
+        for (int i = 0; i < npcCols.Length; i++)
+        {
+            if (npcCols[i] == null || npcCols[i].isTrigger) continue;
+            for (int j = 0; j < playerCols.Length; j++)
+            {
+                if (playerCols[j] == null || playerCols[j].isTrigger) continue;
+                Physics2D.IgnoreCollision(npcCols[i], playerCols[j], true);
+            }
+        }
     }
 }

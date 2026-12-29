@@ -184,7 +184,7 @@ public class Player_Movement : NetworkBehaviour
             else if (moveInput.x < -0.1f && facingDirection == 1) RequestFlip(-1);
 
             float currentSpeed = StatsManager.instance != null ? StatsManager.instance.speed : moveSpeed;
-            rb.linearVelocity = moveInput * currentSpeed;
+            rb.linearVelocity = moveInput.sqrMagnitude > 0.002f ? moveInput * currentSpeed : Vector2.zero;
         }
     }
 

@@ -119,13 +119,10 @@ public class QuestManager : MonoBehaviour
             return;
         }
 
-        // For active kill objectives, periodically re-anchor the search circle as enemies roam/respawn
-        if (!string.IsNullOrEmpty(effective.targetMonsterId) &&
-            effective.requiredAmount > 0 &&
-            !IsQuestComplete(effective) &&
-            Time.unscaledTime >= nextKillMapRefreshTime)
+        // Continuously re-anchor live quest target & A* guide trail as NPCs, Escorts, or enemies move!
+        if (Time.unscaledTime >= nextKillMapRefreshTime)
         {
-            nextKillMapRefreshTime = Time.unscaledTime + 2.0f;
+            nextKillMapRefreshTime = Time.unscaledTime + 0.45f;
             RefreshMapSearchZoneSafe();
         }
     }
@@ -163,19 +160,20 @@ public class QuestManager : MonoBehaviour
 
     // --- Level-Up Quest Unlock Notification ---
 
-    private void HandlePlayerLevelUp(int newLevel)
+    private void HandlePlayerLevelUp(int _)
     {
+        int currentLevel = ExpManager.CurrentPlayerLevel;
         SaveAssetRegistry reg = SaveAssetRegistry.Load();
         if (reg == null || reg.quests == null) return;
 
         for (int i = 0; i < reg.quests.Count; i++)
         {
             QuestSO q = reg.quests[i];
-            if (q == null || q.IsSubQuest || q.questName == "No Quest Available") continue;
+            if (q == null || q.IsSubQuest || q.isLevelMilestoneQuest || q.questName == "No Quest Available") continue;
             if (IsQuestAccepted(q) || IsQuestHandedIn(q)) continue;
-            if (q.EffectiveRequiredLevel == newLevel && IsPrerequisiteMet(q))
+            if (q.EffectiveRequiredLevel == currentLevel && IsPrerequisiteMet(q))
             {
-                GameToastUI.Show("NEW QUEST UNLOCKED", q.questName + " (Lv. " + newLevel + ") is now available!");
+                GameToastUI.Show("NEW QUEST UNLOCKED", q.questName + " (Lv. " + currentLevel + ") is now available!");
             }
         }
     }
@@ -859,6 +857,14 @@ public class QuestManager : MonoBehaviour
 
         if (rewardHandler != null)
             rewardHandler.DropQuestRewards(questSO, rewardPos);
+
+        if (questSO.bonusSkillPoints > 0)
+        {
+            SkillTreeManager stm = SkillTreeManager.Instance != null
+                ? SkillTreeManager.Instance
+                : FindAnyObjectByType<SkillTreeManager>(FindObjectsInactive.Include);
+            if (stm != null) stm.UpdateAbilityPoints(questSO.bonusSkillPoints);
+        }
 
         if (questSO.expReward > 0 && GameManager.Instance != null && GameManager.Instance.expManager != null)
             GameManager.Instance.expManager.GainExp(questSO.questName, questSO.expReward);

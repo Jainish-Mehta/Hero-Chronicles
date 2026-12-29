@@ -21,14 +21,16 @@ MonoBehaviour:
   stackLimit: 1
   category: 1
   equipSlot: 2
-  buyPrice: 40
-  sellPrice: 20
+  rarity: 0
+  buyPrice: 60
+  sellPrice: 30
   isQuestItem: 0
   regionTag: 
   currentHealth: 0
+  healBaseHpPercent: 0
   maxHealth: 0
   speed: 0
-  damage: 2
+  damage: 3
   defence: 0
   critChance: 4
   critDamage: 0

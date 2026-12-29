@@ -28,6 +28,7 @@ public class EquipmentManager : MonoBehaviour
     public Sprite silhouetteArmour;
     public Sprite silhouetteCrown;
 
+    private readonly int[] equippedEnhanceLevels = new int[9];
     private Player_ChangeEquipment playerEquip;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -112,6 +113,39 @@ public class EquipmentManager : MonoBehaviour
         }
     }
 
+    public int GetEquippedEnhanceLevel(EquipmentSlotType slot)
+    {
+        int idx = (int)slot;
+        if (idx <= 0 || idx >= equippedEnhanceLevels.Length) return 0;
+        return GetEquipped(slot) != null ? Mathf.Clamp(equippedEnhanceLevels[idx], 0, ItemSO.MaxEnhanceLevel) : 0;
+    }
+
+    public void SetEquippedEnhanceLevel(EquipmentSlotType slot, int enhanceLevel, bool recalculate = true)
+    {
+        int idx = (int)slot;
+        if (idx <= 0 || idx >= equippedEnhanceLevels.Length) return;
+        equippedEnhanceLevels[idx] = GetEquipped(slot) != null ? Mathf.Clamp(enhanceLevel, 0, ItemSO.MaxEnhanceLevel) : 0;
+        if (recalculate)
+        {
+            RecalculateAndApplyStats();
+            OnEquipmentChanged?.Invoke();
+        }
+    }
+
+    public int GetActiveWeaponEnhanceLevel()
+    {
+        ResolvePlayerEquip();
+        Player_ChangeEquipment.WeaponType activeType = playerEquip != null
+            ? playerEquip.currentWeapon
+            : Player_ChangeEquipment.WeaponType.Sword;
+        switch (activeType)
+        {
+            case Player_ChangeEquipment.WeaponType.Bow: return GetEquippedEnhanceLevel(EquipmentSlotType.Bow);
+            case Player_ChangeEquipment.WeaponType.Spear: return GetEquippedEnhanceLevel(EquipmentSlotType.Spear);
+            default: return GetEquippedEnhanceLevel(EquipmentSlotType.Sword);
+        }
+    }
+
     public ItemSO GetActiveWeaponItem()
     {
         ResolvePlayerEquip();
@@ -140,31 +174,39 @@ public class EquipmentManager : MonoBehaviour
     }
 
     /// <summary>Equips an item into its designated slot and returns whatever was previously in that slot.</summary>
-    public ItemSO Equip(ItemSO newItem)
+    public ItemSO Equip(ItemSO newItem) => Equip(newItem, 0, out _);
+
+    public ItemSO Equip(ItemSO newItem, int newEnhanceLevel, out int previousEnhanceLevel)
     {
+        previousEnhanceLevel = 0;
         if (newItem == null || !newItem.IsEquippable) return null;
 
         ItemSO previous = GetEquipped(newItem.equipSlot);
-        SetSlotDirect(newItem.equipSlot, newItem);
+        previousEnhanceLevel = GetEquippedEnhanceLevel(newItem.equipSlot);
+        SetSlotDirect(newItem.equipSlot, newItem, newEnhanceLevel);
         RecalculateAndApplyStats();
         OnEquipmentChanged?.Invoke();
         return previous;
     }
 
     /// <summary>Unequips a slot and returns the removed ItemSO.</summary>
-    public ItemSO Unequip(EquipmentSlotType slot)
+    public ItemSO Unequip(EquipmentSlotType slot) => Unequip(slot, out _);
+
+    public ItemSO Unequip(EquipmentSlotType slot, out int removedEnhanceLevel)
     {
+        removedEnhanceLevel = 0;
         ItemSO previous = GetEquipped(slot);
         if (previous == null) return null;
 
-        SetSlotDirect(slot, null);
+        removedEnhanceLevel = GetEquippedEnhanceLevel(slot);
+        SetSlotDirect(slot, null, 0);
         RecalculateAndApplyStats();
         OnEquipmentChanged?.Invoke();
         return previous;
     }
 
     /// <summary>Used by SaveSystem during Load so stats recalculate cleanly once after all 8 slots are set.</summary>
-    public void SetSlotDirect(EquipmentSlotType slot, ItemSO item)
+    public void SetSlotDirect(EquipmentSlotType slot, ItemSO item, int enhanceLevel = 0)
     {
         switch (slot)
         {
@@ -177,6 +219,10 @@ public class EquipmentManager : MonoBehaviour
             case EquipmentSlotType.Armour: equippedArmour = item; break;
             case EquipmentSlotType.Crown: equippedCrown = item; break;
         }
+
+        int idx = (int)slot;
+        if (idx > 0 && idx < equippedEnhanceLevels.Length)
+            equippedEnhanceLevels[idx] = item != null ? Mathf.Clamp(enhanceLevel, 0, ItemSO.MaxEnhanceLevel) : 0;
     }
 
     public void ClearAllEquipped(bool reapplyStats = true)
@@ -189,6 +235,7 @@ public class EquipmentManager : MonoBehaviour
         equippedBoots = null;
         equippedArmour = null;
         equippedCrown = null;
+        Array.Clear(equippedEnhanceLevels, 0, equippedEnhanceLevels.Length);
 
         if (reapplyStats)
         {
@@ -204,28 +251,28 @@ public class EquipmentManager : MonoBehaviour
         StatsManager.EquipmentStatBlock totals = default;
 
         // Only the currently wielded weapon (1=Sword, 2=Bow, 3=Spear) contributes weapon stats
-        Accumulate(ref totals, GetActiveWeaponItem());
+        Accumulate(ref totals, GetActiveWeaponItem(), GetActiveWeaponEnhanceLevel());
 
-        // All 5 stat-only gear slots contribute continuously
-        Accumulate(ref totals, equippedCrest);
-        Accumulate(ref totals, equippedBracers);
-        Accumulate(ref totals, equippedBoots);
-        Accumulate(ref totals, equippedArmour);
-        Accumulate(ref totals, equippedCrown);
+        // All 5 stat-only gear slots contribute continuously (including +5%/copy merge bonuses!)
+        Accumulate(ref totals, equippedCrest, GetEquippedEnhanceLevel(EquipmentSlotType.Crest));
+        Accumulate(ref totals, equippedBracers, GetEquippedEnhanceLevel(EquipmentSlotType.Bracers));
+        Accumulate(ref totals, equippedBoots, GetEquippedEnhanceLevel(EquipmentSlotType.Boots));
+        Accumulate(ref totals, equippedArmour, GetEquippedEnhanceLevel(EquipmentSlotType.Armour));
+        Accumulate(ref totals, equippedCrown, GetEquippedEnhanceLevel(EquipmentSlotType.Crown));
 
         StatsManager.instance.SetEquipmentBonuses(totals, notifyUI: true);
     }
 
-    private static void Accumulate(ref StatsManager.EquipmentStatBlock totals, ItemSO item)
+    private static void Accumulate(ref StatsManager.EquipmentStatBlock totals, ItemSO item, int enhanceLevel)
     {
         if (item == null) return;
-        totals.damage += item.damage;
-        totals.maxHealth += item.maxHealth;
-        totals.defence += item.defence;
-        totals.speedPercent += item.speedBoostPercent;
-        totals.critChance += item.critChance;
-        totals.critDamage += item.critDamage;
-        totals.stunTime += item.stunTime;
-        totals.hpRegen += item.hpRegen;
+        totals.damage += item.GetScaledDamage(enhanceLevel);
+        totals.maxHealth += item.GetScaledMaxHealth(enhanceLevel);
+        totals.defence += item.GetScaledDefence(enhanceLevel);
+        totals.speedPercent += item.GetScaledSpeedPercent(enhanceLevel);
+        totals.critChance += item.GetScaledCritChance(enhanceLevel);
+        totals.critDamage += item.GetScaledCritDamage(enhanceLevel);
+        totals.stunTime += item.GetScaledStunTime(enhanceLevel);
+        totals.hpRegen += item.GetScaledHpRegen(enhanceLevel);
     }
 }

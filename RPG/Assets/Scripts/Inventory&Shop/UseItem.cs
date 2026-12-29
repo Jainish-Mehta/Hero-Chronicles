@@ -80,9 +80,10 @@ public class UseItem : MonoBehaviour
 
         string label = string.IsNullOrWhiteSpace(itemSO.itemName) ? itemSO.name : itemSO.itemName;
 
-        // 1. Instant Heal (strictly capped at current Max Health)
-        if (itemSO.currentHealth > 0)
-            StatsManager.instance.UpdateHealth(itemSO.currentHealth);
+        // 1. Instant Heal: Flat + % of StatsManager.baseMaxHealth (strictly capped at current Max Health)
+        int healAmount = itemSO.ComputeHealAmount(StatsManager.instance.baseMaxHealth);
+        if (healAmount > 0)
+            StatsManager.instance.UpdateHealth(healAmount);
 
         // 2. Timed buffs only (consumables never grant permanent Max Health / Damage exploits)
         float dur = itemSO.duration;

@@ -14,17 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Windstrider Greaves
   itemDescription: Wing-trimmed coastal greaves crafted for rapid flanking.
-  icon: {fileID: -1470356126, guid: d6b500432130fb740b819754378f4587, type: 3}
+  icon: {fileID: -1654635010, guid: d6b500432130fb740b819754378f4587, type: 3}
   isUsable: 0
   isGold: 0
   stackLimit: 1
   category: 2
   equipSlot: 6
-  buyPrice: 90
-  sellPrice: 45
+  rarity: 3
+  buyPrice: 135
+  sellPrice: 67
   isQuestItem: 0
   regionTag: Stormridge
   currentHealth: 0
+  healBaseHpPercent: 0
   maxHealth: 0
   speed: 0
   damage: 0

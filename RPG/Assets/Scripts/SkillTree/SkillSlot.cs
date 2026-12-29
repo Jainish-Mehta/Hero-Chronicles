@@ -38,6 +38,13 @@ public class SkillSlot : MonoBehaviour
             UpdateUI();
     }
 
+    public int GetUpgradeCost()
+    {
+        if (stage <= 1) return 1;
+        if (stage == 2) return 3;
+        return 6;
+    }
+
     public void TryUpgradeSkill()
     {
         if (skillSO == null) return;
@@ -81,11 +88,11 @@ public class SkillSlot : MonoBehaviour
 
         if (skillButton != null)
         {
-            // Keep iron frame opaque when locked; only icon & counter dim
+            // Keep all skill slots clickable so players can inspect details, cost & prerequisites even when locked
             ColorBlock cb = skillButton.colors;
             cb.disabledColor = Color.white;
             skillButton.colors = cb;
-            skillButton.interactable = isUnlocked;
+            skillButton.interactable = true;
         }
 
         if (skillLevelText != null)

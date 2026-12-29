@@ -20,11 +20,13 @@ MonoBehaviour:
   stackLimit: 2000
   category: 0
   equipSlot: 0
+  rarity: 0
   buyPrice: 3
   sellPrice: 1
   isQuestItem: 0
   regionTag: 
   currentHealth: 5
+  healBaseHpPercent: 5
   maxHealth: 0
   speed: 0
   damage: 0

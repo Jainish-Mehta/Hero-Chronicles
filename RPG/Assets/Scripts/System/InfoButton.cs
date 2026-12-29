@@ -45,15 +45,22 @@ public class InfoButton : MonoBehaviour
             infoCanvas.interactable = true;
         }
 
-        if (itemName != null) itemName.text = activeItem.itemName;
+        if (itemName != null)
+        {
+            itemName.text = activeItem.itemName;
+            itemName.color = activeItem.GetRarityColor();
+        }
 
         if (itemDescription != null)
         {
-            string tagPrefix = "";
+            string rarityTag = activeItem.GetRarityDisplayName();
+            string tagPrefix;
             if (!string.IsNullOrWhiteSpace(activeItem.regionTag))
-                tagPrefix = $"[{activeItem.regionTag} - {activeItem.GetSlotDisplayName()}] ";
+                tagPrefix = $"[{rarityTag} | {activeItem.regionTag} - {activeItem.GetSlotDisplayName()}] ";
             else if (activeItem.IsEquippable)
-                tagPrefix = $"[{activeItem.GetSlotDisplayName()}] ";
+                tagPrefix = $"[{rarityTag} | {activeItem.GetSlotDisplayName()}] ";
+            else
+                tagPrefix = $"[{rarityTag}] ";
 
             itemDescription.text = tagPrefix + (activeItem.itemDescription ?? "");
         }

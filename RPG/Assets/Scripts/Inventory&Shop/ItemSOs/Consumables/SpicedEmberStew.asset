@@ -20,11 +20,13 @@ MonoBehaviour:
   stackLimit: 2000
   category: 0
   equipSlot: 0
+  rarity: 2
   buyPrice: 14
   sellPrice: 7
   isQuestItem: 0
   regionTag: Stormridge
   currentHealth: 15
+  healBaseHpPercent: 20
   maxHealth: 0
   speed: 0
   damage: 0

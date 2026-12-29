@@ -14,16 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
   - actor: {fileID: 11400000, guid: c3da93869ec6b7243b9e065048de735b, type: 2}
+    text: Hail, traveler! Hearthvale's watchfires burn all night now that Redfang
+      raiders are bolder.
+  - actor: {fileID: 11400000, guid: c3da93869ec6b7243b9e065048de735b, type: 2}
     text: Could you spare a hand? Bring me 2 Steak and 1 Bone for the watchmen, and
       I'll pay you well.
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []
   requiredItems: []
-  requiredQuestSO: {fileID: 0}
+  requiredQuestSO: {fileID: 11400000, guid: a39633ec0b589c644aee3b663d218c1a, type: 2}
   soQuestRequirementState: 0
-  requiredQuestId: Greetings
-  stringQuestRequirementState: 2
+  requiredQuestId: 
+  stringQuestRequirementState: 0
   priority: 5
   questSOToTrigger: {fileID: 11400000, guid: a39633ec0b589c644aee3b663d218c1a, type: 2}
   soTriggerState: 1

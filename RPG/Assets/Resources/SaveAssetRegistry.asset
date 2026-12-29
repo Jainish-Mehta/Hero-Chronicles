@@ -74,6 +74,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a39633ec0b589c644aee3b663d218c1a, type: 2}
   - {fileID: 11400000, guid: 9357230d033723145948a2b1632dc666, type: 2}
   - {fileID: 11400000, guid: 0499bda93b7a02845a2c20490dee1041, type: 2}
+  - {fileID: 11400000, guid: 511e0d49566c8b1478c951256f4dc26d, type: 2}
+  - {fileID: 11400000, guid: e7e1afab72a63684e87bb5b888fbeb2b, type: 2}
+  - {fileID: 11400000, guid: 70ed3d60536fa4f4c982a844d6bdcde9, type: 2}
+  - {fileID: 11400000, guid: 020229ef5727f90458bd0fb51adcde62, type: 2}
+  - {fileID: 11400000, guid: 841a113926771ea4580aed2e4effc9f3, type: 2}
+  - {fileID: 11400000, guid: 98093585ea1dbf842abee71d4a06e3e6, type: 2}
   locations:
   - {fileID: 11400000, guid: daaf58280d534bb40953ed000346c940, type: 2}
   - {fileID: 11400000, guid: 0eda757bd142ea34a8b3191a204f560c, type: 2}

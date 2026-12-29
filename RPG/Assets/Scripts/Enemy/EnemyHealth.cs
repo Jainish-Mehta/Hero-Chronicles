@@ -216,6 +216,8 @@ public class EnemyHealth : MonoBehaviour
         {
             if (tierCtrl != null && tierCtrl.tier == EnemyTier.Boss)
                 respawnManager.RespawnBoss(tierCtrl.HomeSpawnPosition);
+            else if (tierCtrl != null && tierCtrl.tier == EnemyTier.Elite && useGlobalRespawnManager)
+                respawnManager.RespawnElite(tierCtrl.HomeSpawnPosition);
             else if (useGlobalRespawnManager)
                 respawnManager.RespawnEnemy(transform.position);
         }

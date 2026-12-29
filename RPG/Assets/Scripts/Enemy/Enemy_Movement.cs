@@ -179,7 +179,8 @@ public class Enemy_Movement : MonoBehaviour
 
     private float GetMaxAttackVerticalOffset()
     {
-        return enemyCombat != null ? Mathf.Max(0.15f, enemyCombat.maxVerticalOffset - 0.05f) : 0.40f;
+        float combatVert = enemyCombat != null ? Mathf.Max(enemyCombat.maxVerticalOffset, 0.72f) : 0.72f;
+        return Mathf.Max(0.45f, combatVert - 0.08f);
     }
 
     private float GetVerticalOffsetTo(Transform target)
@@ -195,7 +196,7 @@ public class Enemy_Movement : MonoBehaviour
         if (target == null) return false;
         float dist = Vector2.Distance(transform.position, target.position);
         float dy = GetVerticalOffsetTo(target);
-        return dist <= attackRange && dy <= GetMaxAttackVerticalOffset();
+        return dist <= (attackRange * 0.92f) && dy <= GetMaxAttackVerticalOffset();
     }
 
     private void Chase()
@@ -232,7 +233,8 @@ public class Enemy_Movement : MonoBehaviour
         FacePosition(moveDir.sqrMagnitude > 0.01f ? (Vector3)((Vector2)transform.position + moveDir) : player.position);
 
         Vector2 separation = GetEnemySeparationVector();
-        Vector2 combined = moveDir + separation * enemySeparationStrength;
+        Vector2 npcAvoid = GetNpcObstacleAvoidanceVector(moveDir, player);
+        Vector2 combined = moveDir + separation * enemySeparationStrength + npcAvoid * 1.35f;
         rb.linearVelocity = combined.sqrMagnitude > 0.0001f ? combined.normalized * GetEffectiveMoveSpeed() : Vector2.zero;
     }
 
@@ -276,19 +278,21 @@ public class Enemy_Movement : MonoBehaviour
 
         bool isElevated = Grid2DPathfinder.IsTransformElevated(transform, elevationSortingThreshold);
 
-        // If completely unobstructed in close/mid range, steer straight for snappy melee tracking
-        if (direct.sqrMagnitude <= 6.25f && pf.HasClearLineOfSight(currentPos, goalPos, isElevated, 0.24f))
+        bool npcBlocksDirect = TryFindBlockingNpcOnSegment(currentPos, goalPos, player, out Vector2 blockingNpcPos);
+
+        // If completely unobstructed (no walls AND no peaceful NPC in between), steer straight for snappy melee tracking
+        if (!npcBlocksDirect && direct.sqrMagnitude <= 4.0f && pf.HasClearLineOfSight(currentPos, goalPos, isElevated, 0.34f))
         {
             ClearPath();
             return direct.normalized;
         }
 
-        // Check stuck progress so corners force an immediate repath
+        // Check stuck progress so corners or NPCs force an immediate alternate A* repath
         progressCheckTimer += Time.deltaTime;
         bool forcedRepath = false;
-        if (progressCheckTimer >= 0.40f)
+        if (progressCheckTimer >= 0.35f)
         {
-            if (Vector2.SqrMagnitude(currentPos - lastProgressCheckPos) < 0.02f)
+            if (Vector2.SqrMagnitude(currentPos - lastProgressCheckPos) < 0.025f)
                 forcedRepath = true;
             lastProgressCheckPos = currentPos;
             progressCheckTimer = 0f;
@@ -296,6 +300,7 @@ public class Enemy_Movement : MonoBehaviour
 
         bool goalShifted = Vector2.SqrMagnitude(goalPos - lastPathGoal) > 0.36f;
         bool needPath = forcedRepath ||
+                        (npcBlocksDirect && Time.time >= nextRepathTime) ||
                         currentPath.Count == 0 ||
                         currentWaypointIndex >= currentPath.Count ||
                         (Time.time >= nextRepathTime && goalShifted);
@@ -305,7 +310,23 @@ public class Enemy_Movement : MonoBehaviour
             nextRepathTime = Time.time + repathInterval;
             lastPathGoal = goalPos;
             currentWaypointIndex = 0;
-            pf.TryFindPath(currentPos, goalPos, isElevated, currentPath);
+            if (npcBlocksDirect)
+            {
+                pf.ReportTemporaryObstacle(blockingNpcPos, 0.90f, 1.4f, 420);
+                pf.TryFindSmartAlternatePath(currentPos, goalPos, blockingNpcPos, isElevated, currentPath);
+            }
+            else if (forcedRepath)
+            {
+                Vector2 aheadDir = (currentPath.Count > 0 ? (currentPath[0] - currentPos) : direct).normalized;
+                Vector2 snagSpot = TryFindNearestBlockingNpc(currentPos, player, 1.35f, out Vector2 nearNpc)
+                    ? nearNpc
+                    : (currentPos + aheadDir * 0.55f);
+                pf.TryFindSmartAlternatePath(currentPos, goalPos, snagSpot, isElevated, currentPath);
+            }
+            else
+            {
+                pf.TryFindPath(currentPos, goalPos, isElevated, currentPath);
+            }
         }
 
         // Advance along smoothed waypoints
@@ -320,24 +341,7 @@ public class Enemy_Movement : MonoBehaviour
         if (dir.sqrMagnitude <= 0.0001f) return Vector2.zero;
         dir.Normalize();
 
-        // Corner-slide feeler fallback if an obstacle corner is right in front of our hitbox
-        if (!pf.HasClearLineOfSight(currentPos, currentPos + dir * 0.60f, isElevated, 0.20f))
-        {
-            Vector2 leftSlide = RotateDir(dir, 42f);
-            Vector2 rightSlide = RotateDir(dir, -42f);
-            bool leftOpen = pf.HasClearLineOfSight(currentPos, currentPos + leftSlide * 0.65f, isElevated, 0.18f);
-            bool rightOpen = pf.HasClearLineOfSight(currentPos, currentPos + rightSlide * 0.65f, isElevated, 0.18f);
-            if (leftOpen && !rightOpen) return leftSlide;
-            if (rightOpen && !leftOpen) return rightSlide;
-            if (leftOpen && rightOpen)
-            {
-                float dotL = Vector2.Dot(leftSlide, direct.normalized);
-                float dotR = Vector2.Dot(rightSlide, direct.normalized);
-                return dotL >= dotR ? leftSlide : rightSlide;
-            }
-        }
-
-        return dir;
+        return pf.ApplyCornerSlideFeelers(currentPos, dir, isElevated, 0.68f, 0.22f);
     }
 
     private static Vector2 RotateDir(Vector2 v, float degrees)
@@ -419,6 +423,106 @@ public class Enemy_Movement : MonoBehaviour
         }
 
         return count > 0 ? push / count : Vector2.zero;
+    }
+
+
+    private bool IsNonTargetBlockingNpc(Collider2D col, Transform currentTarget, out Transform npcRoot)
+    {
+        npcRoot = null;
+        if (col == null || col.isTrigger) return false;
+        NPC npc = col.GetComponentInParent<NPC>();
+        if (npc == null) return false;
+        npcRoot = npc.transform;
+        if (currentTarget != null && (npcRoot == currentTarget || currentTarget.IsChildOf(npcRoot)))
+            return false;
+        return true;
+    }
+
+    private bool TryFindBlockingNpcOnSegment(Vector2 from, Vector2 to, Transform currentTarget, out Vector2 blockingNpcPos)
+    {
+        blockingNpcPos = Vector2.zero;
+        Vector2 seg = to - from;
+        float segLen = seg.magnitude;
+        if (segLen < 0.25f) return false;
+
+        Vector2 segDir = seg / segLen;
+        Collider2D[] hits = Physics2D.OverlapCircleAll((from + to) * 0.5f, (segLen * 0.5f) + 0.85f);
+        float bestAlong = float.MaxValue;
+        bool found = false;
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (!IsNonTargetBlockingNpc(hits[i], currentTarget, out Transform npcTf)) continue;
+            Vector2 rel = (Vector2)npcTf.position - from;
+            float along = Vector2.Dot(rel, segDir);
+            if (along < 0.05f || along > segLen - 0.15f) continue;
+
+            float perpSq = (rel - segDir * along).sqrMagnitude;
+            if (perpSq <= 0.82f * 0.82f && along < bestAlong)
+            {
+                bestAlong = along;
+                blockingNpcPos = npcTf.position;
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    private bool TryFindNearestBlockingNpc(Vector2 origin, Transform currentTarget, float radius, out Vector2 npcPos)
+    {
+        npcPos = Vector2.zero;
+        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, radius);
+        float bestSq = float.MaxValue;
+        bool found = false;
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (!IsNonTargetBlockingNpc(hits[i], currentTarget, out Transform npcTf)) continue;
+            float sq = ((Vector2)npcTf.position - origin).sqrMagnitude;
+            if (sq < bestSq)
+            {
+                bestSq = sq;
+                npcPos = npcTf.position;
+                found = true;
+            }
+        }
+        return found;
+    }
+
+    private Vector2 GetNpcObstacleAvoidanceVector(Vector2 desiredDir, Transform currentTarget)
+    {
+        const float avoidRadius = 1.45f;
+        Vector2 origin = transform.position;
+        Vector2 steer = Vector2.zero;
+        int count = 0;
+
+        Collider2D[] nearby = Physics2D.OverlapCircleAll(origin, avoidRadius);
+        for (int i = 0; i < nearby.Length; i++)
+        {
+            if (!IsNonTargetBlockingNpc(nearby[i], currentTarget, out Transform npcTf)) continue;
+
+            Vector2 away = origin - (Vector2)npcTf.position;
+            float d = away.magnitude;
+            if (d < 0.001f)
+            {
+                away = new Vector2(-desiredDir.y, desiredDir.x);
+                d = 0.01f;
+            }
+
+            Vector2 awayNorm = away / d;
+            float weight = Mathf.Clamp01(1f - (d / avoidRadius));
+
+            // Pick tangential orbit side around the NPC that aligns best with desiredDir so enemy glides around cleanly!
+            Vector2 cw  = new Vector2(awayNorm.y, -awayNorm.x);
+            Vector2 ccw = new Vector2(-awayNorm.y, awayNorm.x);
+            Vector2 tangent = Vector2.Dot(cw, desiredDir) >= Vector2.Dot(ccw, desiredDir) ? cw : ccw;
+
+            // Stronger tangential glide when NPC is directly in front of enemy
+            float aheadFactor = Mathf.Clamp01(Vector2.Dot(-awayNorm, desiredDir));
+            steer += (awayNorm * 0.65f + tangent * (0.95f + aheadFactor * 0.75f)) * (0.45f + weight);
+            count++;
+        }
+
+        return count > 0 ? (steer / count) : Vector2.zero;
     }
 
     private void FacePosition(Vector3 targetPos)

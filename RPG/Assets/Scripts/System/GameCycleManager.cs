@@ -19,6 +19,7 @@ public class GameCycleSaveData
     public int cycleDayNumber = 1;
     public int dailySeed = 1001;
     public long nextRefreshUtcTicks = 0;
+    public int globalMerchantGoldPaidToday = 0;
     public List<MerchantItemLimitRecord> merchantLimits = new List<MerchantItemLimitRecord>();
 }
 
@@ -40,7 +41,11 @@ public class GameCycleManager : MonoBehaviour
     public float customRefreshHours = 24f;
     public float pollIntervalSeconds = 15f;
 
-    [Header("Merchant Daily Limits (Inclusive Range)")]
+    [Header("Global Merchant Daily Gold Cap (Shared Across ALL Merchants)")]
+    public bool useGlobalMerchantGoldCap = true;
+    public int globalMerchantDailyGoldCap = 20;
+
+    [Header("Legacy Per-Item Daily Limits (Used only if Global Gold Cap is OFF)")]
     public int merchantMinDailyLimit = 3;
     public int merchantMaxDailyLimit = 5;
 
@@ -192,6 +197,7 @@ public class GameCycleManager : MonoBehaviour
             : nowUtc.AddHours(Mathf.Max(0.25f, customRefreshHours));
         state.nextRefreshUtcTicks = nextReset.Ticks;
 
+        state.globalMerchantGoldPaidToday = 0;
         if (state.merchantLimits == null)
             state.merchantLimits = new List<MerchantItemLimitRecord>();
         else
@@ -225,6 +231,16 @@ public class GameCycleManager : MonoBehaviour
     // MERCHANT DAILY LIMIT API (3-5 random limit per item per merchant per day)
     // -------------------------------------------------------------------------
 
+    public void GetGlobalMerchantGoldBudget(out int remainingGold, out int dailyGoldCap, out int paidToday)
+    {
+        EnsureInitialized();
+        CheckAndRollCycleIfNeeded();
+
+        dailyGoldCap = Mathf.Max(1, globalMerchantDailyGoldCap);
+        paidToday = Mathf.Clamp(state.globalMerchantGoldPaidToday, 0, dailyGoldCap);
+        remainingGold = Mathf.Max(0, dailyGoldCap - paidToday);
+    }
+
     public void GetMerchantItemLimit(string merchantId, ItemSO item, out int remaining, out int dailyLimit, out int soldToday)
     {
         remaining = 0;
@@ -234,6 +250,16 @@ public class GameCycleManager : MonoBehaviour
 
         EnsureInitialized();
         CheckAndRollCycleIfNeeded();
+
+        if (useGlobalMerchantGoldCap)
+        {
+            GetGlobalMerchantGoldBudget(out int remGold, out int capGold, out _);
+            int unitPrice = Mathf.Max(1, item.EffectiveSellPrice);
+            dailyLimit = Mathf.Max(1, capGold / unitPrice);
+            remaining = Mathf.Max(0, remGold / unitPrice);
+            soldToday = Mathf.Max(0, dailyLimit - remaining);
+            return;
+        }
 
         string safeMerchant = string.IsNullOrWhiteSpace(merchantId) ? "default_merchant" : merchantId.Trim();
         string itemKey = ResolveItemKey(item);
@@ -249,6 +275,19 @@ public class GameCycleManager : MonoBehaviour
         if (item == null || quantity <= 0) return false;
         EnsureInitialized();
         CheckAndRollCycleIfNeeded();
+
+        if (useGlobalMerchantGoldCap)
+        {
+            GetGlobalMerchantGoldBudget(out int remGold, out int capGold, out _);
+            int unitPrice = Mathf.Max(1, item.EffectiveSellPrice);
+            int maxQty = remGold / unitPrice;
+            if (maxQty <= 0) return false;
+
+            int appliedQty = Mathf.Min(quantity, maxQty);
+            state.globalMerchantGoldPaidToday = Mathf.Clamp(state.globalMerchantGoldPaidToday + (appliedQty * unitPrice), 0, capGold);
+            SaveState();
+            return appliedQty > 0;
+        }
 
         string safeMerchant = string.IsNullOrWhiteSpace(merchantId) ? "default_merchant" : merchantId.Trim();
         string itemKey = ResolveItemKey(item);

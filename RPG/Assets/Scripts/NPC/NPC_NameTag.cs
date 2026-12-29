@@ -17,6 +17,11 @@ public class NPC_NameTag : MonoBehaviour
     public Color backgroundColor = new Color(0f, 0f, 0f, 0.55f);
     public int sortingOrder = 50;
 
+    [Header("Mystery Identity")]
+    [Tooltip("When enabled, shows '???' on overhead nameplate & [F] prompt until spoken to / quest flag completed.")]
+    public bool hideIdentityUntilMet = false;
+    public string revealQuestFlagId = "";
+
     [HideInInspector] public Transform nameplateRoot;
     [HideInInspector] public TMP_Text nameText;
 
@@ -91,33 +96,52 @@ public class NPC_NameTag : MonoBehaviour
         NPC_Talk talk = GetComponent<NPC_Talk>();
         if (talk != null && talk.Conversations != null && talk.Conversations.Count > 0)
         {
-            // At runtime, respect mystery "???" actors until the player unlocks/speaks with the revealed ActorSO!
+            // At runtime, respect mystery "???" NPCs until the player actually meets & reveals them!
             if (Application.isPlaying)
             {
                 DialogueHistoryTracker history = GameManager.Instance != null
                     ? GameManager.Instance.DialogueHistoryTracker
                     : null;
 
-                // 1. If the player has already spoken to a real named actor on this NPC, stay revealed!
-                if (history != null)
-                {
-                    string known = FindKnownNamedActor(talk.Conversations, history);
-                    if (!string.IsNullOrEmpty(known))
-                        return known;
-                }
+                bool isMysteryNpc = hideIdentityUntilMet ||
+                                    HasUnknownMysteryActor(talk.Conversations) ||
+                                    string.Equals(gameObject.name, "BlueBob", StringComparison.OrdinalIgnoreCase) ||
+                                    string.Equals(gameObject.name, "RedBob", StringComparison.OrdinalIgnoreCase);
 
-                // 2. Otherwise inspect the highest-priority currently eligible conversation
-                DialogueSO activeConvo = FindHighestPriorityEligibleConversation(talk.Conversations);
-                if (activeConvo != null)
+                if (isMysteryNpc)
                 {
-                    ActorSO speaker = GetFirstNonPlayerActor(activeConvo);
-                    if (speaker != null && !string.IsNullOrWhiteSpace(speaker.actorName))
-                        return speaker.actorName.Trim();
-                }
+                    bool revealedByFlag = !string.IsNullOrWhiteSpace(revealQuestFlagId) &&
+                                          QuestManager.Instance != null &&
+                                          QuestManager.Instance.GetQuestState(revealQuestFlagId) == QuestState.Completed;
+                    string known = history != null ? FindKnownNamedActor(talk.Conversations, history) : null;
 
-                // 3. Fallback: if any low-priority default convo uses "???" / Unknown, keep hidden as "???"
-                if (HasUnknownMysteryActor(talk.Conversations))
-                    return "???";
+                    if (revealedByFlag || !string.IsNullOrEmpty(known))
+                    {
+                        if (!string.IsNullOrEmpty(known)) return known;
+                        // Fall through to normal named actor lookup
+                    }
+                    else
+                    {
+                        return "???";
+                    }
+                }
+                else
+                {
+                    if (history != null)
+                    {
+                        string known = FindKnownNamedActor(talk.Conversations, history);
+                        if (!string.IsNullOrEmpty(known))
+                            return known;
+                    }
+
+                    DialogueSO activeConvo = FindHighestPriorityEligibleConversation(talk.Conversations);
+                    if (activeConvo != null)
+                    {
+                        ActorSO speaker = GetFirstNonPlayerActor(activeConvo);
+                        if (speaker != null && !string.IsNullOrWhiteSpace(speaker.actorName))
+                            return speaker.actorName.Trim();
+                    }
+                }
             }
 
             // Edit-mode or normal fallback: first non-player, non-unknown actor

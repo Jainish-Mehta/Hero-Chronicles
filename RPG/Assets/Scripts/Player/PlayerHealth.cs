@@ -30,6 +30,7 @@ public class PlayerHealth : NetworkBehaviour
     private int offlineHealth;
     private bool isDead;
     private bool isRespawning;
+    private bool respawnUiPolished;
     private float regenAccumulator;
 
     private Rigidbody2D rb;
@@ -256,6 +257,92 @@ public class PlayerHealth : NetworkBehaviour
         {
             btn.onClick.RemoveListener(RespawnPlayer);
             btn.onClick.AddListener(RespawnPlayer);
+        }
+
+        PolishRespawnScreenIfNeeded();
+    }
+
+    private void PolishRespawnScreenIfNeeded()
+    {
+        if (respawnUiPolished || respawnCanvas == null) return;
+        respawnUiPolished = true;
+
+        // Fullscreen dark crimson-slate vignette backdrop
+        Image[] imgs = respawnCanvas.GetComponentsInChildren<Image>(true);
+        for (int i = 0; i < imgs.Length; i++)
+        {
+            Image img = imgs[i];
+            if (img == null) continue;
+            if (img.GetComponent<Button>() != null) continue;
+
+            RectTransform rt = img.rectTransform;
+            bool isLargePanel = rt.rect.width > 500f || rt.rect.height > 300f || img.gameObject == respawnCanvas.gameObject;
+            if (isLargePanel)
+            {
+                img.sprite = null;
+                img.color = img.transform == respawnCanvas.transform
+                    ? new Color(0.05f, 0.03f, 0.06f, 0.88f)
+                    : new Color(0.11f, 0.13f, 0.18f, 0.96f);
+
+                if (img.transform != respawnCanvas.transform)
+                {
+                    rt.anchorMin = new Vector2(0.5f, 0.5f);
+                    rt.anchorMax = new Vector2(0.5f, 0.5f);
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.anchoredPosition = Vector2.zero;
+                    rt.sizeDelta = new Vector2(820f, 440f);
+                    Outline o = img.GetComponent<Outline>();
+                    if (o == null) o = img.gameObject.AddComponent<Outline>();
+                    o.effectColor = new Color(0.86f, 0.62f, 0.24f, 0.95f);
+                    o.effectDistance = new Vector2(4f, -4f);
+                }
+            }
+        }
+
+        TMP_Text[] texts = respawnCanvas.GetComponentsInChildren<TMP_Text>(true);
+        for (int i = 0; i < texts.Length; i++)
+        {
+            TMP_Text t = texts[i];
+            if (t == null) continue;
+            string upper = (t.text ?? "").Trim().ToUpperInvariant();
+            if (upper == "DEAD" || upper.Contains("DIED"))
+            {
+                t.text = "YOU HAVE FALLEN";
+                t.color = new Color(1.00f, 0.36f, 0.34f, 1f);
+                t.fontSize = 64f;
+                t.alignment = TextAlignmentOptions.Center;
+            }
+            else if (upper == "BACK")
+            {
+                t.text = "TITLE SCREEN";
+                t.color = new Color(0.96f, 0.94f, 0.88f, 1f);
+                t.enableAutoSizing = true;
+                t.fontSizeMin = 18f;
+                t.fontSizeMax = 30f;
+            }
+            else if (upper == "RESPAWN")
+            {
+                t.text = "RESPAWN";
+                t.color = new Color(1.00f, 0.96f, 0.82f, 1f);
+                t.enableAutoSizing = true;
+                t.fontSizeMin = 18f;
+                t.fontSizeMax = 32f;
+            }
+        }
+
+        Button[] btns = respawnCanvas.GetComponentsInChildren<Button>(true);
+        for (int i = 0; i < btns.Length; i++)
+        {
+            if (btns[i] == null) continue;
+            Image bImg = btns[i].targetGraphic as Image;
+            TMP_Text bLbl = btns[i].GetComponentInChildren<TMP_Text>(true);
+            string lbl = bLbl != null ? (bLbl.text ?? "").ToUpperInvariant() : "";
+            if (bImg != null)
+            {
+                bImg.color = lbl.Contains("RESPAWN")
+                    ? new Color(0.68f, 0.96f, 0.72f, 1f)
+                    : new Color(0.82f, 0.84f, 0.90f, 1f);
+            }
         }
     }
 

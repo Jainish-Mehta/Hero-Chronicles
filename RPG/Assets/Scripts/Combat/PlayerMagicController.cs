@@ -57,6 +57,7 @@ public class PlayerMagicController : MonoBehaviour
     // Runtime-built slim Energy Bar inside Game UI (auto-hides with HUD)
     private GameObject energyBarRoot;
     private Image energyFillImage;
+    private RectTransform energyFillRect;
     private TMP_Text energyLabelText;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -356,15 +357,11 @@ public class PlayerMagicController : MonoBehaviour
         Transform existing = gameUi.transform.Find("MagicEnergyBar");
         if (existing != null)
         {
-            energyBarRoot = existing.gameObject;
-            Transform f = existing.Find("Fill");
-            if (f != null) energyFillImage = f.GetComponent<Image>();
-            energyLabelText = existing.GetComponentInChildren<TMP_Text>(true);
-            return;
+            Destroy(existing.gameObject);
         }
 
         int uiLayer = gameUi.layer;
-        energyBarRoot = new GameObject("MagicEnergyBar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        energyBarRoot = new GameObject("MagicEnergyBar", typeof(RectTransform));
         energyBarRoot.transform.SetParent(gameUi.transform, false);
         energyBarRoot.layer = uiLayer;
 
@@ -372,29 +369,65 @@ public class PlayerMagicController : MonoBehaviour
         rootRect.anchorMin = new Vector2(0.5f, 0f);
         rootRect.anchorMax = new Vector2(0.5f, 0f);
         rootRect.pivot = new Vector2(0.5f, 0.5f);
-        rootRect.anchoredPosition = new Vector2(0f, 158f);
-        rootRect.sizeDelta = new Vector2(360f, 24f);
+        rootRect.anchoredPosition = new Vector2(0f, 178f);
+        rootRect.sizeDelta = new Vector2(360f, 38f);
 
-        Image bg = energyBarRoot.GetComponent<Image>();
-        bg.color = new Color(0.08f, 0.11f, 0.17f, 0.90f);
-        bg.raycastTarget = false;
+        // Inner FillArea container padded strictly inside the steel border (zero corner bleed!)
+        GameObject fillAreaGo = new GameObject("FillArea", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        fillAreaGo.transform.SetParent(energyBarRoot.transform, false);
+        fillAreaGo.layer = uiLayer;
+        RectTransform faRect = fillAreaGo.GetComponent<RectTransform>();
+        faRect.anchorMin = Vector2.zero;
+        faRect.anchorMax = Vector2.one;
+        faRect.offsetMin = new Vector2(12f, 9f);
+        faRect.offsetMax = new Vector2(-12f, -9f);
 
+        // Dark recessed interior trough strictly inside border
+        Image troughBg = fillAreaGo.GetComponent<Image>();
+        troughBg.color = new Color(0.08f, 0.10f, 0.14f, 0.96f);
+        troughBg.raycastTarget = false;
+
+        // Anchor-driven cyan fill bar (drains cleanly right-to-left)
         GameObject fillGo = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        fillGo.transform.SetParent(energyBarRoot.transform, false);
+        fillGo.transform.SetParent(fillAreaGo.transform, false);
         fillGo.layer = uiLayer;
-        RectTransform fillRect = fillGo.GetComponent<RectTransform>();
-        fillRect.anchorMin = Vector2.zero;
-        fillRect.anchorMax = Vector2.one;
-        fillRect.offsetMin = new Vector2(3f, 3f);
-        fillRect.offsetMax = new Vector2(-3f, -3f);
+        energyFillRect = fillGo.GetComponent<RectTransform>();
+        energyFillRect.anchorMin = Vector2.zero;
+        energyFillRect.anchorMax = Vector2.one;
+        energyFillRect.offsetMin = Vector2.zero;
+        energyFillRect.offsetMax = Vector2.zero;
 
         energyFillImage = fillGo.GetComponent<Image>();
-        energyFillImage.color = new Color(0.24f, 0.78f, 1.00f, 0.96f);
-        energyFillImage.type = Image.Type.Filled;
-        energyFillImage.fillMethod = Image.FillMethod.Horizontal;
-        energyFillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
-        energyFillImage.fillAmount = 1f;
+        energyFillImage.color = new Color(0.22f, 0.78f, 1.00f, 0.98f);
+        energyFillImage.type = Image.Type.Simple;
         energyFillImage.raycastTarget = false;
+
+        // Clone the exact medieval steel border frame from PlayerHpSlider (or ExpSlider) flush with rootRect
+        Image sourceFrame = FindHudBarBorderImage();
+        if (sourceFrame != null && sourceFrame.sprite != null)
+        {
+            GameObject borderGo = new GameObject("BorderFrame", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            borderGo.transform.SetParent(energyBarRoot.transform, false);
+            borderGo.layer = uiLayer;
+            RectTransform bRect = borderGo.GetComponent<RectTransform>();
+            bRect.anchorMin = Vector2.zero;
+            bRect.anchorMax = Vector2.one;
+            bRect.offsetMin = Vector2.zero;
+            bRect.offsetMax = Vector2.zero;
+
+            Image bImg = borderGo.GetComponent<Image>();
+            bImg.sprite = sourceFrame.sprite;
+            bImg.type = sourceFrame.sprite.border != Vector4.zero ? Image.Type.Sliced : sourceFrame.type;
+            bImg.pixelsPerUnitMultiplier = sourceFrame.pixelsPerUnitMultiplier > 0.01f ? sourceFrame.pixelsPerUnitMultiplier : 1f;
+            bImg.color = sourceFrame.color;
+            bImg.raycastTarget = false;
+        }
+        else
+        {
+            Outline fallbackBorder = fillAreaGo.AddComponent<Outline>();
+            fallbackBorder.effectColor = new Color(0.20f, 0.24f, 0.30f, 1f);
+            fallbackBorder.effectDistance = new Vector2(3f, -3f);
+        }
 
         GameObject txtGo = new GameObject("EnergyText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         txtGo.transform.SetParent(energyBarRoot.transform, false);
@@ -402,22 +435,54 @@ public class PlayerMagicController : MonoBehaviour
         RectTransform txtRect = txtGo.GetComponent<RectTransform>();
         txtRect.anchorMin = Vector2.zero;
         txtRect.anchorMax = Vector2.one;
-        txtRect.offsetMin = Vector2.zero;
-        txtRect.offsetMax = Vector2.zero;
+        txtRect.offsetMin = new Vector2(14f, 2f);
+        txtRect.offsetMax = new Vector2(-14f, -2f);
 
         TextMeshProUGUI tmp = txtGo.GetComponent<TextMeshProUGUI>();
         tmp.alignment = TextAlignmentOptions.Center;
-        tmp.fontSize = 18f;
-        tmp.color = new Color(0.95f, 0.98f, 1f, 1f);
+        tmp.fontSize = 16f;
+        tmp.color = new Color(0.96f, 0.99f, 1f, 1f);
         tmp.raycastTarget = false;
 
-        // Match HealthText font & outline material cleanly
         if (StatsManager.instance != null && StatsManager.instance.healthText != null)
         {
             tmp.font = StatsManager.instance.healthText.font;
             tmp.fontSharedMaterial = StatsManager.instance.healthText.fontSharedMaterial;
         }
         energyLabelText = tmp;
+    }
+
+    private static Image FindHudBarBorderImage()
+    {
+        Slider hp = StatsManager.instance != null ? StatsManager.instance.healthSlider : null;
+        Image fromHp = PickBorderSpriteFromSlider(hp);
+        if (fromHp != null) return fromHp;
+
+        Slider exp = ExpManager.Instance != null ? ExpManager.Instance.expSlider : null;
+        return PickBorderSpriteFromSlider(exp);
+    }
+
+    private static Image PickBorderSpriteFromSlider(Slider slider)
+    {
+        if (slider == null) return null;
+        Image[] imgs = slider.GetComponentsInChildren<Image>(true);
+        Image fallback = null;
+        for (int i = 0; i < imgs.Length; i++)
+        {
+            Image img = imgs[i];
+            if (img == null || img.sprite == null) continue;
+            if (slider.fillRect != null && img.rectTransform == slider.fillRect) continue;
+
+            string n = img.gameObject.name;
+            if (n.IndexOf("Border", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("Frame", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("Overlay", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return img;
+            }
+            if (fallback == null) fallback = img;
+        }
+        return fallback;
     }
 
     private void RefreshEnergyBarUI()
@@ -430,8 +495,15 @@ public class PlayerMagicController : MonoBehaviour
         if (!visible) return;
 
         float ratio = maxEnergy > 0.01f ? Mathf.Clamp01(currentEnergy / maxEnergy) : 0f;
+        if (energyFillRect != null)
+        {
+            energyFillRect.anchorMin = Vector2.zero;
+            energyFillRect.anchorMax = new Vector2(ratio, 1f);
+            energyFillRect.offsetMin = Vector2.zero;
+            energyFillRect.offsetMax = Vector2.zero;
+        }
         if (energyFillImage != null)
-            energyFillImage.fillAmount = ratio;
+            energyFillImage.enabled = ratio > 0.002f;
         if (energyLabelText != null)
             energyLabelText.text = $"ENERGY  {Mathf.FloorToInt(currentEnergy)} / {Mathf.RoundToInt(maxEnergy)}";
     }

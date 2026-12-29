@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
   - actor: {fileID: 11400000, guid: 90ad3bdb49602bd4a91e36ffe7bdb419, type: 2}
-    text: 'Hey, I''m Blue Bob
-
-'
+    text: Hold on... did my brother send you out looking for me?
+  - actor: {fileID: 11400000, guid: 90ad3bdb49602bd4a91e36ffe7bdb419, type: 2}
+    text: Oh, I'm Blue Bob! Tell Purple I'm safe, and please check on Red too.
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []

@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSO
   dialogueLines:
   - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
-    text: 'Hey, I''m Red Bob
-
-'
+    text: Wait - you already found Blue? Purple must have sent you!
+  - actor: {fileID: 11400000, guid: 542da9461b9a57f47b3fe4cabf095a1e, type: 2}
+    text: I'm Red Bob! Head back and let Purple know we're both safe.
   dialogueOptions: []
   requiredActors: []
   requiredLocations: []

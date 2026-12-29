@@ -8,6 +8,7 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
 {
     public ItemSO itemSO;
     public int quantity;
+    public int enhanceLevel;
     [HideInInspector] public int tabSlotIndex = -1;
 
     public Image itemImage;
@@ -24,6 +25,7 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
     private Coroutine borderRoutine;
     private Sprite cooldownGhostSprite;
     private Image slotFrameImage;
+    private Image rarityBackingImage;
     private bool isSelected;
     private float lastClickTime;
 
@@ -156,6 +158,8 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
             quantity = 0;
         }
 
+        ApplyRarityBacking(itemSO);
+
         if (itemSO != null)
         {
             if (itemImage != null)
@@ -168,9 +172,17 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
 
             if (quantityText != null)
             {
-                // Hide "1" badge on unstackable equipment so icons look crisp
-                bool hideSingleEquipQty = itemSO.IsEquippable && quantity <= 1;
-                quantityText.text = hideSingleEquipQty ? "" : quantity.ToString();
+                if (itemSO.IsEquippable && enhanceLevel > 0)
+                {
+                    quantityText.text = "+" + enhanceLevel;
+                    quantityText.color = new Color(1.00f, 0.86f, 0.30f, 1f);
+                }
+                else
+                {
+                    bool hideSingleEquipQty = itemSO.IsEquippable && quantity <= 1;
+                    quantityText.text = hideSingleEquipQty ? "" : quantity.ToString();
+                    quantityText.color = Color.white;
+                }
             }
         }
         else if (borderRoutine != null && cooldownGhostSprite != null)
@@ -186,6 +198,7 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
         }
         else
         {
+            ApplyRarityBacking(null);
             if (itemImage != null)
             {
                 itemImage.color = Color.white;
@@ -257,5 +270,46 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
         borderRoutine = null;
         cooldownGhostSprite = null;
         UpdateUI();
+    }
+
+    private void ApplyRarityBacking(ItemSO item)
+    {
+        if (itemImage == null) return;
+        if (rarityBackingImage == null)
+        {
+            Transform parent = itemImage.transform.parent;
+            if (parent == null) return;
+            Transform existing = parent.Find("RarityBacking");
+            if (existing != null)
+            {
+                rarityBackingImage = existing.GetComponent<Image>();
+            }
+            else
+            {
+                GameObject bgGo = new GameObject("RarityBacking", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                bgGo.transform.SetParent(transform, false);
+                bgGo.layer = gameObject.layer;
+                bgGo.transform.SetSiblingIndex(0);
+                RectTransform rt = bgGo.GetComponent<RectTransform>();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = new Vector2(6f, 6f);
+                rt.offsetMax = new Vector2(-6f, -6f);
+                rt.localScale = Vector3.one;
+                rarityBackingImage = bgGo.GetComponent<Image>();
+                rarityBackingImage.raycastTarget = false;
+            }
+        }
+
+        if (rarityBackingImage == null) return;
+        if (item == null)
+        {
+            rarityBackingImage.enabled = false;
+            return;
+        }
+
+        Color rc = item.GetRarityColor(enhanceLevel);
+        rarityBackingImage.enabled = true;
+        rarityBackingImage.color = new Color(rc.r * 0.46f, rc.g * 0.46f, rc.b * 0.46f, 0.72f);
     }
 }
