@@ -32,7 +32,7 @@ public enum ItemRarity
     Legendary = 4   // Yellow (#FFD700)
 }
 
-[CreateAssetMenu(fileName = "NewItem", menuName = "Dungeon/Item")]
+[CreateAssetMenu(fileName = "NewItem", menuName = "Hero Chronicles/Item")]
 public class ItemSO : ScriptableObject
 {
     public string itemName;

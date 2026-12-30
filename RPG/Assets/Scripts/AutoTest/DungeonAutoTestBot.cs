@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Fully autonomous Play Mode test bot for DUNGEON CHRONICLES (Runs 1, 2, and 3).
+/// Fully autonomous Play Mode test bot for HERO CHRONICLES (Runs 1, 2, and 3).
 /// Drives the real Player Rigidbody2D via Grid2DPathfinder, interacts with real NPCs,
 /// dialogues, quests, shops, merchants, escorts, combat, magic, waypoints, and saves
 /// on isolated temp copies of Home Scene & SinglePlayerScene.
@@ -1637,7 +1637,7 @@ public class DungeonAutoTestBot : MonoBehaviour
         string file = Path.Combine(ReportsDir, "AutoTest_Run" + runNumber + "_Report.txt");
         var sb = new StringBuilder();
         sb.AppendLine("======================================================================");
-        sb.AppendLine("DUNGEON CHRONICLES - AUTOMATED PLAYTEST REPORT (RUN " + runNumber + " OF 3)");
+        sb.AppendLine("HERO CHRONICLES - AUTOMATED PLAYTEST REPORT (RUN " + runNumber + " OF 3)");
         sb.AppendLine("Generated: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
         sb.AppendLine("Result:    PASS=" + passCount + " | FAIL=" + failCount + " | WARN=" + warnCount);
         sb.AppendLine("======================================================================");

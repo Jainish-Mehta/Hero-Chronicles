@@ -1,13 +1,13 @@
 using TMPro;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "SceneLoaderConfig", menuName = "Dungeon/Scene Loader Config")]
+[CreateAssetMenu(fileName = "SceneLoaderConfig", menuName = "Hero Chronicles/Scene Loader Config")]
 public class SceneLoaderConfig : ScriptableObject
 {
     public const string ResourcePath = "SceneLoaderConfig";
 
     [Header("Editable Game Title (Change Here Anytime)")]
-    public string gameTitle = "DUNGEON CHRONICLES";
+    public string gameTitle = "HERO CHRONICLES";
     public string gameSubtitle = "ISLANDS OF THE FALLEN KEEP";
 
     [Header("Running Swordsman Loader (Warrior_Run.png Frames)")]

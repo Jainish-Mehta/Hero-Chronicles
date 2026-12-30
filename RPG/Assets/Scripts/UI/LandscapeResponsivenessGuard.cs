@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Permanent Landscape Responsiveness & Mobile Sharp-Text Enforcer for DUNGEON CHRONICLES.
+/// Permanent Landscape Responsiveness & Mobile Sharp-Text Enforcer for HERO CHRONICLES.
 ///   1. Switches every 1920x1080 ScreenSpaceOverlay CanvasScaler to ScreenMatchMode.Expand
 ///      (pixel-identical on 16:9; guarantees virtual canvas >= 1920x1080 on 4:3, 16:10, 20:9, 21:9).
 ///   2. Centers QuestLog & QuestDetails vertically on taller 16:10 / 4:3 screens.

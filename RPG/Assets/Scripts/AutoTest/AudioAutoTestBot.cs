@@ -11,7 +11,7 @@ using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 
 /// <summary>
-/// Autonomous Play-Mode Audio Test Bot for DUNGEON CHRONICLES.
+/// Autonomous Play-Mode Audio Test Bot for HERO CHRONICLES.
 /// Exercises real game components (Home Scene, Menus, 4-Surface Footsteps, NPC Dialogue,
 /// Quests, Skill Tree Confirm/Deny, Buy-Only Shop, Merchant, Bag/Merge/Ascend, Loot,
 /// Sword/Spear/Bow/Arrow, Fire/Ice/Thunder/Poison, Enemy/Player Combat, Waypoints & Death)
@@ -1287,7 +1287,7 @@ public class AudioAutoTestBot : MonoBehaviour
         string path = Path.Combine(ReportsDir, "AudioAutoTest_Report.txt");
         var sb = new StringBuilder();
         sb.AppendLine("======================================================================");
-        sb.AppendLine("DUNGEON CHRONICLES - AUTONOMOUS AUDIO AUTO-TEST REPORT");
+        sb.AppendLine("HERO CHRONICLES - AUTONOMOUS AUDIO AUTO-TEST REPORT");
         sb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine($"Summary:   PASS={passCount} | FAIL={failCount} | WARN={warnCount} | SFX COVERAGE={covered}/{ExpectedAllActions.Length}");
         sb.AppendLine("======================================================================");

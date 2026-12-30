@@ -19,7 +19,7 @@ public static class ProjectEditableFilesTreeExporter
         "TextMesh Pro", "StreamingAssets", "Plugins"
     };
 
-    [MenuItem("Dungeon/Audit Tools/Export Editable Files Tree")]
+    [MenuItem("Hero Chronicles/Audit Tools/Export Editable Files Tree")]
     public static void ExportEditableFilesTree()
     {
         string projectRoot = Directory.GetCurrentDirectory();
@@ -37,7 +37,7 @@ public static class ProjectEditableFilesTreeExporter
 
         var finalSb = new StringBuilder();
         finalSb.AppendLine("======================================================================");
-        finalSb.AppendLine("DUNGEON CHRONICLES â€” EDITABLE PROJECT FILES TREE");
+        finalSb.AppendLine("HERO CHRONICLES - EDITABLE PROJECT FILES TREE");
         finalSb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         finalSb.AppendLine($"Total Editable Files: {totalFiles}");
         finalSb.AppendLine("======================================================================");

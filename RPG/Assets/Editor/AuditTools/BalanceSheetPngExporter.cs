@@ -70,7 +70,7 @@ public static class BalanceSheetPngExporter
         public Bounds bounds;
     }
 
-    [MenuItem("Dungeon/Audit Tools/Export Full Game Management & Balance Sheets (8 PNGs)", priority = 20)]
+    [MenuItem("Hero Chronicles/Audit Tools/Export Full Game Management & Balance Sheets (8 PNGs)", priority = 20)]
     public static void ExportAllSheets()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -1701,7 +1701,7 @@ public static class BalanceSheetPngExporter
 
             TMP_Text footTxt = CreateText(
                 inner.transform,
-                "Auto-generated from live SinglePlayerScene & ScriptableObjects via Dungeon -> Audit Tools -> Export Full Game Management & Balance Sheets",
+                "Auto-generated from live SinglePlayerScene & ScriptableObjects via Hero Chronicles -> Audit Tools -> Export Full Game Management & Balance Sheets",
                 15f, TextMuted, bodyFont, TextAlignmentOptions.Center);
             RectTransform fRt = footTxt.rectTransform;
             fRt.anchorMin = new Vector2(0f, 0f);
@@ -1748,7 +1748,7 @@ public static class BalanceSheetPngExporter
         SceneLoaderConfig cfg = SceneLoaderConfig.Load();
         if (cfg != null && !string.IsNullOrWhiteSpace(cfg.gameTitle))
             return cfg.gameTitle.Trim().ToUpperInvariant();
-        return "DUNGEON CHRONICLES";
+        return "HERO CHRONICLES";
     }
 
     private static List<IslandSpatialInfo> GatherIslands()

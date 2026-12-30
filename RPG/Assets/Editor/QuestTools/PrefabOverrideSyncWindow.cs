@@ -98,7 +98,7 @@ public class PrefabOverrideSyncWindow : EditorWindow
             if (safeGroups.Count == 0)
             {
                 if (conflictedCount > 0)
-                    Debug.LogWarning($"[PrefabSync] {conflictedCount} prefab(s) have multiple modified instances (conflicts). Open 'Dungeon -> Quest Tools -> Prefab Override Sync & Auto-Apply' to choose which instance to apply.");
+                    Debug.LogWarning($"[PrefabSync] {conflictedCount} prefab(s) have multiple modified instances (conflicts). Open 'Hero Chronicles -> Quest Tools -> Prefab Override Sync & Auto-Apply' to choose which instance to apply.");
                 return;
             }
 

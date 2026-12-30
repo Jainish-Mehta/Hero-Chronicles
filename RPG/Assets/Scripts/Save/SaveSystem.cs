@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 public class SaveSystem : MonoBehaviour
 {
-    public const string SaveFileName = "dungeon_save.json";
+    public const string SaveFileName = "hero_chronicles_save.json";
     public const string SinglePlayerSceneName = "SinglePlayerScene";
     public const string HomeSceneName = "Home Scene";
 

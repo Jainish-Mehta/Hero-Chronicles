@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "SaveAssetRegistry", menuName = "Dungeon/Save Asset Registry")]
+[CreateAssetMenu(fileName = "SaveAssetRegistry", menuName = "Hero Chronicles/Save Asset Registry")]
 public class SaveAssetRegistry : ScriptableObject
 {
     public const string ResourcePath = "SaveAssetRegistry";

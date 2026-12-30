@@ -356,7 +356,7 @@ public class SceneLoaderOverlay : MonoBehaviour
         if (config == null) return;
 
         if (bannerTitleText != null)
-            bannerTitleText.text = string.IsNullOrWhiteSpace(config.gameTitle) ? "DUNGEON CHRONICLES" : config.gameTitle.ToUpperInvariant();
+            bannerTitleText.text = string.IsNullOrWhiteSpace(config.gameTitle) ? "HERO CHRONICLES" : config.gameTitle.ToUpperInvariant();
         if (bannerSubtitleText != null)
             bannerSubtitleText.text = string.IsNullOrWhiteSpace(config.gameSubtitle) ? "" : config.gameSubtitle.ToUpperInvariant();
 
@@ -451,7 +451,7 @@ public class SceneLoaderOverlay : MonoBehaviour
         }
         bnImg.raycastTarget = false;
 
-        bannerTitleText = CreateLabel(bannerGo.transform, "GameTitle", "DUNGEON CHRONICLES", 68f, new Color(1f, 0.97f, 0.88f, 1f), font, outlineMat);
+        bannerTitleText = CreateLabel(bannerGo.transform, "GameTitle", "HERO CHRONICLES", 68f, new Color(1f, 0.97f, 0.88f, 1f), font, outlineMat);
         bannerTitleText.enableAutoSizing = true;
         bannerTitleText.fontSizeMin = 38f;
         bannerTitleText.fontSizeMax = 72f;

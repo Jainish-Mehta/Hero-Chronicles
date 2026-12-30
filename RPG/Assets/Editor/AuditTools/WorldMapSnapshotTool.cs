@@ -46,7 +46,7 @@ public static class WorldMapSnapshotTool
         return active;
     }
 
-    [MenuItem("Dungeon/Audit Tools/Export Full Marked World Map & Object Table", priority = 20)]
+    [MenuItem("Hero Chronicles/Audit Tools/Export Full Marked World Map & Object Table", priority = 20)]
     public static void ExportFullWorldMapAndTable()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -146,7 +146,7 @@ public static class WorldMapSnapshotTool
             "OK");
     }
 
-    [MenuItem("Dungeon/Audit Tools/Export Colliders-Only Map (Solid + Triggers)", priority = 21)]
+    [MenuItem("Hero Chronicles/Audit Tools/Export Colliders-Only Map (Solid + Triggers)", priority = 21)]
     public static void ExportCollidersOnlyMap()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -574,7 +574,7 @@ public static class WorldMapSnapshotTool
     {
         var sb = new StringBuilder();
         sb.AppendLine("====================================================================================");
-        sb.AppendLine("DUNGEON CHRONICLES - " + SceneManager.GetActiveScene().name.ToUpperInvariant() + " COLLIDER2D AUDIT");
+        sb.AppendLine("HERO CHRONICLES - " + SceneManager.GetActiveScene().name.ToUpperInvariant() + " COLLIDER2D AUDIT");
         sb.AppendLine("Map Frame: X=[" + (camCenter.x - halfW).ToString("0.0") + " .. " + (camCenter.x + halfW).ToString("0.0") + "], Y=[" + (camCenter.y - halfH).ToString("0.0") + " .. " + (camCenter.y + halfH).ToString("0.0") + "]");
         sb.AppendLine("Total Rendered Colliders: " + entries.Count);
         sb.AppendLine("====================================================================================");
@@ -1236,7 +1236,7 @@ public static class WorldMapSnapshotTool
     {
         var sb = new StringBuilder();
         sb.AppendLine("====================================================================================");
-        sb.AppendLine("DUNGEON RPG - FULL WORLD MAP OBJECT AUDIT (OLD + NEW MOVABLE OBJECTS)");
+        sb.AppendLine("HERO CHRONICLES - FULL WORLD MAP OBJECT AUDIT (OLD + NEW MOVABLE OBJECTS)");
         sb.AppendLine("Map Frame: X=[" + (camCenter.x - halfW).ToString("0.0") + " .. " + (camCenter.x + halfW).ToString("0.0") + "], Y=[" + (camCenter.y - halfH).ToString("0.0") + " .. " + (camCenter.y + halfH).ToString("0.0") + "]");
         sb.AppendLine("Total Marked Movable Objects: " + entities.Count);
         sb.AppendLine("====================================================================================");

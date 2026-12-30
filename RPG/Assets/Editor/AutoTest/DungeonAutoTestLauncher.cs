@@ -19,7 +19,7 @@ public static class DungeonAutoTestLauncher
     private static string BackupDir => Path.Combine(ProjectRoot, "Library", "AutoTestBackup");
     private static string ActiveRunFile => Path.Combine(BackupDir, "active_run.txt");
     private static string BuildSettingsBackupFile => Path.Combine(BackupDir, "build_settings_backup.json");
-    private static string SaveBackupFile => Path.Combine(BackupDir, "dungeon_save_backup.json");
+    private static string SaveBackupFile => Path.Combine(BackupDir, "hero_chronicles_save_backup.json");
     private static string PrefsBackupFile => Path.Combine(BackupDir, "prefs_backup.json");
 
     [Serializable]
@@ -63,28 +63,28 @@ public static class DungeonAutoTestLauncher
         };
     }
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run 1 of 3: Home, Combat, Skills, Bag, Shops, Merchants + Starter Quests", priority = 1)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Run 1 of 3: Home, Combat, Skills, Bag, Shops, Merchants + Starter Quests", priority = 1)]
     public static void StartRun1() => LaunchIsolatedRun(1, startOnHomeScene: true);
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run 2 of 3: Tree UI, Locks, FIFO, Guided Escorts (Cedric + Mira) + Waypoints", priority = 2)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Run 2 of 3: Tree UI, Locks, FIFO, Guided Escorts (Cedric + Mira) + Waypoints", priority = 2)]
     public static void StartRun2() => LaunchIsolatedRun(2, startOnHomeScene: false);
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run 3 of 3: Outer Quests, Solo Elites, Boss Arena, Death + Save-Reload 100%", priority = 3)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Run 3 of 3: Outer Quests, Solo Elites, Boss Arena, Death + Save-Reload 100%", priority = 3)]
     public static void StartRun3() => LaunchIsolatedRun(3, startOnHomeScene: false);
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run Audio Test Bot: All 33 SFX, UI Clicks, Footsteps, Weapons + Magic", priority = 4)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Run Audio Test Bot: All 33 SFX, UI Clicks, Footsteps, Weapons + Magic", priority = 4)]
     public static void StartAudioBot() => AudioAutoTestLauncher.LaunchAudioAutoTest();
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run Collider Leak Test Bot: Full Map, 7 Islands + All Bridges", priority = 5)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Run Collider Leak Test Bot: Full Map, 7 Islands + All Bridges", priority = 5)]
     public static void StartColliderLeakBot() => ColliderLeakTestLauncher.LaunchColliderLeakTest();
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run UI Screen Gallery Bot: Capture ALL Menus, Tabs + Modals", priority = 6)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Run UI Screen Gallery Bot: Capture ALL Menus, Tabs + Modals", priority = 6)]
     public static void StartUIScreenGallery() => UIScreenGalleryLauncher.LaunchUIScreenGallery();
 
-    [MenuItem("Dungeon/Auto-Test Suite/Open SFX Soundboard + Bug Scanner Window", priority = 7)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Open SFX Soundboard + Bug Scanner Window", priority = 7)]
     public static void OpenSfxTesterWindow() => SFXAuditTesterWindow.OpenWindow();
 
-    [MenuItem("Dungeon/Auto-Test Suite/Open Auto-Test Reports Folder", priority = 20)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Open Auto-Test Reports Folder", priority = 20)]
     public static void OpenReportsFolder()
     {
         string dir = Path.Combine(ProjectRoot, "AuditBundles", "AutoTestReports");
@@ -92,7 +92,7 @@ public static class DungeonAutoTestLauncher
         EditorUtility.RevealInFinder(dir);
     }
 
-    [MenuItem("Dungeon/Auto-Test Suite/Open Audio Test Reports Folder", priority = 21)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Open Audio Test Reports Folder", priority = 21)]
     public static void OpenAudioReportsFolder()
     {
         string dir = Path.Combine(ProjectRoot, "AuditBundles", "FullSFXAudit");
@@ -100,7 +100,7 @@ public static class DungeonAutoTestLauncher
         EditorUtility.RevealInFinder(dir);
     }
 
-    [MenuItem("Dungeon/Auto-Test Suite/Open Collider Leak Reports Folder", priority = 22)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Open Collider Leak Reports Folder", priority = 22)]
     public static void OpenColliderReportsFolder()
     {
         string dir = Path.Combine(ProjectRoot, "AuditBundles", "ColliderLeakTest");
@@ -108,10 +108,10 @@ public static class DungeonAutoTestLauncher
         EditorUtility.RevealInFinder(dir);
     }
 
-    [MenuItem("Dungeon/Auto-Test Suite/Open UI Screen Gallery Folder", priority = 23)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Open UI Screen Gallery Folder", priority = 23)]
     public static void OpenUIGalleryFolder() => UIScreenGalleryLauncher.OpenGalleryFolder();
 
-    [MenuItem("Dungeon/Auto-Test Suite/Emergency Restore Real Scenes + Save", priority = 24)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Emergency Restore Real Scenes + Save", priority = 24)]
     public static void EmergencyRestore()
     {
         if (EditorApplication.isPlaying)
@@ -126,7 +126,7 @@ public static class DungeonAutoTestLauncher
         EditorUtility.DisplayDialog("Restored", "Original scenes, BuildSettings, and real save file have been restored.", "OK");
     }
 
-    [MenuItem("Dungeon/Auto-Test Suite/Cleanup + Remove Auto-Test Suite", priority = 40)]
+    [MenuItem("Hero Chronicles/Auto-Test Suite/Cleanup + Remove Auto-Test Suite", priority = 40)]
     public static void UninstallSuite()
     {
         if (EditorApplication.isPlaying)

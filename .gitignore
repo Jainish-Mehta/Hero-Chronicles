@@ -1,67 +1,13 @@
-# Root-level Unity project exclusions
-[Ll]ibrary/
-[Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
-[Ll]ogs/
-[Uu]ser[Ss]ettings/
-ExportedObj/
-MemoryCaptures/
-Recordings/
-.vs/
-.gradle/
-.consulo/
-
-# Unity-generated files
-*.log
-*.tmp
-*.pidb
-*.booproj
-*.suo
-*.user
-*.userprefs
-*.svd
-*.pdb
-*.mdb
-*.opendb
-*.VC.db
-*.csproj
-*.unityproj
-*.sln
-*.pidb.meta
-*.pdb.meta
-*.mdb.meta
-sysinfo.txt
-
-# Builds and packages
-*.apk
-*.aab
-*.app
-*.unitypackage
-*.unitypackage.meta
-
-# Crashlytics
-crashlytics-build.properties
-
-# Packed Addressables
-Assets/AddressableAssetsData/*/*.bin*
-
-# Temporary Android StreamingAssets
-Assets/StreamingAssets/aa.meta
-Assets/StreamingAssets/aa/*
-
-# JetBrains Rider plugin
-Assets/Plugins/Editor/JetBrains*
-
-# Optional: Asset Store Tools plugin
-# Assets/AssetStoreTools*
-
-# Project-specific exclusions
-RPG/Library/
-RPG/Library/PackageCache/com.unity.burst@6aff1dd08a0c/.Runtime/libburst-llvm-19.dylib
-
-# Unity subfolders (matches RPG/Library, RPG/Temp, etc.)
+# Unity generated folders (root and any legacy subfolder)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
 **/[Ll]ibrary/
 **/[Tt]emp/
 **/[Oo]bj/
@@ -69,5 +15,61 @@ RPG/Library/PackageCache/com.unity.burst@6aff1dd08a0c/.Runtime/libburst-llvm-19.
 **/[Bb]uilds/
 **/[Ll]ogs/
 **/[Uu]ser[Ss]ettings/
-**/MemoryCaptures/
+**/[Mm]emory[Cc]aptures/
+**/[Rr]ecordings/
+ExportedObj/
+
+# Project audit, recovery & temporary test folders
+AuditBundles/
 **/AuditBundles/
+Assets/_Recovery/
+**/Assets/_Recovery/
+Assets/_TempColliderTest/
+**/Assets/_TempColliderTest/
+Assets/_AutoTestTemp/
+**/Assets/_AutoTestTemp/
+Assets/AssetStoreTools*
+
+# IDE / Visual Studio / Rider / OS
+.vs/
+**/.vs/
+.vscode/
+.idea/
+.gradle/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.pidb.meta
+*.booproj
+*.svd
+*.pdb
+*.pdb.meta
+*.mdb
+*.mdb.meta
+*.opendb
+*.VC.db
+*.log
+sysinfo.txt
+.DS_Store
+Thumbs.db
+
+# Builds & packages
+*.apk
+*.aab
+*.app
+*.unitypackage
+*.unitypackage.meta
+crashlytics-build.properties
+
+# Packed Addressables & Temporary StreamingAssets
+Assets/AddressableAssetsData/*/*.bin*
+Assets/StreamingAssets/aa.meta
+Assets/StreamingAssets/aa/*
+Assets/Plugins/Editor/JetBrains*

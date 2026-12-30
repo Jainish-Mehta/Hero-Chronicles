@@ -90,7 +90,7 @@ public class SFXAuditTesterWindow : EditorWindow
         new SfxEntry { category="Footsteps", label="Footstep - Stone", getClip=m=>m.footstepStoneClip, getVol=m=>m.footstepStoneVolume, setVol=(m,v)=>m.footstepStoneVolume=v, playLive=m=>m.PlayFootstep(FootstepSurface.Stone) },
     };
 
-    [MenuItem("Dungeon/Audit Tools/SFX Soundboard & Bug Scanner")]
+    [MenuItem("Hero Chronicles/Audit Tools/SFX Soundboard & Bug Scanner")]
     public static void OpenWindow()
     {
         var w = GetWindow<SFXAuditTesterWindow>("SFX Tester & Scanner");
@@ -300,7 +300,7 @@ public class SFXAuditTesterWindow : EditorWindow
     {
         var sb = new StringBuilder();
         int issues = 0;
-        sb.AppendLine("===== DUNGEON CHRONICLES - FULL SOUND BUG SCAN =====");
+        sb.AppendLine("===== HERO CHRONICLES - FULL SOUND BUG SCAN =====");
         sb.AppendLine($"Active Scene: {SceneManager.GetActiveScene().name} | Time: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine();
 

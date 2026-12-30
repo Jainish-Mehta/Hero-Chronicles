@@ -11,7 +11,7 @@ using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 
 /// <summary>
-/// Full-Map Autonomous Play-Mode Boundary & Reachability Verification Bot for DUNGEON CHRONICLES.
+/// Full-Map Autonomous Play-Mode Boundary & Reachability Verification Bot for HERO CHRONICLES.
 /// - Starts BlueWarrior at the real initial PlayerRespawnPoint.
 /// - Runs a fine 0.5-unit Physics2D.CircleCast BFS across the ENTIRE world (passes cleanly through all 1.4u+ bridges!).
 /// - Verifies ALL 7 Islands (reachability from spawn + N/S/E/W perimeter leaks + unsealed outer edges).
@@ -946,7 +946,7 @@ public class ColliderLeakTestBot : MonoBehaviour
 
         var sb = new StringBuilder();
         sb.AppendLine("======================================================================");
-        sb.AppendLine($"DUNGEON CHRONICLES - FULL-MAP BOUNDARY & REACHABILITY REPORT ({sceneName})");
+        sb.AppendLine($"HERO CHRONICLES - FULL-MAP BOUNDARY & REACHABILITY REPORT ({sceneName})");
         sb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine($"0.5u BFS Reachable: Floor={reachFloor} | Bridge={reachBridge} | OCEAN LEAKS={reachOceanLeaks} | Outer Edges Unsealed={unsealedOuter}/{totalOuter}");
         sb.AppendLine($"Verdict:   PASS={passCount} | CRITICAL FAILS={criticalFailCount} | WARNS={warnCount}");

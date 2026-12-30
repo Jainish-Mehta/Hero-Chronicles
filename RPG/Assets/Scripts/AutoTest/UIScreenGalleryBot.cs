@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Permanent Autonomous UI Screen Gallery Exporter for DUNGEON CHRONICLES.
+/// Permanent Autonomous UI Screen Gallery Exporter for HERO CHRONICLES.
 /// Captures a clean, full-resolution, 100%-accurate Game View PNG of EVERY screen, menu,
 /// tab, sub-view, shop, merchant, dialogue, loading screen, and modal across both
 /// Home Scene and SinglePlayerScene, plus generates an HTML visual contact sheet!
@@ -89,7 +89,7 @@ public class UIScreenGalleryBot : MonoBehaviour
         HomeScreenController home = FindAnyObjectByType<HomeScreenController>(FindObjectsInactive.Include);
         if (home != null)
         {
-            yield return CaptureShot("Home Scene", "Home_TitleScreen", "Title Screen (DUNGEON CHRONICLES)");
+            yield return CaptureShot("Home Scene", "Home_TitleScreen", "Title Screen (HERO CHRONICLES)");
 
             home.ToggleSettings();
             yield return WaitFrames(3);
@@ -553,7 +553,7 @@ public class UIScreenGalleryBot : MonoBehaviour
     {
         string htmlPath = Path.Combine(OutputDir, "INDEX_UI_Gallery.html");
         var sb = new StringBuilder();
-        sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'><title>DUNGEON CHRONICLES - Complete UI Screen Gallery</title>");
+        sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'><title>HERO CHRONICLES - Complete UI Screen Gallery</title>");
         sb.AppendLine("<style>");
         sb.AppendLine("body{margin:0;padding:24px;background:#0e1118;color:#eef2f8;font-family:'Segoe UI',Arial,sans-serif;}");
         sb.AppendLine("h1{color:#ffd966;margin:0 0 6px 0;} .sub{color:#9aa7bd;margin-bottom:24px;font-size:14px;}");
@@ -564,7 +564,7 @@ public class UIScreenGalleryBot : MonoBehaviour
         sb.AppendLine(".card img{width:100%;display:block;background:#000;}");
         sb.AppendLine(".cap{padding:10px 12px;font-size:13px;} .fname{color:#8ea0bd;font-family:Consolas,monospace;font-size:11px;margin-top:3px;}");
         sb.AppendLine("</style></head><body>");
-        sb.AppendLine($"<h1>DUNGEON CHRONICLES - Complete UI Screen Gallery ({capturedList.Count} Screens)</h1>");
+        sb.AppendLine($"<h1>HERO CHRONICLES - Complete UI Screen Gallery ({capturedList.Count} Screens)</h1>");
         sb.AppendLine($"<div class='sub'>Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss} &nbsp;|&nbsp; Click any screenshot to open full resolution.</div>");
 
         string currentCat = null;

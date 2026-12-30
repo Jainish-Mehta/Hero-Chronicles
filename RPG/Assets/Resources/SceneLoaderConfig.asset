@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e89a8fa5c60f04f4a924c6c49d9e8c6d, type: 3}
   m_Name: SceneLoaderConfig
   m_EditorClassIdentifier: Assembly-CSharp::SceneLoaderConfig
-  gameTitle: DUNGEON CHRONICLES
+  gameTitle: HERO CHRONICLES
   gameSubtitle: ISLANDS OF THE FALLEN KEEP
   runnerFrames:
   - {fileID: -432731726981308715, guid: a1fde6d7c9db82e49a5f018edc127ffd, type: 3}

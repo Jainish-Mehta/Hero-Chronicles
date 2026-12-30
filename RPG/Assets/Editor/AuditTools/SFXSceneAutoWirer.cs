@@ -14,7 +14,7 @@ public static class SFXSceneAutoWirer
         "Assets/Scenes/SinglePlayerScene.unity"
     };
 
-    [MenuItem("Dungeon/Audit Tools/Wire All 33 SFX Clips & Sync Volumes")]
+    [MenuItem("Hero Chronicles/Audit Tools/Wire All 33 SFX Clips & Sync Volumes")]
     public static void WireAllSfxIntoScenes()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -76,7 +76,7 @@ public static class SFXSceneAutoWirer
             msg += "\n\nMissing Audio Clips:\n- " + string.Join("\n- ", missingClips);
 
         Debug.Log("[SFXAutoWirer] " + msg);
-        EditorUtility.DisplayDialog("Dungeon Chronicles - SFX Auto-Wirer (33 Clips)", msg, "OK");
+        EditorUtility.DisplayDialog("Hero Chronicles - SFX Auto-Wirer (33 Clips)", msg, "OK");
     }
 
     public static void SyncVolumesFromSourceToBothScenes(SFXManager source)

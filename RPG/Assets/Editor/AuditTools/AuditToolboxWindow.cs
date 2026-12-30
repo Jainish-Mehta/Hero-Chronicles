@@ -16,10 +16,10 @@ public class AuditToolboxWindow : EditorWindow
     private int goblinMaxHp = 20;
     private int goblinDamage = 3;
 
-    [MenuItem("Dungeon/Control Hub", priority = 0)]
+    [MenuItem("Hero Chronicles/Control Hub", priority = 0)]
     public static void OpenHub()
     {
-        var window = GetWindow<AuditToolboxWindow>("Dungeon Control Hub");
+        var window = GetWindow<AuditToolboxWindow>("Hero Chronicles Control Hub");
         window.minSize = new Vector2(560, 460);
         window.Show();
     }
@@ -27,7 +27,7 @@ public class AuditToolboxWindow : EditorWindow
     private void OnGUI()
     {
         EditorGUILayout.Space(4);
-        EditorGUILayout.LabelField("Dungeon Control Hub", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Hero Chronicles Control Hub", EditorStyles.boldLabel);
         selectedTab = GUILayout.Toolbar(selectedTab, tabs, GUILayout.Height(26));
         EditorGUILayout.Space(8);
 

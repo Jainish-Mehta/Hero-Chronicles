@@ -12,8 +12,8 @@ PlayerSettings:
   targetDevice: 2
   useOnDemandResources: 0
   accelerometerFrequency: 60
-  companyName: Dungeon
-  productName: RPG
+  companyName: JainishMehta
+  productName: Hero Chronicles
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.96, g: 0.95, b: 0.92, a: 1}
@@ -148,7 +148,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 1.0.1
+  bundleVersion: 0.0.2
   preloadedAssets: []
   metroInputSource: 0
   wsaTransparentSwapchain: 0
@@ -169,7 +169,7 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Standalone: com.DefaultCompany.2D-Project
+    Standalone: com.JainishMehta.HeroChronicles
   buildNumber:
     Standalone: 0
     VisionOS: 0
@@ -744,14 +744,14 @@ PlayerSettings:
   editorAssembliesCompatibilityLevel: 1
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: RPG
+  metroPackageName: HeroChronicles
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: RPG
+  metroApplicationDescription: Hero Chronicles
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0
@@ -825,7 +825,7 @@ PlayerSettings:
   cloudProjectId: 0d8387f1-3e7b-483e-a7c0-60ad9da345a3
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: RPG
+  projectName: Hero Chronicles
   organizationId: mehtajainish81
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

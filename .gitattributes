@@ -12,7 +12,7 @@
 *.meta   text eol=lf
 *.md     text eol=lf
 
-# Unity binary assets — treat as binary to avoid diff/merge issues
+# Unity binary assets - treat as binary to avoid diff/merge issues
 *.unity  binary
 *.prefab binary
 *.asset  binary
@@ -29,8 +29,3 @@
 *.ogg    filter=lfs diff=lfs merge=lfs -text
 *.fbx    filter=lfs diff=lfs merge=lfs -text
 *.psd    filter=lfs diff=lfs merge=lfs -text
-
-# Unity-specific cache or temp files (if tracked)
-RPG/Library/ArtifactDB filter=lfs diff=lfs merge=lfs -text
-
-	

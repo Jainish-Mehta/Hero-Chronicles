@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Permanent Asset Visual Catalog Tool for DUNGEON CHRONICLES.
+/// Permanent Asset Visual Catalog Tool for HERO CHRONICLES.
 /// Collects EVERY Texture2D & Sprite actually referenced by enabled Build scenes,
 /// Resources/ (including SaveAssetRegistry), ScriptableObjects, Prefabs, Tiles, and Animations,
 /// then exports readable categorized PNG contact sheets + Manifest + HTML Index into
@@ -40,7 +40,7 @@ public static class UsedGameImagesSheetExporter
         public bool isSubSprite;
     }
 
-    [MenuItem("Dungeon/Audit Tools/Export All Used Game Images (Categorized Sheets)", priority = 22)]
+    [MenuItem("Hero Chronicles/Audit Tools/Export All Used Game Images (Categorized Sheets)", priority = 22)]
     public static void ExportAllUsedGameImages()
     {
         string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
@@ -509,7 +509,7 @@ public static class UsedGameImagesSheetExporter
     {
         var sb = new StringBuilder();
         sb.AppendLine("========================================================================");
-        sb.AppendLine("DUNGEON CHRONICLES - ALL USED GAME IMAGES MANIFEST");
+        sb.AppendLine("HERO CHRONICLES - ALL USED GAME IMAGES MANIFEST");
         sb.AppendLine($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine($"Unique Used Textures: {uniqueTexCount} | Rendered Cards: {entries.Count} | Contact Sheets: {sheets.Count}");
         sb.AppendLine("========================================================================");
@@ -543,7 +543,7 @@ public static class UsedGameImagesSheetExporter
         List<(string fileName, string catTitle, int pageNum, int totalPages, int count)> sheets)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'><title>DUNGEON CHRONICLES - All Used Game Images</title>");
+        sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'><title>HERO CHRONICLES - All Used Game Images</title>");
         sb.AppendLine("<style>");
         sb.AppendLine("body{margin:0;padding:24px;background:#0e121a;color:#eef2f8;font-family:'Segoe UI',Arial,sans-serif;}");
         sb.AppendLine("h1{color:#ffd966;margin:0 0 6px 0;} .sub{color:#9fb0cc;margin-bottom:20px;font-size:14px;}");
@@ -555,7 +555,7 @@ public static class UsedGameImagesSheetExporter
         sb.AppendLine(".sheet img{width:100%;display:block;background:#0e121a;}");
         sb.AppendLine(".cap{padding:10px 14px;font-size:13px;display:flex;justify-content:space-between;color:#cdd8ea;}");
         sb.AppendLine("</style></head><body>");
-        sb.AppendLine($"<h1>DUNGEON CHRONICLES - All Used Game Images ({totalCards} Images / {sheets.Count} Sheets)</h1>");
+        sb.AppendLine($"<h1>HERO CHRONICLES - All Used Game Images ({totalCards} Images / {sheets.Count} Sheets)</h1>");
         sb.AppendLine($"<div class='sub'>Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss} &nbsp;|&nbsp; {uniqueTexCount} unique textures referenced by active scenes & Resources &nbsp;|&nbsp; Click any sheet to open full 1920px PNG.</div>");
 
         sb.AppendLine("<div class='nav'>");
