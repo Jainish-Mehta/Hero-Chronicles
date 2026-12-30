@@ -54,6 +54,7 @@ public class AuditToolboxWindow : EditorWindow
         DrawToolRow("Export Full Marked World Map", "Renders 01_FullMap_Clean, 02_FullMap_Marked & 03_WorldObjects_Audit.", WorldMapSnapshotTool.ExportFullWorldMapAndTable);
         DrawToolRow("Export Colliders-Only Map", "Renders 04_CollidersOnly_Map, 05_CollidersOverlay_Map & 06_Colliders_Audit.", WorldMapSnapshotTool.ExportCollidersOnlyMap);
         DrawToolRow("Capture ALL UI Screens (Gallery)", "Play-Mode bot: screenshots every menu, tab, shop, dialogue & modal + HTML viewer.", UIScreenGalleryLauncher.LaunchUIScreenGallery);
+        DrawToolRow("Export All Used Game Images", "Generates categorized 1920px PNG contact sheets + HTML index of every image used in the game.", UsedGameImagesSheetExporter.ExportAllUsedGameImages);
         DrawToolRow("Repair Bangers SDF Missing Glyphs", "Populates full ASCII + lowercase aliases in Bangers SDF (fixes qUEST glyph fallback).", FixBangersFontAndEncoding.FixBangersSdfInteractive);
         DrawToolRow("Export Editable Files Tree", "Exports full Assets/ editable files directory tree into AuditBundles/ProjectTree/.", ProjectEditableFilesTreeExporter.ExportEditableFilesTree);
 

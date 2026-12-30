@@ -137,12 +137,13 @@ public class ShopSlot : MonoBehaviour
         // Sibling 0 sits directly on top of the root slot background and strictly BEHIND the wood frame children, icon, name & price!
         bgGo.transform.SetSiblingIndex(0);
 
+        // Strictly inside ShopSlot's wooden frame & clear of all 4 iron corner brackets and top name banner
         RectTransform rt = bgGo.GetComponent<RectTransform>();
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
+        rt.anchorMin = new Vector2(0.088f, 0.088f);
+        rt.anchorMax = new Vector2(0.912f, 0.875f);
         rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.offsetMin = new Vector2(14f, 14f);
-        rt.offsetMax = new Vector2(-14f, -14f);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
         rt.localScale = Vector3.one;
 
         if (rarityAccentBar == null)

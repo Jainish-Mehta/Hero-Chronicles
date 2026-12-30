@@ -15,7 +15,16 @@ MonoBehaviour:
   itemName: Steak
   itemDescription: Freshly seared steak. Restores health and briefly boosts Attack
     Damage.
-  icon: {fileID: -8313749564130847164, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  icon: {fileID: 5558420398955925738, guid: bd5b60f80d7b73147a44844178bb557c, type: 3}
+  dropSpawnFrames:
+  - {fileID: 3498063503139651976, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  - {fileID: 6520460431258965811, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  - {fileID: -1122592425472363717, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  - {fileID: -4112147455562471226, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  - {fileID: -5147735771709780924, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  - {fileID: -9112186978602087139, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  - {fileID: 5925288531732966603, guid: 33f2ce06276fdf441bbaf1b7c3dac0ae, type: 3}
+  dropSpawnFps: 12
   isUsable: 1
   isGold: 0
   stackLimit: 2000

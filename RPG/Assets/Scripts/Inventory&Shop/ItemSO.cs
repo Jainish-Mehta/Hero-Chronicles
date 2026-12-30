@@ -39,6 +39,14 @@ public class ItemSO : ScriptableObject
     [TextArea] public string itemDescription;
     public Sprite icon;
 
+    [Header("World Drop Spawn Animation (Optional)")]
+    [Tooltip("Optional 128x128 sprite-sheet frames played when this item drops in the world (e.g. G_Spawn, M_Spawn, W_Spawn). Leave empty to use the default drop animation.")]
+    public Sprite[] dropSpawnFrames;
+    [Tooltip("Playback speed (FPS) for dropSpawnFrames.")]
+    public float dropSpawnFps = 12f;
+
+    public bool HasDropSpawnAnimation => dropSpawnFrames != null && dropSpawnFrames.Length > 0;
+
     public bool isUsable = true;
     public bool isGold;
     public int stackLimit = 2000;

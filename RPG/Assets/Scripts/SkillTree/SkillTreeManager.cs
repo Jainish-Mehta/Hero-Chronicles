@@ -426,8 +426,9 @@ public class SkillTreeManager : MonoBehaviour
             : Resources.Load<TMP_FontAsset>("Fonts & Materials/Bangers SDF");
         TMP_FontAsset bodyFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
         if (bodyFont == null) bodyFont = titleFont;
+        Material outlineMat = Resources.Load<Material>("Fonts & Materials/StatsBlackOutline");
 
-        // Clone live riveted iron/steel sprites directly from the Skills Panel (zero hardcoded asset paths!)
+        // Clone live riveted iron/steel sprites directly from the Skills Panel & SettingsPanelUI (zero hardcoded asset paths!)
         Image innerPanelFrameSrc = FindInnerPanelFrameImage();
         Image slotFrameSrc       = FindSlotFrameImage();
         Image buttonBarSrc       = FindButtonBarImage();
@@ -599,15 +600,15 @@ public class SkillTreeManager : MonoBehaviour
         dtRt.offsetMin = new Vector2(18f, 12f);
         dtRt.offsetMax = new Vector2(-18f, -12f);
 
-        // Layer 5: Cancel & Confirm Buttons (cloning the riveted steel bar sprite!)
+        // Layer 5: Cancel & Confirm Buttons (authentic 9-sliced medieval riveted border matching Confirm Sale & Death Screen!)
         modalCancelButton = BuildModalButton(card.transform, "CancelSkillUpgradeBtn", "CANCEL",
-            new Vector2(-154f, 30f), new Vector2(256f, 58f),
-            buttonBarSrc, new Color(0.84f, 0.88f, 0.94f, 1f), new Color(0.28f, 0.32f, 0.40f, 1f), titleFont, out _);
+            new Vector2(-154f, 28f), new Vector2(256f, 62f),
+            buttonBarSrc, Color.white, new Color(0.28f, 0.32f, 0.40f, 1f), titleFont, outlineMat, out _);
         modalCancelButton.onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); HideConfirmModal(); });
 
         modalConfirmButton = BuildModalButton(card.transform, "ConfirmSkillUpgradeBtn", "UPGRADE",
-            new Vector2(154f, 30f), new Vector2(256f, 58f),
-            buttonBarSrc, new Color(0.62f, 0.96f, 0.68f, 1f), new Color(0.28f, 0.62f, 0.36f, 1f), titleFont, out modalConfirmLabel);
+            new Vector2(154f, 28f), new Vector2(256f, 62f),
+            buttonBarSrc, new Color(0.64f, 0.94f, 0.66f, 1f), new Color(0.28f, 0.62f, 0.36f, 1f), titleFont, outlineMat, out modalConfirmLabel);
         modalConfirmButton.onClick.AddListener(ConfirmPendingUpgrade);
 
         confirmModalRoot.SetActive(false);
@@ -726,6 +727,17 @@ public class SkillTreeManager : MonoBehaviour
 
     private Image FindButtonBarImage()
     {
+        // Primary: clone authentic 9-sliced riveted medieval button bar from SettingsPanelUI (matches Confirm Sale & Death Screen!)
+        SettingsPanelUI sp = FindAnyObjectByType<SettingsPanelUI>(FindObjectsInactive.Include);
+        if (sp != null)
+        {
+            if (sp.resumeButton != null && sp.resumeButton.targetGraphic is Image rImg && rImg.sprite != null)
+                return rImg;
+            if (sp.masterMuteButton != null && sp.masterMuteButton.targetGraphic is Image mImg && mImg.sprite != null)
+                return mImg;
+        }
+
+        // Secondary: clone riveted Skill Points pill bar if present
         if (pointsText != null)
         {
             Transform p = pointsText.transform.parent;
@@ -733,7 +745,7 @@ public class SkillTreeManager : MonoBehaviour
             while (p != null && guard < 4)
             {
                 Image img = p.GetComponent<Image>();
-                if (img != null && img.sprite != null && img.rectTransform.rect.height <= 120f)
+                if (img != null && img.sprite != null)
                     return img;
                 p = p.parent;
                 guard++;
@@ -777,7 +789,7 @@ public class SkillTreeManager : MonoBehaviour
 
     private static Button BuildModalButton(
         Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size,
-        Image barSpriteSrc, Color spriteTint, Color fallbackBgColor, TMP_FontAsset font, out TMP_Text outLabel)
+        Image barSpriteSrc, Color spriteTint, Color fallbackBgColor, TMP_FontAsset font, Material outlineMat, out TMP_Text outLabel)
     {
         GameObject go = CreateModalChild(parent, name);
         RectTransform rt = go.GetComponent<RectTransform>();
@@ -791,6 +803,7 @@ public class SkillTreeManager : MonoBehaviour
         if (barSpriteSrc != null && barSpriteSrc.sprite != null)
         {
             ApplyClonedImageStyle(img, barSpriteSrc, spriteTint);
+            img.pixelsPerUnitMultiplier = 3.6f;
         }
         else
         {
@@ -802,16 +815,26 @@ public class SkillTreeManager : MonoBehaviour
 
         Button btn = go.AddComponent<Button>();
         btn.targetGraphic = img;
+        ColorBlock cb = btn.colors;
+        cb.highlightedColor = new Color(1.00f, 0.96f, 0.86f, 1f);
+        cb.pressedColor = new Color(0.76f, 0.76f, 0.78f, 1f);
+        btn.colors = cb;
 
         outLabel = CreateModalText(go.transform, "Label", label, 24f, Color.white, TextAlignmentOptions.Center, font);
+        if (outlineMat != null && font != null &&
+            outlineMat.HasProperty("_MainTex") &&
+            outlineMat.GetTexture("_MainTex") == font.atlasTexture)
+        {
+            outLabel.fontSharedMaterial = outlineMat;
+        }
         outLabel.enableAutoSizing = true;
         outLabel.fontSizeMin = 16f;
         outLabel.fontSizeMax = 24f;
         RectTransform lRt = outLabel.rectTransform;
         lRt.anchorMin = Vector2.zero;
         lRt.anchorMax = Vector2.one;
-        lRt.offsetMin = new Vector2(14f, 6f);
-        lRt.offsetMax = new Vector2(-14f, -6f);
+        lRt.offsetMin = new Vector2(18f, 6f);
+        lRt.offsetMax = new Vector2(-18f, -6f);
 
         return btn;
     }

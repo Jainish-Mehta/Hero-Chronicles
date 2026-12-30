@@ -32,10 +32,29 @@ public class GameToastUI : MonoBehaviour
     private float sceneStartTime;
     private float lastParentQuestToastTime = -99f;
 
+    public static bool SuppressNotifications { get; set; }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         Instance = null;
+        SuppressNotifications = false;
+    }
+
+    public static void ClearActiveImmediately()
+    {
+        if (Instance == null)
+            Instance = FindAnyObjectByType<GameToastUI>(FindObjectsInactive.Include);
+        if (Instance == null) return;
+
+        Instance.queue.Clear();
+        if (Instance.runner != null)
+        {
+            Instance.StopCoroutine(Instance.runner);
+            Instance.runner = null;
+        }
+        if (Instance.toastGroup != null)
+            Instance.toastGroup.alpha = 0f;
     }
 
     private void Awake()
@@ -88,6 +107,8 @@ public class GameToastUI : MonoBehaviour
 
     private void EnqueueToast(string header, string body)
     {
+        if (SuppressNotifications) return;
+
         string cleanHeader = string.IsNullOrWhiteSpace(header) ? "NOTICE" : header.Trim().ToUpperInvariant();
         string cleanBody = body ?? "";
         string key = cleanHeader + "|" + cleanBody;

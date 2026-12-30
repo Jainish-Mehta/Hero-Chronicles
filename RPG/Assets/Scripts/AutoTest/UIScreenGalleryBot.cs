@@ -64,6 +64,7 @@ public class UIScreenGalleryBot : MonoBehaviour
 
     private void OnDestroy()
     {
+        GameToastUI.SuppressNotifications = false;
         if (Instance == this) Instance = null;
     }
 
@@ -177,15 +178,23 @@ public class UIScreenGalleryBot : MonoBehaviour
         }
         yield return WaitFrames(4);
 
+        // Suppress stray gameplay toasts across all gallery shots except the single dedicated Toast screenshot
+        GameToastUI.SuppressNotifications = true;
+        GameToastUI.ClearActiveImmediately();
+
         // =====================================================================
         // SECTION B: GAMEPLAY HUD, INTERACT PROMPT, TOAST & LOADING SCREEN
         // =====================================================================
         SetStatus("Section B: Capturing Gameplay HUD, Toast & Loading Screen...");
         yield return CaptureShot("Gameplay HUD", "Gameplay_MainHUD", "Live Gameplay HUD (HP, Energy, EXP, Minimap, Combat Buttons)");
 
+        GameToastUI.SuppressNotifications = false;
         GameToastUI.Show("EXPLORATION FEAT", "Hearthvale Crossing discovered! (+1 SP)");
-        yield return WaitFrames(4);
+        yield return new WaitForSecondsRealtime(0.26f);
         yield return CaptureShot("Gameplay HUD", "Gameplay_ToastBanner", "Gameplay HUD with Achievement Toast Notification");
+        GameToastUI.ClearActiveImmediately();
+        GameToastUI.SuppressNotifications = true;
+        yield return WaitFrames(2);
 
         // Genshin-style White Teleport / Respawn Loading Screen
         FadeInOut fade = FindAnyObjectByType<FadeInOut>(FindObjectsInactive.Include);
@@ -351,14 +360,14 @@ public class UIScreenGalleryBot : MonoBehaviour
         // =====================================================================
         // SECTION H: ADVENTURER HANDBOOK / GUIDE (ALL 6 SECTIONS!)
         // =====================================================================
-        SetStatus("Section H: Capturing Adventurer Handbook / Guide (All 6 Sections)...");
+        SetStatus("Section H: Capturing Adventurer Handbook / Guide (All 7 Sections)...");
         UIManager.Instance.ToggleHandbookMenu();
         yield return WaitFrames(3);
         AdventurerHandbookUI hb = FindAnyObjectByType<AdventurerHandbookUI>(FindObjectsInactive.Include);
         if (hb != null)
         {
-            string[] secNames = { "Controls", "Combat", "Magic", "Quests", "BagAndShop", "Bestiary" };
-            for (int s = 0; s < 6; s++)
+            string[] secNames = { "Basics", "CombatAndMagic", "Armory", "Items", "WorldAndNPCs", "Bestiary", "QuestsAndLevel" };
+            for (int s = 0; s < 7; s++)
             {
                 hb.SelectSection((AdventurerHandbookUI.GuideSection)s);
                 yield return WaitFrames(3);

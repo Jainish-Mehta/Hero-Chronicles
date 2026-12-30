@@ -342,8 +342,8 @@ public class PlayerHealth : NetworkBehaviour
         if (bodyFont == null) bodyFont = titleFont;
         Material outlineMat = Resources.Load<Material>("Fonts & Materials/StatsBlackOutline");
 
-        // Clone authentic medieval panel & button sprites live from SettingsPanelUI (zero hardcoded asset paths)
-        ResolveAuthenticMedievalSprites(out Image panelFrameSrc, out Image buttonBarSrc);
+        // Clone authentic medieval panel, riveted steel inset & button sprites live from SettingsPanelUI
+        ResolveAuthenticMedievalSprites(out Image panelFrameSrc, out Image insetFrameSrc, out Image buttonBarSrc);
 
         // 1. Fullscreen dark crimson-obsidian veil (blocks 100% of HUD clicks & dims frozen world)
         GameObject backdropGo = CreateDeathChild(deathOverlayCanvasGo.transform, "FullScreenBackdrop");
@@ -392,15 +392,25 @@ public class PlayerHealth : NetworkBehaviour
             o.effectDistance = new Vector2(4f, -4f);
         }
 
-        // Layer 2: Inner dark inset plate strictly inside the wooden/iron border
+        // Layer 2: Riveted iron/steel inner inset plate (matches Confirm Sale & SettingsPanel)
         GameObject insetGo = CreateDeathChild(cardGo.transform, "InnerDarkPlate");
-        StretchDeathFull(insetGo.GetComponent<RectTransform>(), 38f, 36f);
+        StretchDeathFull(insetGo.GetComponent<RectTransform>(), 34f, 34f);
         Image insetImg = insetGo.AddComponent<Image>();
-        insetImg.color = new Color(0.06f, 0.07f, 0.105f, 0.88f);
         insetImg.raycastTarget = false;
-        Outline insetOut = insetGo.AddComponent<Outline>();
-        insetOut.effectColor = new Color(0.76f, 0.56f, 0.24f, 0.55f);
-        insetOut.effectDistance = new Vector2(2f, -2f);
+        if (insetFrameSrc != null && insetFrameSrc.sprite != null)
+        {
+            insetImg.sprite = insetFrameSrc.sprite;
+            insetImg.type = insetFrameSrc.sprite.border != Vector4.zero ? Image.Type.Sliced : insetFrameSrc.type;
+            insetImg.pixelsPerUnitMultiplier = insetFrameSrc.pixelsPerUnitMultiplier > 0.01f ? insetFrameSrc.pixelsPerUnitMultiplier : 2.2f;
+            insetImg.color = new Color(0.86f, 0.90f, 0.96f, 1f);
+        }
+        else
+        {
+            insetImg.color = new Color(0.11f, 0.13f, 0.18f, 0.96f);
+            Outline insetOut = insetGo.AddComponent<Outline>();
+            insetOut.effectColor = new Color(0.55f, 0.62f, 0.72f, 0.85f);
+            insetOut.effectDistance = new Vector2(3f, -3f);
+        }
 
         // Layer 3: Crisp crimson banner title "YOU HAVE FALLEN"
         TMP_Text titleTxt = CreateDeathText(
@@ -545,9 +555,10 @@ public class PlayerHealth : NetworkBehaviour
         deathFadeRoutine = null;
     }
 
-    private static void ResolveAuthenticMedievalSprites(out Image panelFrameSrc, out Image buttonBarSrc)
+    private static void ResolveAuthenticMedievalSprites(out Image panelFrameSrc, out Image insetFrameSrc, out Image buttonBarSrc)
     {
         panelFrameSrc = null;
+        insetFrameSrc = null;
         buttonBarSrc = null;
 
         SettingsPanelUI sp = FindAnyObjectByType<SettingsPanelUI>(FindObjectsInactive.Include);
@@ -556,6 +567,10 @@ public class PlayerHealth : NetworkBehaviour
             Image spImg = sp.GetComponent<Image>();
             if (spImg != null && spImg.sprite != null)
                 panelFrameSrc = spImg;
+
+            Transform bodyInset = sp.transform.Find("BodyInset");
+            if (bodyInset != null && bodyInset.TryGetComponent(out Image biImg) && biImg.sprite != null)
+                insetFrameSrc = biImg;
 
             if (sp.resumeButton != null && sp.resumeButton.targetGraphic is Image rImg && rImg.sprite != null)
                 buttonBarSrc = rImg;

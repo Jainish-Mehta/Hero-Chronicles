@@ -39,6 +39,45 @@ public class QuestLogUI : MonoBehaviour
     private void Awake()
     {
         EnsureSlotPool();
+        AlignQuestTitleInRibbon();
+    }
+
+    private void AlignQuestTitleInRibbon()
+    {
+        if (questNameText == null) return;
+
+        // Match QuestLog's QuestRibbon: lift QuestDetailRibbon clear of Backing so full top+bottom wood border shows!
+        RectTransform ribbonRt = questNameText.transform.parent as RectTransform;
+        if (ribbonRt != null)
+        {
+            ribbonRt.anchorMin = new Vector2(0.5f, 1f);
+            ribbonRt.anchorMax = new Vector2(0.5f, 1f);
+            ribbonRt.pivot = new Vector2(0.5f, 1f);
+            ribbonRt.anchoredPosition = new Vector2(0f, -32f);
+            ribbonRt.sizeDelta = new Vector2(930f, 104f);
+
+            if (ribbonRt.parent != null)
+            {
+                RectTransform backingRt = ribbonRt.parent.Find("Backing") as RectTransform;
+                if (backingRt != null)
+                {
+                    backingRt.anchoredPosition = new Vector2(56f, -142f);
+                    backingRt.sizeDelta = new Vector2(918f, 478f);
+                    if (ribbonRt.GetSiblingIndex() < backingRt.GetSiblingIndex())
+                        ribbonRt.SetSiblingIndex(backingRt.GetSiblingIndex());
+                }
+            }
+        }
+
+        // Center QuestName identically to QuestLogText inside the blue ribbon
+        RectTransform nameRt = questNameText.rectTransform;
+        nameRt.anchorMin = Vector2.zero;
+        nameRt.anchorMax = Vector2.one;
+        nameRt.pivot = new Vector2(0.5f, 0.5f);
+        nameRt.anchoredPosition = Vector2.zero;
+        nameRt.sizeDelta = new Vector2(-44f, -12f);
+        questNameText.margin = Vector4.zero;
+        questNameText.alignment = TextAlignmentOptions.Center;
     }
 
     private void OnEnable()

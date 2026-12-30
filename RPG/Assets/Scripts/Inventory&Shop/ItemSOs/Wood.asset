@@ -14,7 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Wood
   itemDescription: Chopped firewood. Handy for village errands or sold to merchants.
-  icon: {fileID: -8475518167817759937, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
+  icon: {fileID: 2993571543192110368, guid: bb09963ac12909f4483515eb59d86203, type: 3}
+  dropSpawnFrames:
+  - {fileID: 1129200354784714896, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
+  - {fileID: 881351308166189228, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
+  - {fileID: 3484891072757752029, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
+  - {fileID: 1284026188990882361, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
+  - {fileID: 4539264352730145269, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
+  - {fileID: -6739551860241670898, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
+  - {fileID: -2986562603663768972, guid: 3759159f875d59f468c0bb225e98f387, type: 3}
+  dropSpawnFps: 12
   isUsable: 0
   isGold: 0
   stackLimit: 2000

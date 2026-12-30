@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections;
 
 public class Loot : MonoBehaviour
 {
@@ -12,6 +13,8 @@ public class Loot : MonoBehaviour
     public int quantity;
 
     private bool isPickedUp;
+    private Coroutine dropSpawnRoutine;
+    private bool animatorWasEnabledBeforeSpawn;
 
     public static event Action<ItemSO, int, Vector3> OnItemLooted;
 
@@ -43,6 +46,8 @@ public class Loot : MonoBehaviour
 
     public void Initialize(ItemSO itemSO, int quantity, bool lootNow)
     {
+        StopDropSpawnAnimation(restoreRestingSprite: false);
+
         transform.position = lootPosition;
         this.itemSO = itemSO;
         this.quantity = quantity;
@@ -50,6 +55,61 @@ public class Loot : MonoBehaviour
         isPickedUp = false;
         ApplyMapHiddenLayer();
         UpdateAppearance();
+
+        // Play custom 128x128 sprite-sheet spawn animation for items that define dropSpawnFrames (Gold, Steak, Wood).
+        // All other items leave dropSpawnFrames empty and seamlessly keep using the default drop animation!
+        if (this.itemSO != null && this.itemSO.HasDropSpawnAnimation && sr != null && gameObject.activeInHierarchy)
+        {
+            dropSpawnRoutine = StartCoroutine(PlayDropSpawnAnimationRoutine());
+        }
+    }
+
+    private IEnumerator PlayDropSpawnAnimationRoutine()
+    {
+        Sprite[] frames = itemSO.dropSpawnFrames;
+        if (frames == null || frames.Length == 0 || sr == null)
+        {
+            dropSpawnRoutine = null;
+            yield break;
+        }
+
+        // Pause generic Animator during the custom frame sequence so it never fights sr.sprite
+        animatorWasEnabledBeforeSpawn = animator != null && animator.enabled;
+        if (animatorWasEnabledBeforeSpawn) animator.enabled = false;
+
+        transform.localScale = new Vector3(0.84f, 0.84f, 1f);
+        float frameDelay = 1f / Mathf.Clamp(itemSO.dropSpawnFps, 4f, 30f);
+
+        for (int i = 0; i < frames.Length; i++)
+        {
+            if (isPickedUp) break;
+            if (frames[i] != null) sr.sprite = frames[i];
+            yield return new WaitForSeconds(frameDelay);
+        }
+
+        dropSpawnRoutine = null;
+        if (!isPickedUp)
+        {
+            if (sr != null && itemSO != null && itemSO.icon != null)
+                sr.sprite = itemSO.icon;
+            if (animator != null && animatorWasEnabledBeforeSpawn)
+                animator.enabled = true;
+        }
+    }
+
+    private void StopDropSpawnAnimation(bool restoreRestingSprite)
+    {
+        if (dropSpawnRoutine != null)
+        {
+            StopCoroutine(dropSpawnRoutine);
+            dropSpawnRoutine = null;
+            if (animator != null && animatorWasEnabledBeforeSpawn)
+                animator.enabled = true;
+        }
+        if (restoreRestingSprite && sr != null && itemSO != null && itemSO.icon != null)
+        {
+            sr.sprite = itemSO.icon;
+        }
     }
 
     private void UpdateAppearance()
@@ -59,8 +119,13 @@ public class Loot : MonoBehaviour
             sr.sprite = itemSO.icon;
             this.name = itemSO.itemName;
 
-            // Clamp world visual size so high-res item sheet icons never spawn giant on the ground
-            if (sr.sprite != null)
+            // Keep native 1:1 scale for 128x128 padded Tiny Swords drop-animation items (Gold, Steak, Wood);
+            // clamp high-res edge-to-edge UI icons (Sheet_Consumables, Gear, Weapons, Crown) to 0.72u.
+            if (itemSO.HasDropSpawnAnimation)
+            {
+                transform.localScale = new Vector3(0.84f, 0.84f, 1f);
+            }
+            else if (sr.sprite != null)
             {
                 Vector2 sz = sr.sprite.bounds.size;
                 float maxDim = Mathf.Max(sz.x, sz.y);
@@ -104,10 +169,11 @@ public class Loot : MonoBehaviour
         {
             isPickedUp = true;
             canBeLooted = false;
+            StopDropSpawnAnimation(restoreRestingSprite: true);
             if (SFXManager.Instance != null)
             {
-                if (itemSO != null && itemSO.isGold) SFXManager.Instance.PlayCoinTransaction();
-                else SFXManager.Instance.PlayItemPickup();
+                if (itemSO != null && itemSO.isGold) SFXManager.Instance.PlayCoinTransactionAt(transform.position);
+                else SFXManager.Instance.PlayItemPickupAt(transform.position);
             }
             if (animator != null) animator.Play("LootPickUp");
             OnItemLooted?.Invoke(itemSO, quantity, lootPosition);

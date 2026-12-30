@@ -14,7 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSO
   itemName: Purse
   itemDescription: Someone's lost coin purse. Return it to its owner.
-  icon: {fileID: 9100265939887264376, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  icon: {fileID: -7942359355602504142, guid: 46fb48d2c2f0ab0438c4f520de58557f, type: 3}
+  dropSpawnFrames:
+  - {fileID: -3250757501160694036, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  - {fileID: 9100265939887264376, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  - {fileID: 8919987342377123801, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  - {fileID: -7542521601097302501, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  - {fileID: -5752948877553487394, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  - {fileID: -4229310860450682457, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  - {fileID: -718658282037140498, guid: 07d1292a4d26bcd4e83c705f7376a69f, type: 3}
+  dropSpawnFps: 12
   isUsable: 0
   isGold: 0
   stackLimit: 2000

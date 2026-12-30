@@ -204,7 +204,7 @@ public class ShopManager : MonoBehaviour
         if (shopPanelRect != null)
         {
             shopPanelRect.anchoredPosition = CanSellHere
-                ? new Vector2(244f, 0f)
+                ? new Vector2(228f, 0f)
                 : Vector2.zero;
         }
     }
@@ -527,7 +527,7 @@ public class ShopManager : MonoBehaviour
         rtRt.offsetMin = new Vector2(8f, 2f);
         rtRt.offsetMax = new Vector2(-6f, -2f);
 
-        // 3. Scrollable Dark Buyback Box (y: +146 bottom .. -132 top -> height ~446px)
+        // 3. Scrollable Dark Buyback Box with authentic 9-sliced riveted steel border
         GameObject ratesBox = CreateUiChild(merchantOverlayRoot.transform, "BuybackBox");
         RectTransform boxRt = ratesBox.GetComponent<RectTransform>();
         boxRt.anchorMin = Vector2.zero;
@@ -535,22 +535,35 @@ public class ShopManager : MonoBehaviour
         boxRt.offsetMin = new Vector2(12f, 146f);
         boxRt.offsetMax = new Vector2(-12f, -132f);
         Image boxBg = ratesBox.AddComponent<Image>();
-        boxBg.color = new Color(0.10f, 0.12f, 0.16f, 0.88f);
         boxBg.raycastTarget = false;
-        Outline boxOutline = ratesBox.AddComponent<Outline>();
-        boxOutline.effectColor = new Color(0.40f, 0.44f, 0.52f, 0.7f);
-        boxOutline.effectDistance = new Vector2(2f, -2f);
 
-        // Pinned Column Header Bar inside box
+        Transform buybackInsetSrc = shopPanelRect != null ? shopPanelRect.Find("ItemPanel") : null;
+        Image buybackFrameSrc = buybackInsetSrc != null ? buybackInsetSrc.GetComponent<Image>() : null;
+        if (buybackFrameSrc != null && buybackFrameSrc.sprite != null)
+        {
+            boxBg.sprite = buybackFrameSrc.sprite;
+            boxBg.type = buybackFrameSrc.sprite.border != Vector4.zero ? Image.Type.Sliced : buybackFrameSrc.type;
+            boxBg.pixelsPerUnitMultiplier = buybackFrameSrc.pixelsPerUnitMultiplier > 0.01f ? buybackFrameSrc.pixelsPerUnitMultiplier : 2.2f;
+            boxBg.color = new Color(0.86f, 0.90f, 0.96f, 1f);
+        }
+        else
+        {
+            boxBg.color = new Color(0.10f, 0.12f, 0.16f, 0.88f);
+            Outline boxOutline = ratesBox.AddComponent<Outline>();
+            boxOutline.effectColor = new Color(0.40f, 0.44f, 0.52f, 0.7f);
+            boxOutline.effectDistance = new Vector2(2f, -2f);
+        }
+
+        // Pinned Column Header Bar strictly inset inside the riveted steel border
         GameObject colHeader = CreateUiChild(ratesBox.transform, "ColumnHeader");
         RectTransform chRt = colHeader.GetComponent<RectTransform>();
         chRt.anchorMin = new Vector2(0f, 1f);
         chRt.anchorMax = new Vector2(1f, 1f);
         chRt.pivot = new Vector2(0.5f, 1f);
-        chRt.offsetMin = new Vector2(12f, -38f);
-        chRt.offsetMax = new Vector2(-12f, -4f);
+        chRt.offsetMin = new Vector2(18f, -52f);
+        chRt.offsetMax = new Vector2(-18f, -16f);
         Image chBg = colHeader.AddComponent<Image>();
-        chBg.color = new Color(0.16f, 0.19f, 0.25f, 0.90f);
+        chBg.color = new Color(0.16f, 0.19f, 0.25f, 0.92f);
         chBg.raycastTarget = false;
 
         Color hdrCol = new Color(1.00f, 0.86f, 0.44f, 1f);
@@ -560,15 +573,15 @@ public class ShopManager : MonoBehaviour
         AddHeaderLabel(colHeader.transform, "LIMIT",   474f, 140f, hdrCol, TextAlignmentOptions.Center, font);
         AddHeaderLabel(colHeader.transform, "RATE",    622f,  96f, hdrCol, TextAlignmentOptions.Center, font);
         AddHeaderLabel(colHeader.transform, "QTY",     730f, 224f, hdrCol, TextAlignmentOptions.Center, font);
-        AddHeaderLabel(colHeader.transform, "TOTAL",   968f, 172f, hdrCol, TextAlignmentOptions.MidlineRight, font);
+        AddHeaderLabel(colHeader.transform, "TOTAL",   968f, 160f, hdrCol, TextAlignmentOptions.MidlineRight, font);
 
-        // ScrollRect + RectMask2D Viewport (prevents overflow permanently)
+        // ScrollRect + RectMask2D Viewport strictly inside the steel border
         GameObject scrollGo = CreateUiChild(ratesBox.transform, "BuybackScrollRect");
         RectTransform scRt = scrollGo.GetComponent<RectTransform>();
         scRt.anchorMin = Vector2.zero;
         scRt.anchorMax = Vector2.one;
-        scRt.offsetMin = new Vector2(8f, 8f);
-        scRt.offsetMax = new Vector2(-8f, -42f);
+        scRt.offsetMin = new Vector2(16f, 16f);
+        scRt.offsetMax = new Vector2(-16f, -56f);
         ScrollRect sr = scrollGo.AddComponent<ScrollRect>();
         sr.horizontal = false;
         sr.vertical = true;
@@ -792,25 +805,64 @@ public class ShopManager : MonoBehaviour
         dRt.anchorMin = new Vector2(0.5f, 0.5f);
         dRt.anchorMax = new Vector2(0.5f, 0.5f);
         dRt.pivot = new Vector2(0.5f, 0.5f);
-        dRt.sizeDelta = new Vector2(660f, 410f);
+        dRt.sizeDelta = new Vector2(720f, 456f);
+
+        // Solid dark slate core backing behind medieval frame
         Image dBg = dialog.AddComponent<Image>();
-        dBg.color = new Color(0.14f, 0.17f, 0.22f, 0.98f);
-        Outline dOut = dialog.AddComponent<Outline>();
-        dOut.effectColor = new Color(0.86f, 0.68f, 0.30f, 0.95f);
-        dOut.effectDistance = new Vector2(3f, -3f);
+        dBg.color = new Color(0.10f, 0.12f, 0.17f, 0.98f);
+
+        // Clone authentic 9-sliced medieval wooden/iron border from ShopPanel
+        Image shopFrameSrc = shopPanelRect != null ? shopPanelRect.GetComponent<Image>() : null;
+        GameObject frameGo = CreateUiChild(dialog.transform, "ConfirmMedievalFrame");
+        StretchFull(frameGo.GetComponent<RectTransform>(), 0f, 0f);
+        Image frameImg = frameGo.AddComponent<Image>();
+        frameImg.raycastTarget = false;
+        if (shopFrameSrc != null && shopFrameSrc.sprite != null)
+        {
+            frameImg.sprite = shopFrameSrc.sprite;
+            frameImg.type = shopFrameSrc.sprite.border != Vector4.zero ? Image.Type.Sliced : shopFrameSrc.type;
+            frameImg.pixelsPerUnitMultiplier = shopFrameSrc.pixelsPerUnitMultiplier > 0.01f ? shopFrameSrc.pixelsPerUnitMultiplier : 2.2f;
+            frameImg.color = Color.white;
+        }
+        else
+        {
+            frameImg.color = new Color(0.14f, 0.17f, 0.22f, 0.98f);
+            Outline dOut = frameGo.AddComponent<Outline>();
+            dOut.effectColor = new Color(0.86f, 0.68f, 0.30f, 0.95f);
+            dOut.effectDistance = new Vector2(4f, -4f);
+        }
+
+        // Inner riveted slate plate cleanly inset inside the wooden frame
+        Transform itemPanelTf = shopPanelRect != null ? shopPanelRect.Find("ItemPanel") : null;
+        Image insetSrc = itemPanelTf != null ? itemPanelTf.GetComponent<Image>() : null;
+        GameObject innerPlate = CreateUiChild(dialog.transform, "ConfirmInnerPlate");
+        StretchFull(innerPlate.GetComponent<RectTransform>(), 34f, 34f);
+        Image innerImg = innerPlate.AddComponent<Image>();
+        innerImg.raycastTarget = false;
+        if (insetSrc != null && insetSrc.sprite != null)
+        {
+            innerImg.sprite = insetSrc.sprite;
+            innerImg.type = insetSrc.sprite.border != Vector4.zero ? Image.Type.Sliced : insetSrc.type;
+            innerImg.pixelsPerUnitMultiplier = insetSrc.pixelsPerUnitMultiplier > 0.01f ? insetSrc.pixelsPerUnitMultiplier : 2.2f;
+            innerImg.color = new Color(0.86f, 0.90f, 0.96f, 1f);
+        }
+        else
+        {
+            innerImg.color = new Color(0.13f, 0.16f, 0.21f, 0.96f);
+        }
 
         TMP_Text title = CreateLabel(
-            dialog.transform, "ConfirmTitle", "CONFIRM SALE", 34f,
+            innerPlate.transform, "ConfirmTitle", "CONFIRM SALE", 34f,
             new Color(1.00f, 0.88f, 0.42f, 1f), TextAlignmentOptions.Center, font, outlineMat);
         RectTransform tRt = title.rectTransform;
         tRt.anchorMin = new Vector2(0f, 1f);
         tRt.anchorMax = new Vector2(1f, 1f);
         tRt.pivot = new Vector2(0.5f, 1f);
-        tRt.offsetMin = new Vector2(24f, -68f);
-        tRt.offsetMax = new Vector2(-24f, -18f);
+        tRt.offsetMin = new Vector2(24f, -66f);
+        tRt.offsetMax = new Vector2(-24f, -16f);
 
         confirmBodyText = CreateLabel(
-            dialog.transform, "ConfirmBody", "", 23f,
+            innerPlate.transform, "ConfirmBody", "", 23f,
             new Color(0.94f, 0.96f, 0.98f, 1f), TextAlignmentOptions.Center, font, null);
         confirmBodyText.textWrappingMode = TextWrappingModes.Normal;
         confirmBodyText.enableAutoSizing = true;
@@ -819,16 +871,16 @@ public class ShopManager : MonoBehaviour
         RectTransform bRt = confirmBodyText.rectTransform;
         bRt.anchorMin = Vector2.zero;
         bRt.anchorMax = Vector2.one;
-        bRt.offsetMin = new Vector2(38f, 102f);
-        bRt.offsetMax = new Vector2(-38f, -78f);
+        bRt.offsetMin = new Vector2(36f, 96f);
+        bRt.offsetMax = new Vector2(-36f, -72f);
 
         // Cancel button (left)
-        GameObject cancelGo = CreateUiChild(dialog.transform, "CancelSellBtn");
+        GameObject cancelGo = CreateUiChild(innerPlate.transform, "CancelSellBtn");
         RectTransform cRt = cancelGo.GetComponent<RectTransform>();
         cRt.anchorMin = new Vector2(0.5f, 0f);
         cRt.anchorMax = new Vector2(0.5f, 0f);
         cRt.pivot = new Vector2(0.5f, 0f);
-        cRt.anchoredPosition = new Vector2(-132f, 24f);
+        cRt.anchoredPosition = new Vector2(-132f, 22f);
         cRt.sizeDelta = new Vector2(224f, 58f);
         Image cImg = cancelGo.AddComponent<Image>();
         if (buttonSprite != null)
@@ -849,12 +901,12 @@ public class ShopManager : MonoBehaviour
         StretchFull(cLbl.rectTransform, 8f, 4f);
 
         // Confirm Sell button (right)
-        GameObject okGo = CreateUiChild(dialog.transform, "ConfirmSellBtn");
+        GameObject okGo = CreateUiChild(innerPlate.transform, "ConfirmSellBtn");
         RectTransform okRt = okGo.GetComponent<RectTransform>();
         okRt.anchorMin = new Vector2(0.5f, 0f);
         okRt.anchorMax = new Vector2(0.5f, 0f);
         okRt.pivot = new Vector2(0.5f, 0f);
-        okRt.anchoredPosition = new Vector2(132f, 24f);
+        okRt.anchoredPosition = new Vector2(132f, 22f);
         okRt.sizeDelta = new Vector2(224f, 58f);
         Image okImg = okGo.AddComponent<Image>();
         if (buttonSprite != null)
@@ -871,7 +923,7 @@ public class ShopManager : MonoBehaviour
         confirmSellBtn = okGo.AddComponent<Button>();
         confirmSellBtn.targetGraphic = okImg;
         confirmSellBtn.onClick.AddListener(ExecuteConfirmedSale);
-        TMP_Text okLbl = CreateLabel(okGo.transform, "Label", "CONFIRM SELL", 24f, Color.white, TextAlignmentOptions.Center, font, outlineMat);
+        TMP_Text okLbl = CreateLabel(okGo.transform, "Label", "CONFIRM SALE", 24f, Color.white, TextAlignmentOptions.Center, font, outlineMat);
         StretchFull(okLbl.rectTransform, 8f, 4f);
 
         confirmModalRoot.SetActive(false);
@@ -1052,7 +1104,7 @@ public class ShopManager : MonoBehaviour
             sb.AppendLine("  " + e.qty + "x " + e.item.itemName + "  (+" + e.subtotalGold + "g)");
         }
         sb.AppendLine();
-        sb.Append("TOTAL: +" + totalGold + " GOLD  (" + totalItems + " items)");
+        sb.Append("TOTAL: +" + totalGold + " GOLD  (" + totalItems + (totalItems == 1 ? " item)" : " items)"));
 
         if (confirmBodyText != null) confirmBodyText.text = sb.ToString();
         if (confirmModalRoot != null)

@@ -134,8 +134,15 @@ public class SFXManager : MonoBehaviour
     private float volume = 0.85f;
     private float lastVolume = 0.85f;
     private bool isMuted;
+    private AudioSource uiClickSource;
     private float lastUiClickUnscaledTime = -10f;
     private float lastUiDenyUnscaledTime = -10f;
+    private float lastItemPickupUnscaledTime = -10f;
+    private Vector3 lastItemPickupPos;
+    private bool hasLastItemPickupPos;
+    private float lastCoinTxUnscaledTime = -10f;
+    private Vector3 lastCoinTxPos;
+    private bool hasLastCoinTxPos;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -192,6 +199,24 @@ public class SFXManager : MonoBehaviour
         }
         pitchedSfxSource.playOnAwake = false;
         pitchedSfxSource.loop = false;
+
+        if (uiClickSource == null)
+        {
+            AudioSource[] existing = GetComponents<AudioSource>();
+            for (int i = 0; i < existing.Length; i++)
+            {
+                if (existing[i] != sfxSource && existing[i] != pitchedSfxSource)
+                {
+                    uiClickSource = existing[i];
+                    break;
+                }
+            }
+            if (uiClickSource == null)
+                uiClickSource = gameObject.AddComponent<AudioSource>();
+        }
+        uiClickSource.playOnAwake = false;
+        uiClickSource.loop = false;
+        uiClickSource.pitch = 1f;
 
         ApplyVolume();
     }
@@ -310,29 +335,88 @@ public class SFXManager : MonoBehaviour
         });
     }
 
+    private void PlayUiMonophonic(AudioClip clip, float scale, string actionName)
+    {
+        float clampedScale = Mathf.Clamp(scale, 0f, 2.5f);
+        float effVol = isMuted ? 0f : Mathf.Clamp01(volume * clampedScale);
+
+        if (clip == null) { EmitEvent(actionName, "<NULL>", effVol, 1f, "NULL_CLIP"); return; }
+        if (isMuted) { EmitEvent(actionName, clip.name, 0f, 1f, "MUTED"); return; }
+        if (volume <= 0.001f || clampedScale <= 0.001f) { EmitEvent(actionName, clip.name, 0f, 1f, "ZERO_VOL"); return; }
+
+        EnsureSources();
+        if (uiClickSource == null) return;
+        // Stop previous click voice immediately so rapid 50x clicking NEVER queues 1-2s of trailing clicks!
+        uiClickSource.Stop();
+        uiClickSource.clip = clip;
+        uiClickSource.pitch = 1f;
+        uiClickSource.volume = effVol;
+        uiClickSource.Play();
+        EmitEvent(actionName, clip.name, effVol, 1f, "OK");
+    }
+
     // --- UI & Menus ---
     public void PlayUiClick()
     {
-        if (Time.unscaledTime - lastUiClickUnscaledTime < 0.04f) return;
+        if (Time.unscaledTime - lastUiClickUnscaledTime < 0.065f) return;
         lastUiClickUnscaledTime = Time.unscaledTime;
-        PlayOneShot(uiClickClip, uiCategoryVolume * uiClickVolume, "PlayUiClick");
+        PlayUiMonophonic(uiClickClip, uiCategoryVolume * uiClickVolume, "PlayUiClick");
     }
 
     public void PlayUiDeny()
     {
-        if (Time.unscaledTime - lastUiDenyUnscaledTime < 0.08f) return;
+        if (Time.unscaledTime - lastUiDenyUnscaledTime < 0.10f) return;
         lastUiDenyUnscaledTime = Time.unscaledTime;
-        PlayOneShot(uiDenyClip, uiCategoryVolume * uiDenyVolume, "PlayUiDeny");
+        PlayUiMonophonic(uiDenyClip, uiCategoryVolume * uiDenyVolume, "PlayUiDeny");
     }
 
     public void PlayMenuOpen() => PlayOneShot(menuOpenClip, uiCategoryVolume * menuOpenVolume, "PlayMenuOpen");
     public void PlayMenuClose() => PlayOneShot(menuCloseClip != null ? menuCloseClip : menuOpenClip, uiCategoryVolume * menuCloseVolume, "PlayMenuClose");
 
     // --- Inventory, Economy & Progression ---
-    public void PlayItemPickup() => PlayOneShot(itemPickupClip, progressionCategoryVolume * itemPickupVolume, "PlayItemPickup");
+    public void PlayItemPickup()
+    {
+        if (Time.unscaledTime - lastItemPickupUnscaledTime < 0.09f) return;
+        lastItemPickupUnscaledTime = Time.unscaledTime;
+        hasLastItemPickupPos = false;
+        PlayOneShotPitched(itemPickupClip, progressionCategoryVolume * itemPickupVolume, 0.96f, 1.05f, "PlayItemPickup");
+    }
+
+    public void PlayItemPickupAt(Vector3 worldPos)
+    {
+        float dt = Time.unscaledTime - lastItemPickupUnscaledTime;
+        if (dt < 0.09f) return;
+        // Suppress stacked pickup blasts when walking through 20 dropped items in the same spot / short range
+        if (hasLastItemPickupPos && dt < 0.24f && (worldPos - lastItemPickupPos).sqrMagnitude <= 2.56f)
+            return;
+        lastItemPickupUnscaledTime = Time.unscaledTime;
+        lastItemPickupPos = worldPos;
+        hasLastItemPickupPos = true;
+        PlayOneShotPitched(itemPickupClip, progressionCategoryVolume * itemPickupVolume, 0.96f, 1.05f, "PlayItemPickup");
+    }
+
     public void PlayHeal() => PlayOneShot(healClip, progressionCategoryVolume * healVolume, "PlayHeal");
     public void PlayEquipGear() => PlayOneShotPitched(equipGearClip, progressionCategoryVolume * equipGearVolume, 0.96f, 1.04f, "PlayEquipGear");
-    public void PlayCoinTransaction() => PlayOneShot(coinTransactionClip, progressionCategoryVolume * coinTransactionVolume, "PlayCoinTransaction");
+
+    public void PlayCoinTransaction()
+    {
+        if (Time.unscaledTime - lastCoinTxUnscaledTime < 0.09f) return;
+        lastCoinTxUnscaledTime = Time.unscaledTime;
+        hasLastCoinTxPos = false;
+        PlayOneShot(coinTransactionClip, progressionCategoryVolume * coinTransactionVolume, "PlayCoinTransaction");
+    }
+
+    public void PlayCoinTransactionAt(Vector3 worldPos)
+    {
+        float dt = Time.unscaledTime - lastCoinTxUnscaledTime;
+        if (dt < 0.09f) return;
+        if (hasLastCoinTxPos && dt < 0.24f && (worldPos - lastCoinTxPos).sqrMagnitude <= 2.56f)
+            return;
+        lastCoinTxUnscaledTime = Time.unscaledTime;
+        lastCoinTxPos = worldPos;
+        hasLastCoinTxPos = true;
+        PlayOneShot(coinTransactionClip, progressionCategoryVolume * coinTransactionVolume, "PlayCoinTransaction");
+    }
     public void PlayMergeEnhance() => PlayOneShot(mergeEnhanceClip != null ? mergeEnhanceClip : questFanfareClip, progressionCategoryVolume * mergeEnhanceVolume, "PlayMergeEnhance");
     public void PlayRarityAscend() => PlayOneShot(rarityAscendClip != null ? rarityAscendClip : questFanfareClip, progressionCategoryVolume * rarityAscendVolume, "PlayRarityAscend");
     public void PlaySkillConfirm() => PlayOneShot(skillConfirmClip != null ? skillConfirmClip : uiClickClip, progressionCategoryVolume * skillConfirmVolume, "PlaySkillConfirm");
@@ -395,6 +479,7 @@ public class SFXManager : MonoBehaviour
         float v = isMuted ? 0f : volume;
         if (sfxSource != null) sfxSource.volume = v;
         if (pitchedSfxSource != null) pitchedSfxSource.volume = v;
+        if (uiClickSource != null && isMuted) uiClickSource.Stop();
     }
 
     private void SavePrefs()

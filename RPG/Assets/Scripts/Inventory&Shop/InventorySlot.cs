@@ -290,18 +290,19 @@ public class InventorySlot : MonoBehaviour, IPointerClickHandler
                 bgGo.transform.SetParent(transform, false);
                 bgGo.layer = gameObject.layer;
                 bgGo.transform.SetSiblingIndex(0);
-                RectTransform rt = bgGo.GetComponent<RectTransform>();
-                rt.anchorMin = Vector2.zero;
-                rt.anchorMax = Vector2.one;
-                rt.offsetMin = new Vector2(6f, 6f);
-                rt.offsetMax = new Vector2(-6f, -6f);
-                rt.localScale = Vector3.one;
                 rarityBackingImage = bgGo.GetComponent<Image>();
                 rarityBackingImage.raycastTarget = false;
             }
         }
 
         if (rarityBackingImage == null) return;
+        rarityBackingImage.transform.SetSiblingIndex(0);
+        RectTransform bgRt = rarityBackingImage.rectTransform;
+        bgRt.anchorMin = new Vector2(0.130f, 0.130f);
+        bgRt.anchorMax = new Vector2(0.870f, 0.870f);
+        bgRt.offsetMin = Vector2.zero;
+        bgRt.offsetMax = Vector2.zero;
+        bgRt.localScale = Vector3.one;
         if (item == null)
         {
             rarityBackingImage.enabled = false;

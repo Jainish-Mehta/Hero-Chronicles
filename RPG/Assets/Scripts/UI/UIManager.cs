@@ -387,10 +387,11 @@ public class UIManager : MonoBehaviour
 
         if (bagWindowRect != null)
         {
-            bagWindowRect.anchorMin = new Vector2(0f, 0.5f);
-            bagWindowRect.anchorMax = new Vector2(0f, 0.5f);
-            bagWindowRect.pivot = new Vector2(0f, 0.5f);
-            bagWindowRect.anchoredPosition = new Vector2(14f, -64f);
+            // Center-anchored to match ShopPanel (+228, 0): locks exact 24px gap & flush bottom across 4:3, 16:10, 16:9, 20:9 & 21:9!
+            bagWindowRect.anchorMin = new Vector2(0.5f, 0.5f);
+            bagWindowRect.anchorMax = new Vector2(0.5f, 0.5f);
+            bagWindowRect.pivot = new Vector2(0.5f, 0.5f);
+            bagWindowRect.anchoredPosition = new Vector2(-672f, -32f);
             bagWindowRect.sizeDelta = new Vector2(432f, 756f);
         }
 

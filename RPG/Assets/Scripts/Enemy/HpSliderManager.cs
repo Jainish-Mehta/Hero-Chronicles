@@ -97,6 +97,14 @@ public class HpSliderManager : MonoBehaviour
 
     public void NormalizeSliderLayout()
     {
+        Canvas hpCanvas = GetComponent<Canvas>();
+        if (hpCanvas == null) hpCanvas = GetComponentInParent<Canvas>();
+        if (hpCanvas != null && hpCanvas.renderMode == RenderMode.WorldSpace && hpCanvas.sortingOrder < 25)
+        {
+            hpCanvas.overrideSorting = true;
+            hpCanvas.sortingOrder = 25;
+        }
+
         if (hpSlider == null) return;
 
         hpSlider.direction = Slider.Direction.LeftToRight;
