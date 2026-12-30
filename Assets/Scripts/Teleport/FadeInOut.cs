@@ -10,7 +10,7 @@ public class FadeInOut : MonoBehaviour
     public Animator animator;
     [HideInInspector] public float fadeDuration = 1.5f;
 
-    [Header("Genshin-Style White Loading Screen")]
+    [Header("Clean White Loading Screen")]
     public float fadeInDuration = 0.40f;
     public float whiteHoldDuration = 2.20f;
     public float respawnHoldDuration = 2.50f;

@@ -40,7 +40,7 @@ public class QuestSO : ScriptableObject
     [Header("Quest Length / Marker Color (Gold = Long/Mid, Blue = Quick/Regular)")]
     public QuestLengthTier lengthTier = QuestLengthTier.Auto;
 
-    [Header("Gating & Progression (Genshin-Style Locks)")]
+    [Header("Gating & Progression (3-Pane Visual Locks)")]
     [Tooltip("Minimum Player Level required to accept this quest (<= 1 means unlocked immediately).")]
     public int requiredPlayerLevel = 1;
     [Tooltip("Optional prerequisite quest that must be handed in before this quest unlocks.")]

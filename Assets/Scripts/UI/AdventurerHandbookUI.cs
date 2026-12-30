@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Genshin-Style Visual Adventurer Codex & Guide (v2) for HERO CHRONICLES.
+/// 3-Pane Visual Adventurer Codex & Guide (v2) for HERO CHRONICLES.
 /// 3-Pane Medieval Layout inside HandbookPanel (1620x920):
 ///   - Left Sidebar: 7 Category Tabs (auto-clones 7th button into SectionSidebar at runtime):
 ///       0: BASICS           (Controls, Interact, Quick-Use, Save & Audio)
@@ -46,7 +46,7 @@ public class AdventurerHandbookUI : MonoBehaviour
     private GuideSection currentSection = GuideSection.Controls;
     private bool sidebarExpanded;
 
-    // Runtime Genshin-style Codex Split UI (built inside existing ContentPane)
+    // Runtime 3-Pane Visual Codex Split UI (built inside existing ContentPane)
     private bool codexBuilt;
     private GameObject codexRoot;
     private ScrollRect gridScrollRect;

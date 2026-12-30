@@ -74,8 +74,11 @@ public class UIScreenGalleryBot : MonoBehaviour
         // Clean old PNGs so folder always reflects current exact game state
         try
         {
-            foreach (string f in Directory.GetFiles(OutputDir, "*.png"))
-                File.Delete(f);
+            foreach (string ext in new[] { "*.png", "*.jpg", "*.jpeg" })
+            {
+                foreach (string f in Directory.GetFiles(OutputDir, ext))
+                    File.Delete(f);
+            }
         }
         catch { }
 
@@ -196,7 +199,7 @@ public class UIScreenGalleryBot : MonoBehaviour
         GameToastUI.SuppressNotifications = true;
         yield return WaitFrames(2);
 
-        // Genshin-style White Teleport / Respawn Loading Screen
+        // Clean White Teleport / Respawn Loading Screen
         FadeInOut fade = FindAnyObjectByType<FadeInOut>(FindObjectsInactive.Include);
         if (fade != null)
         {
@@ -358,20 +361,22 @@ public class UIScreenGalleryBot : MonoBehaviour
         yield return WaitFrames(3);
 
         // =====================================================================
-        // SECTION H: ADVENTURER HANDBOOK / GUIDE (ALL 6 SECTIONS!)
+        // SECTION H: ADVENTURER CODEX / HANDBOOK (ALL 7 VISUAL CATEGORIES!)
         // =====================================================================
-        SetStatus("Section H: Capturing Adventurer Handbook / Guide (All 7 Sections)...");
+        SetStatus("Section H: Capturing Visual Adventurer Codex (All 7 Categories)...");
         UIManager.Instance.ToggleHandbookMenu();
-        yield return WaitFrames(3);
+        yield return WaitFrames(5);
         AdventurerHandbookUI hb = FindAnyObjectByType<AdventurerHandbookUI>(FindObjectsInactive.Include);
         if (hb != null)
         {
             string[] secNames = { "Basics", "CombatAndMagic", "Armory", "Items", "WorldAndNPCs", "Bestiary", "QuestsAndLevel" };
-            for (int s = 0; s < 7; s++)
+            int secCount = System.Enum.GetValues(typeof(AdventurerHandbookUI.GuideSection)).Length;
+            for (int s = 0; s < secCount; s++)
             {
                 hb.SelectSection((AdventurerHandbookUI.GuideSection)s);
-                yield return WaitFrames(3);
-                yield return CaptureShot("Guide Handbook", $"Guide_0{s + 1}_{secNames[s]}", $"Adventurer Guide - Section {s + 1}: {secNames[s]}");
+                yield return WaitFrames(5);
+                string sName = s < secNames.Length ? secNames[s] : ("Section" + (s + 1));
+                yield return CaptureShot("Guide Handbook", $"Guide_0{s + 1}_{sName}", $"Adventurer Codex - {sName}");
             }
         }
         UIManager.Instance.CloseAllMenus();
@@ -419,40 +424,170 @@ public class UIScreenGalleryBot : MonoBehaviour
         }
 
         // =====================================================================
-        // SECTION K: NPC DIALOGUE (LINE + CHOICE BUTTONS)
+        // SECTION K: NPC STORY DIALOGUE + REAL BRANCHING CHOICE BUTTONS (>= 2 OPTIONS)
         // =====================================================================
-        SetStatus("Section K: Capturing NPC Dialogue & Choice Buttons...");
-        GameObject maren = GameObject.Find("NPC_Elder Maren");
-        if (maren != null)
+        SetStatus("Section K: Capturing NPC Dialogue & Branching Choice Buttons...");
         {
-            NPC_Talk talk = maren.GetComponent<NPC_Talk>();
             DialogueManager dm = GameManager.Instance != null ? GameManager.Instance.DialogueManager : null;
-            if (talk != null && dm != null)
+            if (dm != null)
             {
-                talk.SetPlayerInRange(true);
-                talk.TryTalk();
-                yield return WaitFrames(4);
-                if (dm.isDialogueActive)
+                // 1) Capture a clean story dialogue line from Elder Maren (or first valid NPC)
+                GameObject maren = GameObject.Find("NPC_Elder Maren");
+                if (maren != null)
                 {
-                    yield return CaptureShot("NPC Dialogue", "Dialogue_01_Line", "NPC Dialogue Box (Elder Maren)");
+                    NPC_Talk marenTalk = maren.GetComponent<NPC_Talk>();
+                    if (marenTalk != null)
+                    {
+                        marenTalk.SetPlayerInRange(true);
+                        marenTalk.TryTalk();
+                        yield return WaitFrames(4);
+                        if (dm.isDialogueActive)
+                        {
+                            yield return CaptureShot("NPC Dialogue", "Dialogue_01_Line", "NPC Story Dialogue (Elder Maren)");
+                            int closeGuard = 0;
+                            while (dm.isDialogueActive && closeGuard < 18)
+                            {
+                                closeGuard++;
+                                if (dm.AreChoicesVisible)
+                                {
+                                    Button lastBtn = null;
+                                    if (dm.choiceButtons != null)
+                                    {
+                                        for (int bi = dm.choiceButtons.Length - 1; bi >= 0; bi--)
+                                        {
+                                            if (dm.choiceButtons[bi] != null && dm.choiceButtons[bi].gameObject.activeInHierarchy)
+                                            {
+                                                lastBtn = dm.choiceButtons[bi];
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if (lastBtn != null) lastBtn.onClick.Invoke();
+                                    else dm.NextDialogue();
+                                }
+                                else
+                                {
+                                    dm.NextDialogue();
+                                }
+                                yield return WaitFrames(3);
+                            }
+                            UIManager.Instance.CloseAllMenus();
+                            yield return WaitFrames(2);
+                        }
+                    }
+                }
+
+                // 2) Find an NPC with >= 2 ACTIVE choice buttons (e.g., Bram, Alec, BlueBob, Garrick, Rowan, Solomon)
+                //    so Dialogue_02_Choices NEVER captures a single "END" button!
+                string[] preferredBranchNpcs = new[]
+                {
+                    "Villager",       // Bram (Hearthvale)
+                    "Alec",           // World Tour Chronicles
+                    "BlueBob",        // Lost Brothers / Greeting choices
+                    "NPC (1)",        // Rowan
+                    "YellowNPC (1)",  // Garrick
+                    "YellowNPC",      // Solomon
+                    "RedBob",
+                    "PurpleBob"
+                };
+
+                List<NPC_Talk> candidates = new List<NPC_Talk>();
+                foreach (string npcName in preferredBranchNpcs)
+                {
+                    GameObject go = GameObject.Find(npcName);
+                    if (go != null)
+                    {
+                        NPC_Talk t = go.GetComponent<NPC_Talk>();
+                        if (t != null && !candidates.Contains(t)) candidates.Add(t);
+                    }
+                }
+                NPC_Talk[] allSceneTalks = FindObjectsByType<NPC_Talk>(FindObjectsInactive.Exclude);
+                foreach (NPC_Talk t in allSceneTalks)
+                {
+                    if (t != null && !candidates.Contains(t)) candidates.Add(t);
+                }
+
+                GameObject playerGo = GameObject.FindGameObjectWithTag("Player");
+                Vector3 savedPlayerPos = playerGo != null ? playerGo.transform.position : Vector3.zero;
+                bool capturedBranching = false;
+
+                foreach (NPC_Talk cand in candidates)
+                {
+                    if (cand == null) continue;
+                    if (playerGo != null)
+                        playerGo.transform.position = cand.transform.position + new Vector3(0f, -1.25f, 0f);
+                    yield return WaitFrames(4);
+
+                    cand.SetPlayerInRange(true);
+                    cand.TryTalk();
+                    yield return WaitFrames(4);
+
+                    if (!dm.isDialogueActive) continue;
 
                     int guard = 0;
-                    while (dm.isDialogueActive && !dm.AreChoicesVisible && guard < 15)
+                    while (dm.isDialogueActive && !dm.AreChoicesVisible && guard < 18)
                     {
                         guard++;
                         dm.NextDialogue();
                         yield return WaitFrames(3);
                     }
-                    if (dm.isDialogueActive && dm.AreChoicesVisible)
+
+                    int activeChoices = 0;
+                    Button declineBtn = null;
+                    if (dm.isDialogueActive && dm.AreChoicesVisible && dm.choiceButtons != null)
                     {
-                        yield return CaptureShot("NPC Dialogue", "Dialogue_02_Choices", "NPC Dialogue Box - Choice Buttons Visible");
-                        // Close dialogue via first choice or decline
-                        if (dm.choiceButtons != null && dm.choiceButtons.Length > 0 && dm.choiceButtons[0] != null)
-                            dm.choiceButtons[0].onClick.Invoke();
-                        yield return WaitFrames(3);
-                        UIManager.Instance.CloseAllMenus();
-                        yield return WaitFrames(2);
+                        for (int bi = 0; bi < dm.choiceButtons.Length; bi++)
+                        {
+                            if (dm.choiceButtons[bi] != null && dm.choiceButtons[bi].gameObject.activeInHierarchy)
+                            {
+                                activeChoices++;
+                                declineBtn = dm.choiceButtons[bi];
+                            }
+                        }
                     }
+
+                    if (activeChoices >= 2)
+                    {
+                        yield return CaptureShot("NPC Dialogue", "Dialogue_02_Choices", $"Branching Dialogue Choices ({cand.gameObject.name}, {activeChoices} Options)");
+                        capturedBranching = true;
+                    }
+
+                    // Close dialogue cleanly (prefer last button = Decline/Not Interested)
+                    int closeGuard = 0;
+                    while (dm.isDialogueActive && closeGuard < 18)
+                    {
+                        closeGuard++;
+                        if (dm.AreChoicesVisible && dm.choiceButtons != null)
+                        {
+                            Button lastActive = null;
+                            for (int bi = dm.choiceButtons.Length - 1; bi >= 0; bi--)
+                            {
+                                if (dm.choiceButtons[bi] != null && dm.choiceButtons[bi].gameObject.activeInHierarchy)
+                                {
+                                    lastActive = dm.choiceButtons[bi];
+                                    break;
+                                }
+                            }
+                            if (lastActive != null) lastActive.onClick.Invoke();
+                            else dm.NextDialogue();
+                        }
+                        else
+                        {
+                            dm.NextDialogue();
+                        }
+                        yield return WaitFrames(3);
+                    }
+
+                    UIManager.Instance.CloseAllMenus();
+                    yield return WaitFrames(2);
+
+                    if (capturedBranching) break;
+                }
+
+                if (playerGo != null)
+                {
+                    playerGo.transform.position = savedPlayerPos;
+                    yield return WaitFrames(3);
                 }
             }
         }

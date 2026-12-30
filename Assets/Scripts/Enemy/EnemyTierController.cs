@@ -15,7 +15,7 @@ public class EnemyTierController : MonoBehaviour
     public string displayName = "Red Goblin";
     public int scaledLevel = 1;
 
-    [Header("Genshin-Style Bracket Leveling (Elites & Bosses)")]
+    [Header("3-Pane Visual Bracket Leveling (Elites & Bosses)")]
     [Tooltip("ON: Player Lv.1-10 -> Lv.20, Lv.11-20 -> Lv.40, Lv.21-30 -> Lv.60, etc.")]
     public bool useWorldBracketForElitesAndBosses = true;
     public int playerLevelsPerBracket = 10;
