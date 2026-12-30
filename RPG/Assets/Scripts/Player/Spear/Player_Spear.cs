@@ -97,6 +97,12 @@ public class Player_Spear : MonoBehaviour
                 );
             }
         }
+
+        if (SFXManager.Instance != null)
+        {
+            if (damagedEnemies.Count > 0) SFXManager.Instance.PlaySwordHit();
+            else SFXManager.Instance.PlayWeaponSwing();
+        }
     }
 
     // Animation Event

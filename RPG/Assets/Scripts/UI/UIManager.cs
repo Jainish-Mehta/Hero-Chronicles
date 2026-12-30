@@ -137,11 +137,13 @@ public class UIManager : MonoBehaviour
 
     private void HandleShopStateChanged(ShopManager shop, bool open)
     {
+        bool wasShopOpen = isShopOpen;
         isShopOpen = open;
         activeShopManager = open ? shop : null;
 
         if (open)
         {
+            if (!wasShopOpen && SFXManager.Instance != null) SFXManager.Instance.PlayMenuOpen();
             EnsureShopPaused();
             SetHudVisible(false);
 
@@ -165,6 +167,7 @@ public class UIManager : MonoBehaviour
         }
         else
         {
+            if (wasShopOpen && SFXManager.Instance != null) SFXManager.Instance.PlayMenuClose();
             SetMenuState(bagMenu, false);
             ApplyBagFullMapLayout();
             EnsureShopUnpaused();
@@ -286,6 +289,7 @@ public class UIManager : MonoBehaviour
 
         SetMenuState(questMenu, true);
         UpdateToggleSprite(true);
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayMenuOpen();
     }
 
     public void CloseQuestPanel() => CloseAllMenus();
@@ -298,6 +302,7 @@ public class UIManager : MonoBehaviour
             return;
         }
 
+        bool hadOpenMenu = isMenuActive || hasExternalQuestPause;
         SetMenuState(menuBar, false);
         HideAllModalPanels();
 
@@ -307,6 +312,7 @@ public class UIManager : MonoBehaviour
 
         SetHudVisible(true);
         EnsureUnpaused();
+        if (hadOpenMenu && SFXManager.Instance != null) SFXManager.Instance.PlayMenuClose();
     }
 
     private void HideAllModalPanels()

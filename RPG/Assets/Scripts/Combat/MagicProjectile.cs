@@ -145,6 +145,10 @@ public class MagicProjectile : MonoBehaviour
         if (hasImpacted) return;
         hasImpacted = true;
 
+        // Play Fireball explosion boom on the exact frame the Fireball_Explosion VFX spawns!
+        if (spellKind == SpellKind.Fire && SFXManager.Instance != null)
+            SFXManager.Instance.PlayFireMagic();
+
         // Spawn AOE burst VFX scaled cleanly to the spell's AOE radius
         if (impactVfxPrefab != null)
         {

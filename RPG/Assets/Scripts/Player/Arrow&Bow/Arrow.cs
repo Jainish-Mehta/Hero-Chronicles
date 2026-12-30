@@ -169,6 +169,7 @@ public class Arrow : MonoBehaviour
                 EnemyStatusController.TryTriggerPlayerPoison(eHealth);
                 PlayerMagicController.NotifyWeaponHitEnemy(isRangedArrow: true);
             }
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayArrowHit();
             other.GetComponentInParent<Enemy_Knockback>()?.Knockback(transform, knockbackForce, knockbackDuration, appliedStun);
             AttachToTarget(other.transform);
             return true;
@@ -185,6 +186,7 @@ public class Arrow : MonoBehaviour
             {
                 Debug.Log($"[Arrow] Stuck on '{other.gameObject.name}' (Layer={LayerMask.LayerToName(other.gameObject.layer)}) at {transform.position}");
             }
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayArrowThunk();
             AttachToTarget(other.transform);
             return true;
         }

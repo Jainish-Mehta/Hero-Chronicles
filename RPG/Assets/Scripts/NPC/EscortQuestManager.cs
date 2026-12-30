@@ -310,6 +310,7 @@ public class EscortQuestManager : MonoBehaviour
         }
 
         string compName = ResolveCompanionDisplayName(ActiveCompanion != null ? ActiveCompanion.GetComponent<NPC>() : null, ActiveEscortQuest);
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayAmbushAlert();
         if (ActiveCompanion != null)
             ActiveCompanion.ShowSpeechBubble("Ambush ahead! Protect me!", 3.0f);
         GameToastUI.Show("AMBUSH AHEAD", "Goblins dropped ahead of " + compName + "! Intercept them!");
@@ -364,7 +365,7 @@ public class EscortQuestManager : MonoBehaviour
             QuestManager.Instance.SetEscortCheckpointIndex(ActiveEscortQuest, checkpointIndex);
 
         string compName = ResolveCompanionDisplayName(companion != null ? companion.GetComponent<NPC>() : null, ActiveEscortQuest);
-        if (SFXManager.Instance != null) SFXManager.Instance.PlayHeal();
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayWaypointUnlock();
         GameToastUI.Show("QUEST SAVE POINT", compName + " reached Checkpoint " + (checkpointIndex + 1) + "! Progress saved.");
     }
 
@@ -485,7 +486,7 @@ public class EscortQuestManager : MonoBehaviour
         if (finishedQuest != null && QuestManager.Instance != null)
             QuestManager.Instance.MarkEscortArrived(finishedQuest);
 
-        if (SFXManager.Instance != null) SFXManager.Instance.PlayMenuOpen();
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayQuestFanfare();
         GameToastUI.Show("ESCORT COMPLETE", companionName + " arrived safely! Speak to turn in the quest.");
 
         WorldMapController map = FindAnyObjectByType<WorldMapController>(FindObjectsInactive.Include);

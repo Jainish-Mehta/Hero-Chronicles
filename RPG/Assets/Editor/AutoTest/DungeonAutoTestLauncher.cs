@@ -63,14 +63,26 @@ public static class DungeonAutoTestLauncher
         };
     }
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run 1 of 3: Home, Combat, Skills, Bag, Shops, Merchants & Starter Quests", priority = 1)]
+    [MenuItem("Dungeon/Auto-Test Suite/Run 1 of 3: Home, Combat, Skills, Bag, Shops, Merchants + Starter Quests", priority = 1)]
     public static void StartRun1() => LaunchIsolatedRun(1, startOnHomeScene: true);
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run 2 of 3: Tree UI, Locks, FIFO, Guided Escorts (Cedric & Mira) & Waypoints", priority = 2)]
+    [MenuItem("Dungeon/Auto-Test Suite/Run 2 of 3: Tree UI, Locks, FIFO, Guided Escorts (Cedric + Mira) + Waypoints", priority = 2)]
     public static void StartRun2() => LaunchIsolatedRun(2, startOnHomeScene: false);
 
-    [MenuItem("Dungeon/Auto-Test Suite/Run 3 of 3: Outer Quests, Solo Elites, Boss Arena, Death & Save-Reload 100%", priority = 3)]
+    [MenuItem("Dungeon/Auto-Test Suite/Run 3 of 3: Outer Quests, Solo Elites, Boss Arena, Death + Save-Reload 100%", priority = 3)]
     public static void StartRun3() => LaunchIsolatedRun(3, startOnHomeScene: false);
+
+    [MenuItem("Dungeon/Auto-Test Suite/Run Audio Test Bot: All 33 SFX, UI Clicks, Footsteps, Weapons + Magic", priority = 4)]
+    public static void StartAudioBot() => AudioAutoTestLauncher.LaunchAudioAutoTest();
+
+    [MenuItem("Dungeon/Auto-Test Suite/Run Collider Leak Test Bot: Full Map, 7 Islands + All Bridges", priority = 5)]
+    public static void StartColliderLeakBot() => ColliderLeakTestLauncher.LaunchColliderLeakTest();
+
+    [MenuItem("Dungeon/Auto-Test Suite/Run UI Screen Gallery Bot: Capture ALL Menus, Tabs + Modals", priority = 6)]
+    public static void StartUIScreenGallery() => UIScreenGalleryLauncher.LaunchUIScreenGallery();
+
+    [MenuItem("Dungeon/Auto-Test Suite/Open SFX Soundboard + Bug Scanner Window", priority = 7)]
+    public static void OpenSfxTesterWindow() => SFXAuditTesterWindow.OpenWindow();
 
     [MenuItem("Dungeon/Auto-Test Suite/Open Auto-Test Reports Folder", priority = 20)]
     public static void OpenReportsFolder()
@@ -80,7 +92,26 @@ public static class DungeonAutoTestLauncher
         EditorUtility.RevealInFinder(dir);
     }
 
-    [MenuItem("Dungeon/Auto-Test Suite/Emergency Restore Real Scenes & Save", priority = 21)]
+    [MenuItem("Dungeon/Auto-Test Suite/Open Audio Test Reports Folder", priority = 21)]
+    public static void OpenAudioReportsFolder()
+    {
+        string dir = Path.Combine(ProjectRoot, "AuditBundles", "FullSFXAudit");
+        Directory.CreateDirectory(dir);
+        EditorUtility.RevealInFinder(dir);
+    }
+
+    [MenuItem("Dungeon/Auto-Test Suite/Open Collider Leak Reports Folder", priority = 22)]
+    public static void OpenColliderReportsFolder()
+    {
+        string dir = Path.Combine(ProjectRoot, "AuditBundles", "ColliderLeakTest");
+        Directory.CreateDirectory(dir);
+        EditorUtility.RevealInFinder(dir);
+    }
+
+    [MenuItem("Dungeon/Auto-Test Suite/Open UI Screen Gallery Folder", priority = 23)]
+    public static void OpenUIGalleryFolder() => UIScreenGalleryLauncher.OpenGalleryFolder();
+
+    [MenuItem("Dungeon/Auto-Test Suite/Emergency Restore Real Scenes + Save", priority = 24)]
     public static void EmergencyRestore()
     {
         if (EditorApplication.isPlaying)
@@ -89,10 +120,13 @@ public static class DungeonAutoTestLauncher
             return;
         }
         RestoreEverythingAfterRun(openReportFolder: false);
+        AudioAutoTestLauncher.EmergencyRestoreAudioBackup();
+        ColliderLeakTestLauncher.EmergencyRestoreBackup();
+        UIScreenGalleryLauncher.EmergencyRestoreBackup();
         EditorUtility.DisplayDialog("Restored", "Original scenes, BuildSettings, and real save file have been restored.", "OK");
     }
 
-    [MenuItem("Dungeon/Auto-Test Suite/Cleanup & Remove Auto-Test Suite", priority = 40)]
+    [MenuItem("Dungeon/Auto-Test Suite/Cleanup + Remove Auto-Test Suite", priority = 40)]
     public static void UninstallSuite()
     {
         if (EditorApplication.isPlaying)
@@ -111,6 +145,8 @@ public static class DungeonAutoTestLauncher
 
         if (File.Exists(BuildSettingsBackupFile))
             RestoreEverythingAfterRun(openReportFolder: false);
+        AudioAutoTestLauncher.EmergencyRestoreAudioBackup();
+        ColliderLeakTestLauncher.EmergencyRestoreBackup();
 
         if (AssetDatabase.IsValidFolder(TempSceneFolder))
             AssetDatabase.DeleteAsset(TempSceneFolder);

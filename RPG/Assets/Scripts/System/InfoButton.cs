@@ -37,6 +37,7 @@ public class InfoButton : MonoBehaviour
             : itemSO;
 
         if (activeItem == null) return;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
 
         if (infoCanvas != null)
         {

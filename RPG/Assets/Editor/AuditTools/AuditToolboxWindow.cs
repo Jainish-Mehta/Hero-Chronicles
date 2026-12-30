@@ -51,6 +51,11 @@ public class AuditToolboxWindow : EditorWindow
         DrawToolRow("Export Full Scene Report", "Saves full Hierarchy & Inspector dump for active scenes.", SceneAuditExporter.ExportFullScene);
         DrawToolRow("Find Missing References", "Lists every null Inspector field or missing script in the scene.", EmptyFieldScanner.ScanOpenScenes);
         DrawToolRow("Export Game Data (SOs)", "Opens window to export Quests, Dialogues, Items & Actors.", SOAuditExporterWindow.ShowWindow);
+        DrawToolRow("Export Full Marked World Map", "Renders 01_FullMap_Clean, 02_FullMap_Marked & 03_WorldObjects_Audit.", WorldMapSnapshotTool.ExportFullWorldMapAndTable);
+        DrawToolRow("Export Colliders-Only Map", "Renders 04_CollidersOnly_Map, 05_CollidersOverlay_Map & 06_Colliders_Audit.", WorldMapSnapshotTool.ExportCollidersOnlyMap);
+        DrawToolRow("Capture ALL UI Screens (Gallery)", "Play-Mode bot: screenshots every menu, tab, shop, dialogue & modal + HTML viewer.", UIScreenGalleryLauncher.LaunchUIScreenGallery);
+        DrawToolRow("Repair Bangers SDF Missing Glyphs", "Populates full ASCII + lowercase aliases in Bangers SDF (fixes qUEST glyph fallback).", FixBangersFontAndEncoding.FixBangersSdfInteractive);
+        DrawToolRow("Export Editable Files Tree", "Exports full Assets/ editable files directory tree into AuditBundles/ProjectTree/.", ProjectEditableFilesTreeExporter.ExportEditableFilesTree);
 
         EditorGUILayout.Space(8);
         DrawSectionHeader("UI Audits");
@@ -102,6 +107,9 @@ public class AuditToolboxWindow : EditorWindow
         DrawToolRow("Auto-Wire Scene References", "Assigns UIManager, Shop InfoButton, Stats, and AudioListener.", SceneAutoWirerAndRenamer.AutoAssignInspectorFields);
         DrawToolRow("Wire Player Weapons & Switch UI", "Connects Sword/Bow/Spear scripts and weapon switch buttons.", PlayerEquipmentAutoWirer.AutoWireEquipment);
         DrawToolRow("Wire Magic VFX & Enemy Status", "Assigns all 9 magic VFX prefabs and EnemyStatusController.", StatusVfxWiringTool.WireAll);
+        DrawToolRow("Wire All 33 SFX Clips & Sync", "Wires all 33 SFX clips (26 WAV + 7 Combat/Magic) & syncs tuned volumes to both scenes.", SFXSceneAutoWirer.WireAllSfxIntoScenes);
+        DrawToolRow("SFX Soundboard & Bug Scanner", "Tests all 33 clips, scans for silent UI/scripts & monitors Play-Mode SFX live.", SFXAuditTesterWindow.OpenWindow);
+        DrawToolRow("Run Audio Test Bot (Play Mode)", "Autonomously plays through UI, Shop, Footsteps, Weapons, Magic & Waypoints to verify all 33 SFX.", LaunchAudioBotSafe);
         DrawToolRow("Fix NPC Rotations & Player Sort", "Freezes NPC Z-rotation and ensures Player_SortingSync exists.", FixNpcRotationsAndPlayerSortingSync);
         DrawToolRow("Sync Prefab Overrides", "Reviews and applies scene overrides back to prefabs.", PrefabOverrideSyncWindow.OpenWindow);
         DrawToolRow("Clean Duplicate Scene Names", "Safely numbers duplicate enemies, slots, shops & pickups.", SceneAutoWirerAndRenamer.AutoRenameSafeDuplicates);
@@ -203,5 +211,13 @@ public class AuditToolboxWindow : EditorWindow
         Undo.CollapseUndoOperations(undoGroup);
         if (updates > 0) EditorSceneManager.MarkSceneDirty(scene);
         Debug.Log($"[ControlHub] Applied {updates} NPC rotation / Player_SortingSync fix(es).");
+    }
+
+    private static void LaunchAudioBotSafe()
+    {
+        var t = Type.GetType("AudioAutoTestLauncher, Assembly-CSharp-Editor");
+        var m = t != null ? t.GetMethod("LaunchAudioAutoTest", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static) : null;
+        if (m != null) m.Invoke(null, null);
+        else EditorUtility.DisplayDialog("Audio Test Bot Not Installed", "AudioAutoTestLauncher was not found (Auto-Test Suite may have been removed).", "OK");
     }
 }

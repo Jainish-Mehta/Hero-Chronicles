@@ -123,25 +123,27 @@ public class SkillTreeManager : MonoBehaviour
         SkillSlot target = pendingSlot;
         if (!target.isUnlocked)
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             GameToastUI.Show("SKILL LOCKED", BuildMissingPrerequisitesText(target));
             return;
         }
 
         if (target.currentLevel >= target.skillSO.maxLevel)
         {
-            HideConfirmModal();
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             return;
         }
 
         int cost = target.GetUpgradeCost();
         if (availablePoints < cost)
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             GameToastUI.Show("NOT ENOUGH SP", $"Stage {target.stage} requires {cost} SP (you have {availablePoints} SP).");
             return;
         }
 
         target.TryUpgradeSkill();
-        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+        if (SFXManager.Instance != null) SFXManager.Instance.PlaySkillConfirm();
         HideConfirmModal();
     }
 
@@ -207,7 +209,8 @@ public class SkillTreeManager : MonoBehaviour
         if (modalConfirmButton != null)
         {
             bool canUpgradeNow = unlocked && !maxed && canAfford;
-            modalConfirmButton.interactable = canUpgradeNow;
+            // Keep clickable so clicking LOCKED / NEED SP / MAXED plays UI Deny SFX + Toast feedback
+            modalConfirmButton.interactable = true;
 
             if (modalConfirmButton.targetGraphic is Image cImg)
             {
@@ -600,7 +603,7 @@ public class SkillTreeManager : MonoBehaviour
         modalCancelButton = BuildModalButton(card.transform, "CancelSkillUpgradeBtn", "CANCEL",
             new Vector2(-154f, 30f), new Vector2(256f, 58f),
             buttonBarSrc, new Color(0.84f, 0.88f, 0.94f, 1f), new Color(0.28f, 0.32f, 0.40f, 1f), titleFont, out _);
-        modalCancelButton.onClick.AddListener(HideConfirmModal);
+        modalCancelButton.onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); HideConfirmModal(); });
 
         modalConfirmButton = BuildModalButton(card.transform, "ConfirmSkillUpgradeBtn", "UPGRADE",
             new Vector2(154f, 30f), new Vector2(256f, 58f),

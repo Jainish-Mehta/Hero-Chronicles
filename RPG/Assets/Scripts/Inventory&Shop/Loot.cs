@@ -104,6 +104,11 @@ public class Loot : MonoBehaviour
         {
             isPickedUp = true;
             canBeLooted = false;
+            if (SFXManager.Instance != null)
+            {
+                if (itemSO != null && itemSO.isGold) SFXManager.Instance.PlayCoinTransaction();
+                else SFXManager.Instance.PlayItemPickup();
+            }
             if (animator != null) animator.Play("LootPickUp");
             OnItemLooted?.Invoke(itemSO, quantity, lootPosition);
             Destroy(gameObject, 1f);

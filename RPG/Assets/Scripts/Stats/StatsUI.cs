@@ -75,9 +75,9 @@ public class StatsUI : MonoBehaviour
 
     // Note: Escape & C hotkeys are handled centrally in TopRightHudController.
 
-    public void SelectCoreTab() => SelectTab(StatsTab.Core);
-    public void SelectMagicTab() => SelectTab(StatsTab.Magic);
-    public void SelectBuffsTab() => SelectTab(StatsTab.Buffs);
+    public void SelectCoreTab()  { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); SelectTab(StatsTab.Core); }
+    public void SelectMagicTab() { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); SelectTab(StatsTab.Magic); }
+    public void SelectBuffsTab() { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); SelectTab(StatsTab.Buffs); }
 
     public void SelectTab(StatsTab tab)
     {

@@ -202,12 +202,14 @@ public class QuestLogUI : MonoBehaviour
         if (questSO == null || questSO == noAvailableQuestSO || qm == null) return;
         if (qm.IsQuestLocked(questSO, out string reason))
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             qm.RecordDiscoveredLockedQuest(questSO);
             GameToastUI.Show("QUEST LOCKED", reason);
             RefreshQuestList();
             return;
         }
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         isOfferMode = false;
         isTurnInMode = false;
         activeTurnInQuest = null;
@@ -219,6 +221,7 @@ public class QuestLogUI : MonoBehaviour
 
     public void OnDeclineQuestClicked()
     {
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         isOfferMode = false;
         isTurnInMode = false;
         activeTurnInQuest = null;
@@ -235,6 +238,7 @@ public class QuestLogUI : MonoBehaviour
         bool isSelfClaimableTrial = questSO.isLevelMilestoneQuest && qm.IsQuestComplete(questSO);
         if (!isSelfClaimableTrial && (!isTurnInMode || questSO != activeTurnInQuest))
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             string who = ResolveTurnInNpcName(questSO);
             GameToastUI.Show("RETURN TO NPC", "Deliver to " + who + " to complete this quest.");
             return;
@@ -242,11 +246,13 @@ public class QuestLogUI : MonoBehaviour
 
         if (qm.TryGetBusyConflict(questSO, out ActorSO busyActor, out QuestSO blocker))
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             string who = busyActor != null ? busyActor.actorName : "An NPC";
             GameToastUI.Show("NPC BUSY", who + " is currently occupied in \"" + blocker.questName + "\".");
             return;
         }
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         if (qm.CompleteQuest(questSO))
         {
             isTurnInMode = false;
@@ -265,6 +271,7 @@ public class QuestLogUI : MonoBehaviour
         var qm = QuestManager.Instance;
         if (questSO == null || questSO == noAvailableQuestSO || qm == null) return;
         if (!qm.IsQuestAccepted(questSO)) return;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
 
         if (qm.TrackedQuest == questSO)
             qm.SetTrackedQuest(null);
@@ -396,7 +403,7 @@ public class QuestLogUI : MonoBehaviour
                         isChildNode: false,
                         isLastChild: true,
                         isExpandedParent: false,
-                        onClickOverride: () => HandleQuestClicked(capturedQ));
+                        onClickOverride: () => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); HandleQuestClicked(capturedQ); });
                 }
             }
         }
@@ -750,6 +757,7 @@ public class QuestLogUI : MonoBehaviour
 
     public void OnDetailCLoseButtonClicked()
     {
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         SetCanvasState(detailsCanvasGroup, false);
     }
 }

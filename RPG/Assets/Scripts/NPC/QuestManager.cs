@@ -724,6 +724,7 @@ public class QuestManager : MonoBehaviour
 
         if (!questSO.IsSubQuest && IsQuestLocked(questSO, out string lockReason))
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             GameToastUI.Show("QUEST LOCKED", lockReason);
             return;
         }

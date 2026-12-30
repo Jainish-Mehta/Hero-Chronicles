@@ -3,6 +3,7 @@ using System.Reflection;
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class PlayerHealth : NetworkBehaviour
@@ -30,8 +31,15 @@ public class PlayerHealth : NetworkBehaviour
     private int offlineHealth;
     private bool isDead;
     private bool isRespawning;
-    private bool respawnUiPolished;
+    private bool hasRequestedDeathPause;
     private float regenAccumulator;
+
+    // Dedicated full-screen medieval Death Screen (sortingOrder 450 - covers 100% of HUD, below FadeInOut 500)
+    private GameObject deathOverlayCanvasGo;
+    private CanvasGroup deathOverlayGroup;
+    private Button deathRespawnButton;
+    private Button deathTitleButton;
+    private Coroutine deathFadeRoutine;
 
     private Rigidbody2D rb;
     private Collider2D col;
@@ -65,6 +73,18 @@ public class PlayerHealth : NetworkBehaviour
     {
         StatsManager.OnMaxHealthChanged -= HandleMaxHealthChanged;
         StatsManager.OnHealthChanged -= HandleStatsHealthChanged;
+        ReleaseDeathPause();
+    }
+
+    public override void OnDestroy()
+    {
+        base.OnDestroy();
+        ReleaseDeathPause();
+        if (deathOverlayCanvasGo != null)
+        {
+            Destroy(deathOverlayCanvasGo);
+            deathOverlayCanvasGo = null;
+        }
     }
 
     private void Start()
@@ -119,13 +139,9 @@ public class PlayerHealth : NetworkBehaviour
         isDead = false;
         isRespawning = false;
         regenAccumulator = 0f;
-
-        if (respawnCanvas != null)
-        {
-            respawnCanvas.alpha = 0f;
-            respawnCanvas.blocksRaycasts = false;
-            respawnCanvas.interactable = false;
-        }
+        ReleaseDeathPause();
+        HideLegacyRespawnCanvas();
+        SetDeathOverlayVisible(false, instant: true);
 
         if (wasSavedDead || savedHp <= 0)
         {
@@ -264,86 +280,386 @@ public class PlayerHealth : NetworkBehaviour
 
     private void PolishRespawnScreenIfNeeded()
     {
-        if (respawnUiPolished || respawnCanvas == null) return;
-        respawnUiPolished = true;
+        HideLegacyRespawnCanvas();
+        EnsureFullScreenDeathOverlayBuilt();
+    }
 
-        // Fullscreen dark crimson-slate vignette backdrop
-        Image[] imgs = respawnCanvas.GetComponentsInChildren<Image>(true);
-        for (int i = 0; i < imgs.Length; i++)
+    private void HideLegacyRespawnCanvas()
+    {
+        if (respawnCanvas == null) return;
+        respawnCanvas.alpha = 0f;
+        respawnCanvas.blocksRaycasts = false;
+        respawnCanvas.interactable = false;
+    }
+
+    private void RequestDeathPause()
+    {
+        if (hasRequestedDeathPause) return;
+        hasRequestedDeathPause = true;
+        PauseManager.RequestPause();
+    }
+
+    private void ReleaseDeathPause()
+    {
+        if (!hasRequestedDeathPause) return;
+        hasRequestedDeathPause = false;
+        PauseManager.ReleasePause();
+    }
+
+    private void EnsureFullScreenDeathOverlayBuilt()
+    {
+        if (deathOverlayCanvasGo != null && deathOverlayGroup != null) return;
+
+        // Clean any leftover instance if scene reloaded
+        GameObject stale = GameObject.Find("DeathScreenCanvas_Root");
+        if (stale != null) Destroy(stale);
+
+        deathOverlayCanvasGo = new GameObject(
+            "DeathScreenCanvas_Root",
+            typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(CanvasGroup));
+        deathOverlayCanvasGo.transform.SetParent(null, false);
+        int uiLayer = LayerMask.NameToLayer("UI");
+        if (uiLayer >= 0) deathOverlayCanvasGo.layer = uiLayer;
+
+        Canvas canvas = deathOverlayCanvasGo.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        // Strictly above all gameplay HUD/Minimap/Joystick/Modals, strictly below FadeInOut (500)
+        canvas.sortingOrder = 450;
+
+        CanvasScaler scaler = deathOverlayCanvasGo.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = 0.5f;
+
+        deathOverlayGroup = deathOverlayCanvasGo.GetComponent<CanvasGroup>();
+        deathOverlayGroup.alpha = 0f;
+        deathOverlayGroup.interactable = false;
+        deathOverlayGroup.blocksRaycasts = false;
+
+        TMP_FontAsset titleFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Bangers SDF");
+        TMP_FontAsset bodyFont  = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        if (bodyFont == null) bodyFont = titleFont;
+        Material outlineMat = Resources.Load<Material>("Fonts & Materials/StatsBlackOutline");
+
+        // Clone authentic medieval panel & button sprites live from SettingsPanelUI (zero hardcoded asset paths)
+        ResolveAuthenticMedievalSprites(out Image panelFrameSrc, out Image buttonBarSrc);
+
+        // 1. Fullscreen dark crimson-obsidian veil (blocks 100% of HUD clicks & dims frozen world)
+        GameObject backdropGo = CreateDeathChild(deathOverlayCanvasGo.transform, "FullScreenBackdrop");
+        StretchDeathFull(backdropGo.GetComponent<RectTransform>(), 0f, 0f);
+        Image bdImg = backdropGo.AddComponent<Image>();
+        bdImg.color = new Color(0.03f, 0.015f, 0.035f, 0.90f);
+        bdImg.raycastTarget = true;
+
+        // Subtle atmospheric crimson vignette bands along top and bottom of screen
+        CreateCrimsonEdgeBar(backdropGo.transform, "TopCrimsonEdge", isTop: true);
+        CreateCrimsonEdgeBar(backdropGo.transform, "BottomCrimsonEdge", isTop: false);
+
+        // 2. Centered medieval dialog card (920 x 470)
+        GameObject cardGo = CreateDeathChild(deathOverlayCanvasGo.transform, "FallenDialogCard");
+        RectTransform cardRt = cardGo.GetComponent<RectTransform>();
+        cardRt.anchorMin = new Vector2(0.5f, 0.5f);
+        cardRt.anchorMax = new Vector2(0.5f, 0.5f);
+        cardRt.pivot = new Vector2(0.5f, 0.5f);
+        cardRt.anchoredPosition = Vector2.zero;
+        cardRt.sizeDelta = new Vector2(920f, 470f);
+
+        // Layer 0: Solid recessed dark slate core backing (prevents frozen world bleeding through hollow frames)
+        GameObject coreBgGo = CreateDeathChild(cardGo.transform, "CardCoreFill");
+        StretchDeathFull(coreBgGo.GetComponent<RectTransform>(), 14f, 14f);
+        Image coreBg = coreBgGo.AddComponent<Image>();
+        coreBg.color = new Color(0.085f, 0.095f, 0.135f, 0.98f);
+        coreBg.raycastTarget = true;
+
+        // Layer 1: Authentic medieval sliced frame (with gold-rimmed fallback)
+        GameObject frameGo = CreateDeathChild(cardGo.transform, "CardMedievalFrame");
+        StretchDeathFull(frameGo.GetComponent<RectTransform>(), 0f, 0f);
+        Image frameImg = frameGo.AddComponent<Image>();
+        frameImg.raycastTarget = false;
+        if (panelFrameSrc != null && panelFrameSrc.sprite != null)
         {
-            Image img = imgs[i];
-            if (img == null) continue;
-            if (img.GetComponent<Button>() != null) continue;
-
-            RectTransform rt = img.rectTransform;
-            bool isLargePanel = rt.rect.width > 500f || rt.rect.height > 300f || img.gameObject == respawnCanvas.gameObject;
-            if (isLargePanel)
-            {
-                img.sprite = null;
-                img.color = img.transform == respawnCanvas.transform
-                    ? new Color(0.05f, 0.03f, 0.06f, 0.88f)
-                    : new Color(0.11f, 0.13f, 0.18f, 0.96f);
-
-                if (img.transform != respawnCanvas.transform)
-                {
-                    rt.anchorMin = new Vector2(0.5f, 0.5f);
-                    rt.anchorMax = new Vector2(0.5f, 0.5f);
-                    rt.pivot = new Vector2(0.5f, 0.5f);
-                    rt.anchoredPosition = Vector2.zero;
-                    rt.sizeDelta = new Vector2(820f, 440f);
-                    Outline o = img.GetComponent<Outline>();
-                    if (o == null) o = img.gameObject.AddComponent<Outline>();
-                    o.effectColor = new Color(0.86f, 0.62f, 0.24f, 0.95f);
-                    o.effectDistance = new Vector2(4f, -4f);
-                }
-            }
+            frameImg.sprite = panelFrameSrc.sprite;
+            frameImg.type = panelFrameSrc.sprite.border != Vector4.zero ? Image.Type.Sliced : panelFrameSrc.type;
+            frameImg.pixelsPerUnitMultiplier = panelFrameSrc.pixelsPerUnitMultiplier > 0.01f ? panelFrameSrc.pixelsPerUnitMultiplier : 2.2f;
+            frameImg.color = new Color(0.92f, 0.88f, 0.90f, 1f);
+        }
+        else
+        {
+            frameImg.color = new Color(0.11f, 0.12f, 0.16f, 0.98f);
+            Outline o = frameGo.AddComponent<Outline>();
+            o.effectColor = new Color(0.84f, 0.64f, 0.26f, 0.95f);
+            o.effectDistance = new Vector2(4f, -4f);
         }
 
-        TMP_Text[] texts = respawnCanvas.GetComponentsInChildren<TMP_Text>(true);
-        for (int i = 0; i < texts.Length; i++)
+        // Layer 2: Inner dark inset plate strictly inside the wooden/iron border
+        GameObject insetGo = CreateDeathChild(cardGo.transform, "InnerDarkPlate");
+        StretchDeathFull(insetGo.GetComponent<RectTransform>(), 38f, 36f);
+        Image insetImg = insetGo.AddComponent<Image>();
+        insetImg.color = new Color(0.06f, 0.07f, 0.105f, 0.88f);
+        insetImg.raycastTarget = false;
+        Outline insetOut = insetGo.AddComponent<Outline>();
+        insetOut.effectColor = new Color(0.76f, 0.56f, 0.24f, 0.55f);
+        insetOut.effectDistance = new Vector2(2f, -2f);
+
+        // Layer 3: Crisp crimson banner title "YOU HAVE FALLEN"
+        TMP_Text titleTxt = CreateDeathText(
+            insetGo.transform, "FallenTitle", "YOU HAVE FALLEN", 78f,
+            new Color(1.00f, 0.30f, 0.28f, 1f), TextAlignmentOptions.Center, titleFont, outlineMat);
+        titleTxt.enableAutoSizing = true;
+        titleTxt.fontSizeMin = 48f;
+        titleTxt.fontSizeMax = 78f;
+        titleTxt.textWrappingMode = TextWrappingModes.NoWrap;
+        RectTransform titleRt = titleTxt.rectTransform;
+        titleRt.anchorMin = new Vector2(0f, 1f);
+        titleRt.anchorMax = new Vector2(1f, 1f);
+        titleRt.pivot = new Vector2(0.5f, 1f);
+        titleRt.offsetMin = new Vector2(28f, -138f);
+        titleRt.offsetMax = new Vector2(-28f, -26f);
+
+        // Layer 4: Gold ornamental divider
+        GameObject divGo = CreateDeathChild(insetGo.transform, "GoldDivider");
+        RectTransform divRt = divGo.GetComponent<RectTransform>();
+        divRt.anchorMin = new Vector2(0.5f, 1f);
+        divRt.anchorMax = new Vector2(0.5f, 1f);
+        divRt.pivot = new Vector2(0.5f, 0.5f);
+        divRt.anchoredPosition = new Vector2(0f, -154f);
+        divRt.sizeDelta = new Vector2(560f, 3f);
+        Image divImg = divGo.AddComponent<Image>();
+        divImg.color = new Color(0.88f, 0.68f, 0.28f, 0.78f);
+        divImg.raycastTarget = false;
+
+        // Layer 5: Clean atmospheric subtitle
+        TMP_Text subTxt = CreateDeathText(
+            insetGo.transform, "FallenSubtitle",
+            "Your strength has faded in battle.\nRise again at Hearthvale Crossing with full health, or return to the Title Screen.",
+            23f, new Color(0.88f, 0.90f, 0.95f, 0.96f), TextAlignmentOptions.Center, bodyFont, null);
+        subTxt.fontStyle = FontStyles.Bold;
+        subTxt.lineSpacing = 8f;
+        subTxt.textWrappingMode = TextWrappingModes.Normal;
+        RectTransform subRt = subTxt.rectTransform;
+        subRt.anchorMin = new Vector2(0f, 1f);
+        subRt.anchorMax = new Vector2(1f, 1f);
+        subRt.pivot = new Vector2(0.5f, 1f);
+        subRt.offsetMin = new Vector2(46f, -254f);
+        subRt.offsetMax = new Vector2(-46f, -170f);
+
+        // Layer 6: Side-by-side medieval buttons (TITLE SCREEN left | RESPAWN right)
+        deathTitleButton = BuildDeathActionButton(
+            insetGo.transform, "DeathTitleScreenBtn", "TITLE SCREEN",
+            new Vector2(-194f, 34f), new Vector2(340f, 84f),
+            buttonBarSrc,
+            new Color(0.86f, 0.56f, 0.58f, 1f),
+            new Color(0.36f, 0.20f, 0.24f, 1f),
+            titleFont, outlineMat);
+        deathTitleButton.onClick.AddListener(OnDeathTitleScreenClicked);
+
+        deathRespawnButton = BuildDeathActionButton(
+            insetGo.transform, "DeathRespawnBtn", "RESPAWN",
+            new Vector2(194f, 34f), new Vector2(340f, 84f),
+            buttonBarSrc,
+            new Color(0.64f, 0.94f, 0.70f, 1f),
+            new Color(0.22f, 0.48f, 0.30f, 1f),
+            titleFont, outlineMat);
+        deathRespawnButton.onClick.AddListener(OnDeathRespawnButtonClicked);
+    }
+
+    private void OnDeathRespawnButtonClicked()
+    {
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+        RespawnPlayer();
+    }
+
+    private void OnDeathTitleScreenClicked()
+    {
+        if (isRespawning) return;
+        isRespawning = true;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+
+        if (deathOverlayGroup != null)
         {
-            TMP_Text t = texts[i];
-            if (t == null) continue;
-            string upper = (t.text ?? "").Trim().ToUpperInvariant();
-            if (upper == "DEAD" || upper.Contains("DIED"))
-            {
-                t.text = "YOU HAVE FALLEN";
-                t.color = new Color(1.00f, 0.36f, 0.34f, 1f);
-                t.fontSize = 64f;
-                t.alignment = TextAlignmentOptions.Center;
-            }
-            else if (upper == "BACK")
-            {
-                t.text = "TITLE SCREEN";
-                t.color = new Color(0.96f, 0.94f, 0.88f, 1f);
-                t.enableAutoSizing = true;
-                t.fontSizeMin = 18f;
-                t.fontSizeMax = 30f;
-            }
-            else if (upper == "RESPAWN")
-            {
-                t.text = "RESPAWN";
-                t.color = new Color(1.00f, 0.96f, 0.82f, 1f);
-                t.enableAutoSizing = true;
-                t.fontSizeMin = 18f;
-                t.fontSizeMax = 32f;
-            }
+            deathOverlayGroup.interactable = false;
+            deathOverlayGroup.blocksRaycasts = false;
         }
 
-        Button[] btns = respawnCanvas.GetComponentsInChildren<Button>(true);
-        for (int i = 0; i < btns.Length; i++)
+        ReleaseDeathPause();
+        Time.timeScale = 1f;
+
+        if (SceneLoaderOverlay.Instance != null || SaveSystem.Instance != null)
         {
-            if (btns[i] == null) continue;
-            Image bImg = btns[i].targetGraphic as Image;
-            TMP_Text bLbl = btns[i].GetComponentInChildren<TMP_Text>(true);
-            string lbl = bLbl != null ? (bLbl.text ?? "").ToUpperInvariant() : "";
-            if (bImg != null)
-            {
-                bImg.color = lbl.Contains("RESPAWN")
-                    ? new Color(0.68f, 0.96f, 0.72f, 1f)
-                    : new Color(0.82f, 0.84f, 0.90f, 1f);
-            }
+            SceneLoaderOverlay.EnsureInstance().LoadScene(
+                SaveSystem.HomeSceneName,
+                "RETURNING TO TITLE...",
+                teardownGameplayBeforeLoad: true,
+                waitForSaveRestore: false);
+            return;
         }
+
+        SceneManager.LoadScene("Home Scene");
+    }
+
+    private void SetDeathOverlayVisible(bool visible, bool instant = false)
+    {
+        if (visible) EnsureFullScreenDeathOverlayBuilt();
+        if (deathOverlayGroup == null) return;
+
+        if (deathFadeRoutine != null)
+        {
+            StopCoroutine(deathFadeRoutine);
+            deathFadeRoutine = null;
+        }
+
+        if (instant || !gameObject.activeInHierarchy)
+        {
+            deathOverlayGroup.alpha = visible ? 1f : 0f;
+            deathOverlayGroup.interactable = visible;
+            deathOverlayGroup.blocksRaycasts = visible;
+            return;
+        }
+
+        deathFadeRoutine = StartCoroutine(FadeDeathOverlayRoutine(visible));
+    }
+
+    private IEnumerator FadeDeathOverlayRoutine(bool visible)
+    {
+        float startAlpha = deathOverlayGroup.alpha;
+        float targetAlpha = visible ? 1f : 0f;
+        float dur = visible ? 0.32f : 0.20f;
+        float t = 0f;
+
+        // Block HUD clicks immediately on death even while fading in
+        deathOverlayGroup.blocksRaycasts = visible;
+        deathOverlayGroup.interactable = visible;
+
+        while (t < dur)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / dur));
+            deathOverlayGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, k);
+            yield return null;
+        }
+
+        deathOverlayGroup.alpha = targetAlpha;
+        deathOverlayGroup.blocksRaycasts = visible;
+        deathOverlayGroup.interactable = visible;
+        deathFadeRoutine = null;
+    }
+
+    private static void ResolveAuthenticMedievalSprites(out Image panelFrameSrc, out Image buttonBarSrc)
+    {
+        panelFrameSrc = null;
+        buttonBarSrc = null;
+
+        SettingsPanelUI sp = FindAnyObjectByType<SettingsPanelUI>(FindObjectsInactive.Include);
+        if (sp != null)
+        {
+            Image spImg = sp.GetComponent<Image>();
+            if (spImg != null && spImg.sprite != null)
+                panelFrameSrc = spImg;
+
+            if (sp.resumeButton != null && sp.resumeButton.targetGraphic is Image rImg && rImg.sprite != null)
+                buttonBarSrc = rImg;
+            else if (sp.masterMuteButton != null && sp.masterMuteButton.targetGraphic is Image mImg && mImg.sprite != null)
+                buttonBarSrc = mImg;
+        }
+    }
+
+    private static GameObject CreateDeathChild(Transform parent, string name)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer));
+        go.transform.SetParent(parent, false);
+        go.layer = parent.gameObject.layer;
+        go.GetComponent<RectTransform>().localScale = Vector3.one;
+        return go;
+    }
+
+    private static void StretchDeathFull(RectTransform rt, float padX, float padY)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.offsetMin = new Vector2(padX, padY);
+        rt.offsetMax = new Vector2(-padX, -padY);
+        rt.localScale = Vector3.one;
+    }
+
+    private static void CreateCrimsonEdgeBar(Transform parent, string name, bool isTop)
+    {
+        GameObject go = CreateDeathChild(parent, name);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = isTop ? new Vector2(0f, 1f) : new Vector2(0f, 0f);
+        rt.anchorMax = isTop ? new Vector2(1f, 1f) : new Vector2(1f, 0f);
+        rt.pivot = new Vector2(0.5f, isTop ? 1f : 0f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(0f, 14f);
+        Image img = go.AddComponent<Image>();
+        img.color = new Color(0.68f, 0.12f, 0.14f, 0.42f);
+        img.raycastTarget = false;
+    }
+
+    private static TMP_Text CreateDeathText(
+        Transform parent, string name, string text, float fontSize, Color color,
+        TextAlignmentOptions align, TMP_FontAsset font, Material outlineMat)
+    {
+        GameObject go = CreateDeathChild(parent, name);
+        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
+        tmp.text = text;
+        tmp.fontSize = fontSize;
+        tmp.color = color;
+        tmp.alignment = align;
+        tmp.raycastTarget = false;
+        if (font != null) tmp.font = font;
+        if (outlineMat != null && font != null &&
+            outlineMat.HasProperty("_MainTex") &&
+            outlineMat.GetTexture("_MainTex") == font.atlasTexture)
+        {
+            tmp.fontSharedMaterial = outlineMat;
+        }
+        return tmp;
+    }
+
+    private static Button BuildDeathActionButton(
+        Transform parent, string name, string label, Vector2 anchoredPos, Vector2 size,
+        Image barSpriteSrc, Color spriteTint, Color fallbackBg, TMP_FontAsset font, Material outlineMat)
+    {
+        GameObject go = CreateDeathChild(parent, name);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0f);
+        rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = anchoredPos;
+        rt.sizeDelta = size;
+
+        Image img = go.AddComponent<Image>();
+        if (barSpriteSrc != null && barSpriteSrc.sprite != null)
+        {
+            img.sprite = barSpriteSrc.sprite;
+            img.type = barSpriteSrc.sprite.border != Vector4.zero ? Image.Type.Sliced : barSpriteSrc.type;
+            img.pixelsPerUnitMultiplier = barSpriteSrc.pixelsPerUnitMultiplier > 0.01f ? barSpriteSrc.pixelsPerUnitMultiplier : 3.6f;
+            img.color = spriteTint;
+        }
+        else
+        {
+            img.color = fallbackBg;
+            Outline o = go.AddComponent<Outline>();
+            o.effectColor = new Color(0.84f, 0.72f, 0.36f, 0.85f);
+            o.effectDistance = new Vector2(2f, -2f);
+        }
+
+        Button btn = go.AddComponent<Button>();
+        btn.targetGraphic = img;
+        ColorBlock cb = btn.colors;
+        cb.highlightedColor = new Color(1.00f, 0.96f, 0.86f, 1f);
+        cb.pressedColor = new Color(0.76f, 0.76f, 0.78f, 1f);
+        btn.colors = cb;
+
+        TMP_Text lbl = CreateDeathText(go.transform, "Label", label, 34f, new Color(1f, 0.98f, 0.92f, 1f), TextAlignmentOptions.Center, font, outlineMat);
+        lbl.enableAutoSizing = true;
+        lbl.fontSizeMin = 22f;
+        lbl.fontSizeMax = 34f;
+        lbl.textWrappingMode = TextWrappingModes.NoWrap;
+        StretchDeathFull(lbl.rectTransform, 18f, 8f);
+        return btn;
     }
 
     private void SyncFromStatsManager()
@@ -429,7 +745,11 @@ public class PlayerHealth : NetworkBehaviour
             }
 
             if (offlineHealth <= 0) HandleDeath();
-            else ToggleVisuals(true);
+            else
+            {
+                if (finalAmount < 0 && SFXManager.Instance != null) SFXManager.Instance.PlayEnemyHitPlayer();
+                ToggleVisuals(true);
+            }
             return;
         }
 
@@ -455,13 +775,17 @@ public class PlayerHealth : NetworkBehaviour
         if (isDead) return;
         isDead = true;
         regenAccumulator = 0f;
+        if (HasLocalControl && SFXManager.Instance != null) SFXManager.Instance.PlayPlayerDeath();
         ToggleVisuals(false);
 
-        if (HasLocalControl && respawnCanvas != null)
+        if (HasLocalControl)
         {
-            respawnCanvas.alpha = 1;
-            respawnCanvas.blocksRaycasts = true;
-            respawnCanvas.interactable = true;
+            if (UIManager.Instance != null && UIManager.Instance.IsAnyModalOpen)
+                UIManager.Instance.CloseAllMenus();
+
+            HideLegacyRespawnCanvas();
+            RequestDeathPause();
+            SetDeathOverlayVisible(true, instant: false);
         }
     }
 
@@ -486,10 +810,11 @@ public class PlayerHealth : NetworkBehaviour
         if (fadeController == null)
             fadeController = FindAnyObjectByType<FadeInOut>(FindObjectsInactive.Include);
 
-        if (respawnCanvas != null)
+        HideLegacyRespawnCanvas();
+        if (deathOverlayGroup != null)
         {
-            respawnCanvas.interactable = false;
-            respawnCanvas.blocksRaycasts = false;
+            deathOverlayGroup.interactable = false;
+            deathOverlayGroup.blocksRaycasts = false;
         }
 
         if (IsOffline)
@@ -507,12 +832,8 @@ public class PlayerHealth : NetworkBehaviour
 
         void PerformHiddenRespawn()
         {
-            if (respawnCanvas != null)
-            {
-                respawnCanvas.alpha = 0f;
-                respawnCanvas.blocksRaycasts = false;
-                respawnCanvas.interactable = false;
-            }
+            HideLegacyRespawnCanvas();
+            SetDeathOverlayVisible(false, instant: true);
 
             if (respawnPoint != null)
             {
@@ -529,6 +850,7 @@ public class PlayerHealth : NetworkBehaviour
             SyncStatsManager(offlineHealth);
             ToggleVisuals(true);
             UpdateUI(offlineHealth, playAnim: false);
+            ReleaseDeathPause();
         }
 
         if (fadeController != null)
@@ -552,16 +874,15 @@ public class PlayerHealth : NetworkBehaviour
 
         void PerformHiddenNetworkRespawn()
         {
-            if (respawnCanvas != null)
-            {
-                respawnCanvas.alpha = 0f;
-                respawnCanvas.blocksRaycasts = false;
-                respawnCanvas.interactable = false;
-            }
+            HideLegacyRespawnCanvas();
+            SetDeathOverlayVisible(false, instant: true);
 
             RequestRespawnRpc();
             if (respawnPoint != null)
                 MoveAndSnapCamera(respawnPoint.position);
+
+            isDead = false;
+            ReleaseDeathPause();
         }
 
         if (fadeController != null)

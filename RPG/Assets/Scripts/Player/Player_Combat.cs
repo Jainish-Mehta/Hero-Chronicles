@@ -96,6 +96,12 @@ public class Player_Combat : NetworkBehaviour
                     }
                 }
             }
+
+            if (SFXManager.Instance != null)
+            {
+                if (damagedEnemies.Count > 0) SFXManager.Instance.PlaySwordHit();
+                else SFXManager.Instance.PlayWeaponSwing();
+            }
             return;
         }
 
@@ -116,6 +122,12 @@ public class Player_Combat : NetworkBehaviour
                 int dmg = RollDamage(out _);
                 RequestHitServerRpc(targetId, dmg, GetKnockbackForce(), GetStunTime());
             }
+        }
+
+        if (SFXManager.Instance != null)
+        {
+            if (damagedTargetIds.Count > 0) SFXManager.Instance.PlaySwordHit();
+            else SFXManager.Instance.PlayWeaponSwing();
         }
     }
 

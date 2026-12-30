@@ -37,6 +37,8 @@ public class Player_ChangeEquipment : MonoBehaviour
     public Sprite bowAttackSprite;
     public Sprite spearAttackSprite;
 
+    private bool hasInitializedWeapon;
+
     private void Awake()
     {
         if (combat == null) combat = GetComponent<Player_Combat>();
@@ -53,6 +55,7 @@ public class Player_ChangeEquipment : MonoBehaviour
             EquipSpear();
         else
             EquipSword();
+        hasInitializedWeapon = true;
     }
 
     private void Update()
@@ -131,6 +134,7 @@ public class Player_ChangeEquipment : MonoBehaviour
 
     public void EquipSword()
     {
+        bool changed = hasInitializedWeapon && currentWeapon != WeaponType.Sword;
         currentWeapon = WeaponType.Sword;
 
         if (bow != null) bow.enabled = false;
@@ -142,12 +146,14 @@ public class Player_ChangeEquipment : MonoBehaviour
         UpdateMobileAttackSprite(swordAttackSprite);
         RefreshWeaponSwitchUI();
         OnActiveWeaponChanged?.Invoke(currentWeapon);
+        if (changed && SFXManager.Instance != null) SFXManager.Instance.PlayEquipGear();
     }
 
     public void EquipBow()
     {
         if (!bowUnlocked) return;
 
+        bool changed = hasInitializedWeapon && currentWeapon != WeaponType.Bow;
         currentWeapon = WeaponType.Bow;
 
         if (combat != null) combat.enabled = false;
@@ -158,12 +164,14 @@ public class Player_ChangeEquipment : MonoBehaviour
         UpdateMobileAttackSprite(bowAttackSprite);
         RefreshWeaponSwitchUI();
         OnActiveWeaponChanged?.Invoke(currentWeapon);
+        if (changed && SFXManager.Instance != null) SFXManager.Instance.PlayEquipGear();
     }
 
     public void EquipSpear()
     {
         if (!spearUnlocked) return;
 
+        bool changed = hasInitializedWeapon && currentWeapon != WeaponType.Spear;
         currentWeapon = WeaponType.Spear;
 
         if (combat != null) combat.enabled = false;
@@ -175,6 +183,7 @@ public class Player_ChangeEquipment : MonoBehaviour
         UpdateMobileAttackSprite(spearAttackSprite);
         RefreshWeaponSwitchUI();
         OnActiveWeaponChanged?.Invoke(currentWeapon);
+        if (changed && SFXManager.Instance != null) SFXManager.Instance.PlayEquipGear();
     }
 
     private void UpdateMobileAttackSprite(Sprite sprite)

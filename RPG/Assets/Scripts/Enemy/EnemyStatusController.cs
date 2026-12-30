@@ -196,6 +196,8 @@ public class EnemyStatusController : MonoBehaviour
             lifestealCarry = 0f;
         }
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayPoisonProc();
+
         SkillManager sm = SkillManager.Instance;
         if (sm != null && sm.poisonSplashPrefab != null)
         {
@@ -239,9 +241,11 @@ public class EnemyStatusController : MonoBehaviour
             return;
         }
 
+        bool wasFrozen = IsFrozen;
         freezeTimer = Mathf.Max(freezeTimer, freezeDuration);
         chillSlowMultiplier = Mathf.Clamp(postFreezeSlowMultiplier, 0.25f, 1f);
         chillSlowTimer = Mathf.Max(chillSlowTimer, freezeTimer + postFreezeSlowDuration);
+        if (!wasFrozen && SFXManager.Instance != null) SFXManager.Instance.PlayIceFreeze();
 
         enemyMovement?.InterruptForStatus();
         if (rb != null) rb.linearVelocity = Vector2.zero;
@@ -334,6 +338,8 @@ public class EnemyStatusController : MonoBehaviour
             Destroy(activeFreezeCrystalVfx);
             activeFreezeCrystalVfx = null;
         }
+
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayIceShatter();
 
         SkillManager sm = SkillManager.Instance;
         if (sm != null && sm.iceCrystalShatterPrefab != null)

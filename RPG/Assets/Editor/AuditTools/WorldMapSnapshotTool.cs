@@ -28,19 +28,36 @@ public static class WorldMapSnapshotTool
         public RectInt labelRect;
     }
 
+    private static Scene EnsurePlayableMapSceneOpen()
+    {
+        Scene active = SceneManager.GetActiveScene();
+        if (active.IsValid() && active.isLoaded)
+        {
+            bool isTemp = !string.IsNullOrEmpty(active.path) &&
+                          active.path.IndexOf("_TempColliderTest", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool hasIslands = UnityEngine.Object.FindAnyObjectByType<LocationVisitedTrigger>(FindObjectsInactive.Include) != null;
+            if (isTemp || hasIslands)
+                return active;
+        }
+
+        if (File.Exists(SinglePlayerScenePath))
+            return EditorSceneManager.OpenScene(SinglePlayerScenePath, OpenSceneMode.Single);
+
+        return active;
+    }
+
     [MenuItem("Dungeon/Audit Tools/Export Full Marked World Map & Object Table", priority = 20)]
     public static void ExportFullWorldMapAndTable()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             return;
 
-        if (!File.Exists(SinglePlayerScenePath))
+        Scene spScene = EnsurePlayableMapSceneOpen();
+        if (!spScene.IsValid())
         {
-            EditorUtility.DisplayDialog("Scene Not Found", "Expected " + SinglePlayerScenePath, "OK");
+            EditorUtility.DisplayDialog("Scene Not Found", "Expected an open playable scene or " + SinglePlayerScenePath, "OK");
             return;
         }
-
-        Scene spScene = EditorSceneManager.OpenScene(SinglePlayerScenePath, OpenSceneMode.Single);
         Physics2D.SyncTransforms();
 
         Grid2DPathfinder pf = UnityEngine.Object.FindAnyObjectByType<Grid2DPathfinder>(FindObjectsInactive.Include);
@@ -127,6 +144,590 @@ public static class WorldMapSnapshotTool
             "- 03_WorldObjects_Audit.txt (exact Hierarchy paths, coords, islands & walkability)\n\n" +
             "Upload 02_FullMap_Marked.png + 03_WorldObjects_Audit.txt so we can plan every move cleanly!",
             "OK");
+    }
+
+    [MenuItem("Dungeon/Audit Tools/Export Colliders-Only Map (Solid + Triggers)", priority = 21)]
+    public static void ExportCollidersOnlyMap()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+
+        Scene activeScene = EnsurePlayableMapSceneOpen();
+        if (!activeScene.IsValid())
+        {
+            EditorUtility.DisplayDialog("Scene Not Found", "Expected an open playable scene or " + SinglePlayerScenePath, "OK");
+            return;
+        }
+        Physics2D.SyncTransforms();
+
+        LocationVisitedTrigger[] islandTriggers = UnityEngine.Object.FindObjectsByType<LocationVisitedTrigger>(
+            FindObjectsInactive.Include);
+        Grid2DPathfinder pf = UnityEngine.Object.FindAnyObjectByType<Grid2DPathfinder>(FindObjectsInactive.Include);
+        List<MarkedEntity> entities = CollectEntities(pf, islandTriggers);
+
+        Bounds worldBounds = ComputePlayableWorldBounds(entities, islandTriggers);
+        worldBounds.Expand(new Vector3(14f, 14f, 0f));
+
+        float aspect = Mathf.Max(0.25f, worldBounds.size.x / Mathf.Max(1f, worldBounds.size.y));
+        int texW, texH;
+        if (aspect >= 1f)
+        {
+            texW = 2400;
+            texH = Mathf.Clamp(Mathf.RoundToInt(2400f / aspect), 800, 2400);
+        }
+        else
+        {
+            texH = 2400;
+            texW = Mathf.Clamp(Mathf.RoundToInt(2400f * aspect), 800, 2400);
+        }
+
+        float orthoSize = Mathf.Max(worldBounds.extents.y, worldBounds.extents.x / ((float)texW / texH));
+        float camHalfH = orthoSize;
+        float camHalfW = orthoSize * ((float)texW / texH);
+        Vector2 camCenter = new Vector2(worldBounds.center.x, worldBounds.center.y);
+
+        // 1. Base blueprint buffer (dark navy slate) + terrain overlay buffer
+        Color32[] blueprintPixels = new Color32[texW * texH];
+        Color32 bgDark = new Color32(11, 16, 24, 255);
+        for (int i = 0; i < blueprintPixels.Length; i++) blueprintPixels[i] = bgDark;
+
+        Texture2D overlayTex = RenderWorldCamera(camCenter, orthoSize, texW, texH);
+        Color32[] overlayPixels = overlayTex != null ? overlayTex.GetPixels32() : (Color32[])blueprintPixels.Clone();
+
+        // Darken terrain slightly on overlay so bright collider lines pop cleanly
+        for (int i = 0; i < overlayPixels.Length; i++)
+        {
+            Color32 p = overlayPixels[i];
+            overlayPixels[i] = new Color32((byte)(p.r * 0.62f), (byte)(p.g * 0.62f), (byte)(p.b * 0.62f), 255);
+        }
+
+        // 2. Collect and categorize all Collider2D components in playable world bounds
+        Collider2D[] allCols = UnityEngine.Object.FindObjectsByType<Collider2D>(FindObjectsInactive.Include);
+        var entries = new List<ColliderDrawEntry>(allCols.Length);
+        for (int i = 0; i < allCols.Length; i++)
+        {
+            Collider2D c = allCols[i];
+            if (c == null || !c.gameObject.activeInHierarchy) continue;
+            if (c.gameObject.layer == 5) continue; // Skip UI
+            if (c is TilemapCollider2D && c.composite != null && c.composite.enabled) continue; // Avoid double-draw with Composite
+
+            Bounds cb = c.bounds;
+            if (cb.size.sqrMagnitude < 0.0001f)
+            {
+                if (!IsInsidePlayableRange(c.transform.position)) continue;
+            }
+            else if (!IsInsidePlayableRange(cb.center))
+            {
+                continue;
+            }
+
+            ClassifyCollider(c, out string catName, out int drawOrder, out Color32 strokeCol, out byte fillAlpha);
+            entries.Add(new ColliderDrawEntry
+            {
+                collider = c,
+                category = catName,
+                drawOrder = drawOrder,
+                stroke = strokeCol,
+                fillAlpha = fillAlpha
+            });
+        }
+
+        entries.Sort((a, b) => a.drawOrder.CompareTo(b.drawOrder));
+
+        // 3. Rasterize every collider onto both Blueprint and Overlay pixel buffers
+        for (int i = 0; i < entries.Count; i++)
+        {
+            ColliderDrawEntry e = entries[i];
+            byte bpFill = e.fillAlpha;
+            byte ovFill = (byte)Mathf.RoundToInt(e.fillAlpha * 0.85f);
+            RasterizeCollider(blueprintPixels, texW, texH, e.collider, e.stroke, bpFill, camCenter, camHalfW, camHalfH);
+            RasterizeCollider(overlayPixels,   texW, texH, e.collider, e.stroke, ovFill, camCenter, camHalfW, camHalfH);
+        }
+
+        Texture2D blueprintTex = new Texture2D(texW, texH, TextureFormat.RGBA32, false);
+        blueprintTex.SetPixels32(blueprintPixels);
+        if (overlayTex == null) overlayTex = new Texture2D(texW, texH, TextureFormat.RGBA32, false);
+        overlayTex.SetPixels32(overlayPixels);
+
+        // 4. Add 10u coordinate grid, island labels, and collider legend on both PNGs
+        DrawCoordinateGrid(blueprintTex, camCenter, camHalfW, camHalfH, new Color32(255, 255, 255, 36));
+        DrawCoordinateGrid(overlayTex,   camCenter, camHalfW, camHalfH, new Color32(255, 255, 255, 44));
+        DrawIslandLabels(blueprintTex, islandTriggers, camCenter, camHalfW, camHalfH);
+        DrawIslandLabels(overlayTex,   islandTriggers, camCenter, camHalfW, camHalfH);
+        DrawColliderLegend(blueprintTex, entries.Count);
+        DrawColliderLegend(overlayTex,   entries.Count);
+
+        blueprintTex.Apply(false);
+        overlayTex.Apply(false);
+
+        // 5. Write outputs into AuditBundles\WorldMapSnapshot\
+        string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        string outDir = Path.Combine(projectRoot, "AuditBundles", "WorldMapSnapshot");
+        Directory.CreateDirectory(outDir);
+
+        string bpPath    = Path.Combine(outDir, "04_CollidersOnly_Map.png");
+        string ovPath    = Path.Combine(outDir, "05_CollidersOverlay_Map.png");
+        string auditPath = Path.Combine(outDir, "06_Colliders_Audit.txt");
+
+        File.WriteAllBytes(bpPath, blueprintTex.EncodeToPNG());
+        File.WriteAllBytes(ovPath, overlayTex.EncodeToPNG());
+        File.WriteAllText(auditPath, BuildColliderAuditReport(entries, camCenter, camHalfW, camHalfH), new UTF8Encoding(false));
+
+        UnityEngine.Object.DestroyImmediate(blueprintTex);
+        UnityEngine.Object.DestroyImmediate(overlayTex);
+
+        Debug.Log("[WorldMapSnapshotTool] Exported Colliders-Only & Overlay maps (" + entries.Count + " colliders) to: " + outDir);
+        EditorUtility.RevealInFinder(bpPath);
+        EditorUtility.DisplayDialog(
+            "Colliders-Only Map Exported (" + activeScene.name + ")",
+            "Rendered " + entries.Count + " Collider2D components in " + activeScene.name + ":\n\n" +
+            "- 04_CollidersOnly_Map.png (pure dark blueprint: all solid walls, water, cliffs, trees, buildings, stairs & triggers)\n" +
+            "- 05_CollidersOverlay_Map.png (color-coded colliders overlaid directly on the terrain)\n" +
+            "- 06_Colliders_Audit.txt (exact collider breakdown, enabled state, layers & bounds)",
+            "OK");
+    }
+
+    private struct ColliderDrawEntry
+    {
+        public Collider2D collider;
+        public string category;
+        public int drawOrder;
+        public Color32 stroke;
+        public byte fillAlpha;
+    }
+
+    private static void ClassifyCollider(Collider2D col, out string cat, out int order, out Color32 color, out byte fillAlpha)
+    {
+        string nm = col.gameObject.name.ToLowerInvariant().Replace(" ", "");
+        bool trig = col.isTrigger;
+        bool enabled = col.enabled;
+
+        if (nm.StartsWith("island_") || col.GetComponent<LocationVisitedTrigger>() != null)
+        {
+            cat = "IslandTrigger"; order = 10;
+            color = new Color32(255, 224, 96, 175); fillAlpha = 0;
+            return;
+        }
+        if (nm.Contains("water"))
+        {
+            cat = trig ? "WaterTrigger" : "WaterBoundary"; order = 20;
+            color = new Color32(45, 150, 255, (byte)(enabled ? 240 : 120));
+            fillAlpha = (byte)(trig ? 26 : (enabled ? 88 : 34));
+            return;
+        }
+        if (nm.Contains("noncollisionlow") && !trig)
+        {
+            cat = "WalkableGroundCollider"; order = 15;
+            color = new Color32(92, 118, 148, (byte)(enabled ? 130 : 80));
+            fillAlpha = (byte)(enabled ? 35 : 18);
+            return;
+        }
+        if (nm.Contains("noncollisionhigh"))
+        {
+            cat = "HighPlateauCollider"; order = 35;
+            color = new Color32(255, 195, 70, (byte)(enabled ? 200 : 110));
+            fillAlpha = (byte)(enabled ? 55 : 26);
+            return;
+        }
+        if (nm.Contains("collisionhigh"))
+        {
+            cat = "CollisionHigh"; order = 45;
+            color = new Color32(255, 145, 36, (byte)(enabled ? 245 : 150));
+            fillAlpha = (byte)(enabled ? 95 : 46);
+            return;
+        }
+        if (nm.Contains("mountain") || nm.Contains("terrainboundry") || nm.Contains("terrainboundary") ||
+            nm.Contains("permanentcollision") || nm.Contains("collisionlow"))
+        {
+            cat = "SolidWallCliff"; order = 40;
+            color = new Color32(255, 68, 68, (byte)(enabled ? 245 : 140));
+            fillAlpha = (byte)(enabled ? 105 : 46);
+            return;
+        }
+        if (nm.Contains("tree"))
+        {
+            cat = "TreeObstacle"; order = 50;
+            color = new Color32(46, 208, 96, (byte)(enabled ? 235 : 130));
+            fillAlpha = (byte)(enabled ? 96 : 42);
+            return;
+        }
+        if (nm.Contains("house") || nm.Contains("tower") || (nm.Contains("shop") && !trig))
+        {
+            cat = "BuildingSolid"; order = 55;
+            color = new Color32(198, 92, 255, (byte)(enabled ? 245 : 140));
+            fillAlpha = (byte)(enabled ? 108 : 48);
+            return;
+        }
+        if (nm.Contains("exit") || (nm.Contains("noncollisionlow") && trig))
+        {
+            cat = "ElevationTrigger"; order = 70;
+            color = new Color32(40, 245, 255, 255);
+            fillAlpha = 0;
+            return;
+        }
+        if (col.CompareTag("Player") || nm.Contains("bluewarrior"))
+        {
+            cat = "Player"; order = 90;
+            color = new Color32(255, 255, 255, 255);
+            fillAlpha = 140;
+            return;
+        }
+        if (col.GetComponentInParent<EnemyHealth>() != null)
+        {
+            cat = trig ? "EnemyTrigger" : "EnemySolid"; order = 80;
+            color = trig ? new Color32(255, 110, 160, 160) : new Color32(255, 48, 120, 245);
+            fillAlpha = (byte)(trig ? 20 : 120);
+            return;
+        }
+        if (col.GetComponentInParent<NPC>() != null || col.GetComponentInParent<ShopInteraction>() != null)
+        {
+            cat = trig ? "InteractTrigger" : "NpcSolid"; order = 75;
+            color = trig ? new Color32(255, 232, 110, 140) : new Color32(255, 214, 48, 245);
+            fillAlpha = (byte)(trig ? 18 : 120);
+            return;
+        }
+
+        cat = trig ? "OtherTrigger" : "OtherSolid"; order = 60;
+        color = trig ? new Color32(150, 220, 255, 150) : new Color32(220, 120, 120, 220);
+        fillAlpha = (byte)(trig ? 20 : 80);
+    }
+
+    private static void RasterizeCollider(
+        Color32[] pixels, int texW, int texH, Collider2D col, Color32 stroke, byte fillAlpha,
+        Vector2 camCenter, float halfW, float halfH)
+    {
+        Color32 fillCol = new Color32(stroke.r, stroke.g, stroke.b, fillAlpha);
+
+        if (col is EdgeCollider2D edge)
+        {
+            Vector2[] pts = edge.points;
+            if (pts == null || pts.Length < 2) return;
+            Vector2 off = edge.offset;
+            for (int i = 0; i < pts.Length - 1; i++)
+            {
+                Vector2 w0 = edge.transform.TransformPoint(pts[i] + off);
+                Vector2 w1 = edge.transform.TransformPoint(pts[i + 1] + off);
+                Vector2Int p0 = WorldToPixel(w0, camCenter, halfW, halfH, texW, texH);
+                Vector2Int p1 = WorldToPixel(w1, camCenter, halfW, halfH, texW, texH);
+                BufThickLine(pixels, texW, texH, p0.x, p0.y, p1.x, p1.y, 2, stroke);
+            }
+            return;
+        }
+
+        if (col is BoxCollider2D box)
+        {
+            Vector2 half = box.size * 0.5f;
+            Vector2 off = box.offset;
+            Vector2Int[] corners = new Vector2Int[4];
+            corners[0] = WorldToPixel(box.transform.TransformPoint(off + new Vector2(-half.x, -half.y)), camCenter, halfW, halfH, texW, texH);
+            corners[1] = WorldToPixel(box.transform.TransformPoint(off + new Vector2( half.x, -half.y)), camCenter, halfW, halfH, texW, texH);
+            corners[2] = WorldToPixel(box.transform.TransformPoint(off + new Vector2( half.x,  half.y)), camCenter, halfW, halfH, texW, texH);
+            corners[3] = WorldToPixel(box.transform.TransformPoint(off + new Vector2(-half.x,  half.y)), camCenter, halfW, halfH, texW, texH);
+            if (fillAlpha > 0)
+            {
+                BufFillTriangle(pixels, texW, texH, corners[0], corners[1], corners[2], fillCol);
+                BufFillTriangle(pixels, texW, texH, corners[0], corners[2], corners[3], fillCol);
+            }
+            BufPolyOutline(pixels, texW, texH, corners, 2, stroke);
+            return;
+        }
+
+        if (col is CircleCollider2D circ)
+        {
+            Vector2 wc = circ.transform.TransformPoint(circ.offset);
+            Vector3 ls = circ.transform.lossyScale;
+            float worldR = circ.radius * Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.y));
+            Vector2Int cPx = WorldToPixel(wc, camCenter, halfW, halfH, texW, texH);
+            int rPx = Mathf.Max(2, Mathf.RoundToInt((worldR / (halfW * 2f)) * texW));
+            if (fillAlpha > 0) BufCircleFilled(pixels, texW, texH, cPx.x, cPx.y, rPx, fillCol);
+            BufCircleOutline(pixels, texW, texH, cPx.x, cPx.y, rPx, stroke);
+            return;
+        }
+
+        if (col is CapsuleCollider2D cap)
+        {
+            Vector2 half = cap.size * 0.5f;
+            Vector2 off = cap.offset;
+            Vector2Int[] corners = new Vector2Int[4];
+            corners[0] = WorldToPixel(cap.transform.TransformPoint(off + new Vector2(-half.x, -half.y)), camCenter, halfW, halfH, texW, texH);
+            corners[1] = WorldToPixel(cap.transform.TransformPoint(off + new Vector2( half.x, -half.y)), camCenter, halfW, halfH, texW, texH);
+            corners[2] = WorldToPixel(cap.transform.TransformPoint(off + new Vector2( half.x,  half.y)), camCenter, halfW, halfH, texW, texH);
+            corners[3] = WorldToPixel(cap.transform.TransformPoint(off + new Vector2(-half.x,  half.y)), camCenter, halfW, halfH, texW, texH);
+            if (fillAlpha > 0)
+            {
+                BufFillTriangle(pixels, texW, texH, corners[0], corners[1], corners[2], fillCol);
+                BufFillTriangle(pixels, texW, texH, corners[0], corners[2], corners[3], fillCol);
+            }
+            BufPolyOutline(pixels, texW, texH, corners, 2, stroke);
+            return;
+        }
+
+        // Mesh fill for active Polygon / Composite / Tilemap colliders
+        bool drewFill = false;
+        if (fillAlpha > 0 && col.enabled)
+        {
+            Mesh mesh = null;
+            try
+            {
+                mesh = col.CreateMesh(true, true);
+                if (mesh != null && mesh.vertexCount >= 3)
+                {
+                    Vector3[] verts = mesh.vertices;
+                    int[] tris = mesh.triangles;
+                    Vector2Int[] pxVerts = new Vector2Int[verts.Length];
+                    for (int v = 0; v < verts.Length; v++)
+                        pxVerts[v] = WorldToPixel(verts[v], camCenter, halfW, halfH, texW, texH);
+
+                    for (int t = 0; t + 2 < tris.Length; t += 3)
+                        BufFillTriangle(pixels, texW, texH, pxVerts[tris[t]], pxVerts[tris[t + 1]], pxVerts[tris[t + 2]], fillCol);
+                    drewFill = true;
+                }
+            }
+            finally
+            {
+                if (mesh != null) UnityEngine.Object.DestroyImmediate(mesh);
+            }
+        }
+
+        if (col is PolygonCollider2D poly)
+        {
+            Vector2 off = poly.offset;
+            for (int p = 0; p < poly.pathCount; p++)
+            {
+                Vector2[] pts = poly.GetPath(p);
+                if (pts == null || pts.Length < 2) continue;
+                Vector2Int[] pxPts = new Vector2Int[pts.Length];
+                for (int k = 0; k < pts.Length; k++)
+                    pxPts[k] = WorldToPixel(poly.transform.TransformPoint(pts[k] + off), camCenter, halfW, halfH, texW, texH);
+                BufPolyOutline(pixels, texW, texH, pxPts, 2, stroke);
+            }
+            return;
+        }
+
+        if (col is CompositeCollider2D comp)
+        {
+            var pathPts = new List<Vector2>();
+            for (int p = 0; p < comp.pathCount; p++)
+            {
+                pathPts.Clear();
+                int cnt = comp.GetPath(p, pathPts);
+                if (cnt < 2) continue;
+                Vector2Int[] pxPts = new Vector2Int[cnt];
+                for (int k = 0; k < cnt; k++)
+                    pxPts[k] = WorldToPixel(comp.transform.TransformPoint(pathPts[k]), camCenter, halfW, halfH, texW, texH);
+                BufPolyOutline(pixels, texW, texH, pxPts, 2, stroke);
+            }
+            return;
+        }
+
+        if (col is TilemapCollider2D tmCol)
+        {
+            Tilemap tm = tmCol.GetComponent<Tilemap>();
+            if (tm == null) return;
+
+            BoundsInt cellBounds = tm.cellBounds;
+            Vector3 cellSz = tm.cellSize;
+            for (int y = cellBounds.yMin; y < cellBounds.yMax; y++)
+            {
+                for (int x = cellBounds.xMin; x < cellBounds.xMax; x++)
+                {
+                    Vector3Int cell = new Vector3Int(x, y, 0);
+                    if (!tm.HasTile(cell) || tm.GetColliderType(cell) == Tile.ColliderType.None) continue;
+
+                    Vector3 wMin = tm.CellToWorld(cell);
+                    Vector3 wMax = wMin + new Vector3(cellSz.x, cellSz.y, 0f);
+                    Vector2Int p0 = WorldToPixel(wMin, camCenter, halfW, halfH, texW, texH);
+                    Vector2Int p1 = WorldToPixel(wMax, camCenter, halfW, halfH, texW, texH);
+
+                    int x0 = Mathf.Min(p0.x, p1.x), x1 = Mathf.Max(p0.x, p1.x);
+                    int y0 = Mathf.Min(p0.y, p1.y), y1 = Mathf.Max(p0.y, p1.y);
+                    if (!drewFill && fillAlpha > 0)
+                        BufFillRect(pixels, texW, texH, x0, y0, x1 - x0 + 1, y1 - y0 + 1, fillCol);
+                    BufRectOutline(pixels, texW, texH, x0, y0, x1 - x0 + 1, y1 - y0 + 1, stroke);
+                }
+            }
+        }
+    }
+
+    private static void DrawColliderLegend(Texture2D tex, int totalCount)
+    {
+        int x = 18;
+        int y = 18;
+        int w = 520;
+        int h = 236;
+        DrawFilledRect(tex, x, y, w, h, new Color32(10, 14, 22, 232));
+        DrawRectOutline(tex, x, y, w, h, new Color32(120, 210, 255, 255));
+
+        DrawText(tex, x + 12, y + h - 26, "COLLIDERS MAP LEGEND (" + totalCount + " COLLIDERS)", new Color32(140, 225, 255, 255), 2);
+        DrawLegendRow(tex, x + 14, y + h - 52,  new Color32(45, 150, 255, 255),  "BLUE   = WATER BOUNDARY / WATER");
+        DrawLegendRow(tex, x + 14, y + h - 74,  new Color32(255, 68, 68, 255),   "RED    = CLIFFS / TERRAIN / COLLISIONLOW");
+        DrawLegendRow(tex, x + 14, y + h - 96,  new Color32(255, 145, 36, 255),  "ORANGE = COLLISIONHIGH / ELEVATED");
+        DrawLegendRow(tex, x + 14, y + h - 118, new Color32(46, 208, 96, 255),   "GREEN  = TREES / FOLIAGE OBSTACLES");
+        DrawLegendRow(tex, x + 14, y + h - 140, new Color32(198, 92, 255, 255),  "PURPLE = HOUSES / SHOPS / WAYPOINT BASES");
+        DrawLegendRow(tex, x + 14, y + h - 162, new Color32(40, 245, 255, 255),  "CYAN   = ELEVATION STAIRS / EXITS TRIGGERS");
+        DrawLegendRow(tex, x + 14, y + h - 184, new Color32(255, 214, 48, 255),  "GOLD   = ISLANDS / NPCS / MERCHANTS");
+        DrawLegendRow(tex, x + 14, y + h - 206, new Color32(255, 48, 120, 255),  "PINK / WHITE = ENEMIES / PLAYER");
+    }
+
+    private static string BuildColliderAuditReport(
+        List<ColliderDrawEntry> entries, Vector2 camCenter, float halfW, float halfH)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("====================================================================================");
+        sb.AppendLine("DUNGEON CHRONICLES - " + SceneManager.GetActiveScene().name.ToUpperInvariant() + " COLLIDER2D AUDIT");
+        sb.AppendLine("Map Frame: X=[" + (camCenter.x - halfW).ToString("0.0") + " .. " + (camCenter.x + halfW).ToString("0.0") + "], Y=[" + (camCenter.y - halfH).ToString("0.0") + " .. " + (camCenter.y + halfH).ToString("0.0") + "]");
+        sb.AppendLine("Total Rendered Colliders: " + entries.Count);
+        sb.AppendLine("====================================================================================");
+        sb.AppendLine("");
+        sb.AppendLine("CATEGORY               | TYPE                 | STATE    | MODE    | LAYER        | BOUNDS CENTER (SIZE)        | HIERARCHY PATH");
+        sb.AppendLine("-----------------------+----------------------+----------+---------+--------------+-----------------------------+---------------------------");
+
+        for (int i = 0; i < entries.Count; i++)
+        {
+            ColliderDrawEntry e = entries[i];
+            Collider2D c = e.collider;
+            string typeNm = c.GetType().Name;
+            string stateStr = c.enabled ? "ENABLED" : "DISABLED";
+            string modeStr = c.isTrigger ? "Trigger" : "Solid";
+            string layerNm = LayerMask.LayerToName(c.gameObject.layer);
+            if (string.IsNullOrEmpty(layerNm)) layerNm = "Layer" + c.gameObject.layer;
+            Bounds b = c.bounds;
+            string bStr = "(" + b.center.x.ToString("0.0") + "," + b.center.y.ToString("0.0") + ") " +
+                          b.size.x.ToString("0.0") + "x" + b.size.y.ToString("0.0");
+
+            sb.AppendLine(
+                e.category.PadRight(22) + " | " +
+                typeNm.PadRight(20) + " | " +
+                stateStr.PadRight(8) + " | " +
+                modeStr.PadRight(7) + " | " +
+                layerNm.PadRight(12) + " | " +
+                bStr.PadRight(27) + " | " +
+                GetHierarchyPath(c.transform));
+        }
+
+        return sb.ToString();
+    }
+
+    // --- Fast Flat-Buffer Rasterization Helpers (Zero SetPixel Overhead) ---
+
+    private static void BufBlend(Color32[] pixels, int w, int h, int x, int y, Color32 src)
+    {
+        if (x < 0 || x >= w || y < 0 || y >= h || src.a == 0) return;
+        int idx = y * w + x;
+        if (src.a == 255) { pixels[idx] = src; return; }
+        Color32 dst = pixels[idx];
+        int a = src.a;
+        int inv = 255 - a;
+        pixels[idx] = new Color32(
+            (byte)((src.r * a + dst.r * inv) >> 8),
+            (byte)((src.g * a + dst.g * inv) >> 8),
+            (byte)((src.b * a + dst.b * inv) >> 8),
+            255);
+    }
+
+    private static void BufFillRect(Color32[] pixels, int w, int h, int x, int y, int rw, int rh, Color32 c)
+    {
+        int x0 = Mathf.Max(0, x), y0 = Mathf.Max(0, y);
+        int x1 = Mathf.Min(w - 1, x + rw - 1), y1 = Mathf.Min(h - 1, y + rh - 1);
+        for (int py = y0; py <= y1; py++)
+            for (int px = x0; px <= x1; px++)
+                BufBlend(pixels, w, h, px, py, c);
+    }
+
+    private static void BufRectOutline(Color32[] pixels, int w, int h, int x, int y, int rw, int rh, Color32 c)
+    {
+        int x1 = x + rw - 1, y1 = y + rh - 1;
+        for (int px = Mathf.Max(0, x); px <= Mathf.Min(w - 1, x1); px++)
+        {
+            BufBlend(pixels, w, h, px, y, c);
+            BufBlend(pixels, w, h, px, y1, c);
+        }
+        for (int py = Mathf.Max(0, y); py <= Mathf.Min(h - 1, y1); py++)
+        {
+            BufBlend(pixels, w, h, x, py, c);
+            BufBlend(pixels, w, h, x1, py, c);
+        }
+    }
+
+    private static void BufCircleFilled(Color32[] pixels, int w, int h, int cx, int cy, int r, Color32 c)
+    {
+        int r2 = r * r;
+        int y0 = Mathf.Max(0, cy - r), y1 = Mathf.Min(h - 1, cy + r);
+        int x0 = Mathf.Max(0, cx - r), x1 = Mathf.Min(w - 1, cx + r);
+        for (int py = y0; py <= y1; py++)
+        {
+            int dy = py - cy;
+            for (int px = x0; px <= x1; px++)
+            {
+                int dx = px - cx;
+                if (dx * dx + dy * dy <= r2)
+                    BufBlend(pixels, w, h, px, py, c);
+            }
+        }
+    }
+
+    private static void BufCircleOutline(Color32[] pixels, int w, int h, int cx, int cy, int r, Color32 c)
+    {
+        int steps = Mathf.Clamp(r * 6, 16, 180);
+        Vector2Int prev = new Vector2Int(cx + r, cy);
+        for (int i = 1; i <= steps; i++)
+        {
+            float ang = (i / (float)steps) * Mathf.PI * 2f;
+            Vector2Int cur = new Vector2Int(cx + Mathf.RoundToInt(Mathf.Cos(ang) * r), cy + Mathf.RoundToInt(Mathf.Sin(ang) * r));
+            BufThickLine(pixels, w, h, prev.x, prev.y, cur.x, cur.y, 1, c);
+            prev = cur;
+        }
+    }
+
+    private static void BufThickLine(Color32[] pixels, int w, int h, int x0, int y0, int x1, int y1, int radius, Color32 c)
+    {
+        int dx = Mathf.Abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+        int dy = -Mathf.Abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+        int err = dx + dy;
+        while (true)
+        {
+            if (radius <= 1) BufBlend(pixels, w, h, x0, y0, c);
+            else BufCircleFilled(pixels, w, h, x0, y0, radius - 1, c);
+            if (x0 == x1 && y0 == y1) break;
+            int e2 = 2 * err;
+            if (e2 >= dy) { err += dy; x0 += sx; }
+            if (e2 <= dx) { err += dx; y0 += sy; }
+        }
+    }
+
+    private static void BufPolyOutline(Color32[] pixels, int w, int h, Vector2Int[] pts, int radius, Color32 c)
+    {
+        if (pts == null || pts.Length < 2) return;
+        for (int i = 0; i < pts.Length; i++)
+        {
+            Vector2Int a = pts[i];
+            Vector2Int b = pts[(i + 1) % pts.Length];
+            BufThickLine(pixels, w, h, a.x, a.y, b.x, b.y, radius, c);
+        }
+    }
+
+    private static void BufFillTriangle(Color32[] pixels, int w, int h, Vector2Int a, Vector2Int b, Vector2Int c, Color32 col)
+    {
+        int minX = Mathf.Max(0, Mathf.Min(a.x, Mathf.Min(b.x, c.x)));
+        int maxX = Mathf.Min(w - 1, Mathf.Max(a.x, Mathf.Max(b.x, c.x)));
+        int minY = Mathf.Max(0, Mathf.Min(a.y, Mathf.Min(b.y, c.y)));
+        int maxY = Mathf.Min(h - 1, Mathf.Max(a.y, Mathf.Max(b.y, c.y)));
+
+        long area = (long)(b.x - a.x) * (c.y - a.y) - (long)(b.y - a.y) * (c.x - a.x);
+        if (area == 0) return;
+        bool ccw = area > 0;
+
+        for (int py = minY; py <= maxY; py++)
+        {
+            for (int px = minX; px <= maxX; px++)
+            {
+                long w0 = (long)(b.x - a.x) * (py - a.y) - (long)(b.y - a.y) * (px - a.x);
+                long w1 = (long)(c.x - b.x) * (py - b.y) - (long)(c.y - b.y) * (px - b.x);
+                long w2 = (long)(a.x - c.x) * (py - c.y) - (long)(a.y - c.y) * (px - c.x);
+                if (ccw ? (w0 >= 0 && w1 >= 0 && w2 >= 0) : (w0 <= 0 && w1 <= 0 && w2 <= 0))
+                    BufBlend(pixels, w, h, px, py, col);
+            }
+        }
     }
 
     // =========================================================================

@@ -53,6 +53,7 @@ public class PlayerMagicController : MonoBehaviour
     private float thunderReadyTime;
     private float thunderTotalCd = 8f;
     private float gcdReadyTime;
+    private float lastMagicDenyTime = -10f;
 
     // Runtime-built slim Energy Bar inside Game UI (auto-hides with HUD)
     private GameObject energyBarRoot;
@@ -156,6 +157,13 @@ public class PlayerMagicController : MonoBehaviour
         Instance.GainEnergy(gain);
     }
 
+    private void PlayMagicDenyThrottled()
+    {
+        if (Time.unscaledTime - lastMagicDenyTime < 0.40f) return;
+        lastMagicDenyTime = Time.unscaledTime;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
+    }
+
     private bool TrySpendEnergy(float cost)
     {
         if (currentEnergy + 0.01f < cost) return false;
@@ -218,8 +226,8 @@ public class PlayerMagicController : MonoBehaviour
     {
         if (PauseManager.IsPaused || StatsManager.instance == null || SkillManager.Instance == null) return;
         int rank = StatsManager.instance.fireMagicRank;
-        if (rank <= 0 || Time.time < fireReadyTime || Time.time < gcdReadyTime) return;
-        if (!TrySpendEnergy(fireEnergyCost)) return;
+        if (rank <= 0) return;
+        if (Time.time < fireReadyTime || Time.time < gcdReadyTime || !TrySpendEnergy(fireEnergyCost)) { PlayMagicDenyThrottled(); return; }
 
         SkillManager.GetFireStats(rank, out int damage, out float cd, out float aoeRadius);
         fireTotalCd = cd;
@@ -241,7 +249,8 @@ public class PlayerMagicController : MonoBehaviour
         if (proj == null) proj = projObj.AddComponent<MagicProjectile>();
         proj.InitializeFire(aimDir, transform, enemyLayer, damage, aoeRadius, SkillManager.Instance.fireballExplosionPrefab, 9.5f, projectileMaxRange);
 
-        if (SFXManager.Instance != null) SFXManager.Instance.PlayMagicCast();
+        // Quick launch whoosh on cast; booming Fire Magic impact fires on exact detonation frame in MagicProjectile.Detonate()
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayWeaponSwing();
 
         if (logCasts)
             Debug.Log($"[Magic] Cast Fireball (Rank {rank}: {damage} Dmg, Cost {fireEnergyCost:0}E, {cd:0.#}s CD).");
@@ -251,8 +260,8 @@ public class PlayerMagicController : MonoBehaviour
     {
         if (PauseManager.IsPaused || StatsManager.instance == null || SkillManager.Instance == null) return;
         int rank = StatsManager.instance.iceMagicRank;
-        if (rank <= 0 || Time.time < iceReadyTime || Time.time < gcdReadyTime) return;
-        if (!TrySpendEnergy(iceEnergyCost)) return;
+        if (rank <= 0) return;
+        if (Time.time < iceReadyTime || Time.time < gcdReadyTime || !TrySpendEnergy(iceEnergyCost)) { PlayMagicDenyThrottled(); return; }
 
         SkillManager.GetIceStats(rank, out int impactDamage, out float freezeSec, out int chillTickDmg, out float cd, out float aoeRadius);
         iceTotalCd = cd;
@@ -274,7 +283,7 @@ public class PlayerMagicController : MonoBehaviour
         if (proj == null) proj = projObj.AddComponent<MagicProjectile>();
         proj.InitializeIce(aimDir, transform, enemyLayer, impactDamage, freezeSec, chillTickDmg, aoeRadius, SkillManager.Instance.iceRingBurstPrefab, 9f, projectileMaxRange);
 
-        if (SFXManager.Instance != null) SFXManager.Instance.PlayMagicCast();
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayIceShot();
 
         if (logCasts)
             Debug.Log($"[Magic] Cast Ice Shard (Rank {rank}: {impactDamage} Hit + {chillTickDmg}x3 Chill, Cost {iceEnergyCost:0}E, {cd:0.#}s CD).");
@@ -284,8 +293,8 @@ public class PlayerMagicController : MonoBehaviour
     {
         if (PauseManager.IsPaused || StatsManager.instance == null || SkillManager.Instance == null) return;
         int rank = StatsManager.instance.thunderMagicRank;
-        if (rank <= 0 || Time.time < thunderReadyTime || Time.time < gcdReadyTime) return;
-        if (!TrySpendEnergy(thunderEnergyCost)) return;
+        if (rank <= 0) return;
+        if (Time.time < thunderReadyTime || Time.time < gcdReadyTime || !TrySpendEnergy(thunderEnergyCost)) { PlayMagicDenyThrottled(); return; }
 
         SkillManager.GetThunderStats(rank, out int damage, out float stunSec, out float cd, out float aoeRadius);
         thunderTotalCd = cd;
@@ -316,7 +325,7 @@ public class PlayerMagicController : MonoBehaviour
             if (vfx != null) vfx.SyncSorting(playerSpriteRenderer, 5);
         }
 
-        if (SFXManager.Instance != null) SFXManager.Instance.PlayMagicCast();
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayThunderMagic();
 
         Collider2D[] hits = Physics2D.OverlapCircleAll(strikePos, aoeRadius, enemyLayer);
         HashSet<EnemyHealth> affected = new HashSet<EnemyHealth>();

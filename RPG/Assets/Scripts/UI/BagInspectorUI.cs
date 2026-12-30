@@ -411,9 +411,15 @@ public class BagInspectorUI : MonoBehaviour
         if (selectedEquipSlot != null && selectedEquipSlot.GetEquippedItem() != null)
         {
             ItemSO eqItem = selectedEquipSlot.GetEquippedItem();
+            int prevEqLvl = EquipmentManager.Instance != null ? EquipmentManager.Instance.GetEquippedEnhanceLevel(selectedEquipSlot.slotType) : 0;
             if (inventoryManager.TryMergeCopiesIntoEquippedSlot(selectedEquipSlot.slotType, out int used, out int newLvl))
             {
-                if (SFXManager.Instance != null) SFXManager.Instance.PlayQuestFanfare();
+                bool eqAscended = prevEqLvl < ItemSO.RarityAscendMergeThreshold && newLvl >= ItemSO.RarityAscendMergeThreshold && eqItem.CanAscendRarity();
+                if (SFXManager.Instance != null)
+                {
+                    if (eqAscended) SFXManager.Instance.PlayRarityAscend();
+                    else SFXManager.Instance.PlayMergeEnhance();
+                }
                 string eqAsc = newLvl >= ItemSO.RarityAscendMergeThreshold && eqItem.CanAscendRarity() ? $"  [{eqItem.GetRarityDisplayName(newLvl)}!]" : "";
                 GameToastUI.Show("ITEM ENHANCED!", $"{eqItem.itemName} +{newLvl} (+{ItemSO.GetEnhanceBonusPercent(newLvl)}%){eqAsc}");
                 RefreshEquipmentSlots();
@@ -425,9 +431,15 @@ public class BagInspectorUI : MonoBehaviour
         if (selectedSlot != null && selectedSlot.itemSO != null && selectedSlot.itemSO.IsEquippable)
         {
             ItemSO bagItem = selectedSlot.itemSO;
+            int prevBagLvl = selectedSlot.enhanceLevel;
             if (inventoryManager.TryMergeCopiesIntoBagSlot(selectedSlot, out int used, out int newLvl))
             {
-                if (SFXManager.Instance != null) SFXManager.Instance.PlayQuestFanfare();
+                bool bagAscended = prevBagLvl < ItemSO.RarityAscendMergeThreshold && newLvl >= ItemSO.RarityAscendMergeThreshold && bagItem.CanAscendRarity();
+                if (SFXManager.Instance != null)
+                {
+                    if (bagAscended) SFXManager.Instance.PlayRarityAscend();
+                    else SFXManager.Instance.PlayMergeEnhance();
+                }
                 string bagAsc = newLvl >= ItemSO.RarityAscendMergeThreshold && bagItem.CanAscendRarity() ? $"  [{bagItem.GetRarityDisplayName(newLvl)}!]" : "";
                 GameToastUI.Show("ITEM ENHANCED!", $"{bagItem.itemName} +{newLvl} (+{ItemSO.GetEnhanceBonusPercent(newLvl)}%){bagAsc}");
                 EnsureValidSelection();
@@ -463,7 +475,7 @@ public class BagInspectorUI : MonoBehaviour
         {
             if (inventoryManager.UnequipToBag(selectedEquipSlot.slotType))
             {
-                if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+                if (SFXManager.Instance != null) SFXManager.Instance.PlayEquipGear();
                 ClearSelection();
                 EnsureValidSelection();
                 RefreshInspector();
@@ -477,7 +489,7 @@ public class BagInspectorUI : MonoBehaviour
         {
             if (inventoryManager.EquipFromBagSlot(selectedSlot))
             {
-                if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+                if (SFXManager.Instance != null) SFXManager.Instance.PlayEquipGear();
                 EnsureValidSelection();
                 RefreshInspector();
             }

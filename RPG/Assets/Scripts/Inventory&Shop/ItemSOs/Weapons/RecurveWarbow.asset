@@ -15,7 +15,7 @@ MonoBehaviour:
   itemName: Recurve Warbow
   itemDescription: Steel-backed Stormridge recurve built for lethal critical shots.
     Active with Bow [2].
-  icon: {fileID: -4635049051864391041, guid: be424f0a16f09874983a8c0bf7e9d7d7, type: 3}
+  icon: {fileID: -8218744568892742230, guid: be424f0a16f09874983a8c0bf7e9d7d7, type: 3}
   isUsable: 0
   isGold: 0
   stackLimit: 1

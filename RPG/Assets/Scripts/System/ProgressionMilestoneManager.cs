@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Manages Balance v2.1 progression:
 /// 1) Auto-adds visible Level Challenge QuestSOs into [J] Quest Log at Lv. 5, 10, 15, 20, 25, 30
-///    (ZERO free rewards â€” players must complete each quest's real objectives and claim it in [J]).
+///    (ZERO free rewards - players must complete each quest's real objectives and claim it in [J]).
 /// 2) First-Time World Feats SP: Island discoveries (+1), Waypoints (+1), First Elite/Boss per bracket (+3/+5).
 /// </summary>
 public class ProgressionMilestoneManager : MonoBehaviour

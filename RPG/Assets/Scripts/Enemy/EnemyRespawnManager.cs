@@ -81,7 +81,7 @@ public class EnemyRespawnManager : MonoBehaviour
 
     private static int CountLivingPersistentByTier(EnemyTier targetTier)
     {
-        EnemyHealth[] all = FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        EnemyHealth[] all = FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude);
         int count = 0;
         for (int i = 0; i < all.Length; i++)
         {
@@ -285,7 +285,7 @@ public class EnemyRespawnManager : MonoBehaviour
         if (validPoints.Count == 0) return null;
         if (validPoints.Count == 1) return validPoints[0];
 
-        EnemyHealth[] livingEnemies = FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        EnemyHealth[] livingEnemies = FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude);
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         Vector2? playerPos = playerObj != null ? (Vector2?)playerObj.transform.position : null;
 
@@ -357,7 +357,7 @@ public class EnemyRespawnManager : MonoBehaviour
         if (minBossArenaClearance <= 0.1f) return false;
 
         bool foundAnyBoss = false;
-        EnemyTierController[] tiers = FindObjectsByType<EnemyTierController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        EnemyTierController[] tiers = FindObjectsByType<EnemyTierController>(FindObjectsInactive.Include);
         for (int i = 0; i < tiers.Length; i++)
         {
             EnemyTierController t = tiers[i];

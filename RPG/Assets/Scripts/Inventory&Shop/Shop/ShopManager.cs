@@ -327,19 +327,21 @@ public class ShopManager : MonoBehaviour
 
         if (inventoryManager.gold < price)
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             GameToastUI.Show("NOT ENOUGH GOLD", "Need " + price + " gold for " + itemSO.itemName + ".");
             return;
         }
 
         if (!inventoryManager.HasSpaceForItem(itemSO))
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             GameToastUI.Show("BAG TAB FULL", "No space left in your " + InventoryManager.ResolveCategory(itemSO) + " tab.");
             return;
         }
 
         inventoryManager.AddGold(-price);
         inventoryManager.AddItem(itemSO, 1, player != null ? player.position : Vector3.zero);
-        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayCoinTransaction();
     }
 
     public void SellItem(ItemSO itemSO)
@@ -842,7 +844,7 @@ public class ShopManager : MonoBehaviour
         }
         confirmCancelBtn = cancelGo.AddComponent<Button>();
         confirmCancelBtn.targetGraphic = cImg;
-        confirmCancelBtn.onClick.AddListener(HideConfirmModal);
+        confirmCancelBtn.onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); HideConfirmModal(); });
         TMP_Text cLbl = CreateLabel(cancelGo.transform, "Label", "CANCEL", 24f, Color.white, TextAlignmentOptions.Center, font, outlineMat);
         StretchFull(cLbl.rectTransform, 8f, 4f);
 
@@ -921,7 +923,7 @@ public class ShopManager : MonoBehaviour
     {
         if (row == null) return;
         int maxSell = GetMaxSellableToday(row.item, row);
-        if (maxSell <= 0) return;
+        if (maxSell <= 0) { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny(); return; }
 
         if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         row.isChecked = !row.isChecked;
@@ -935,7 +937,7 @@ public class ShopManager : MonoBehaviour
     {
         if (row == null) return;
         int maxSell = GetMaxSellableToday(row.item, row);
-        if (maxSell <= 0) return;
+        if (maxSell <= 0) { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny(); return; }
 
         if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         int next = Mathf.Clamp(row.selectedQty + delta, 0, maxSell);
@@ -1037,7 +1039,7 @@ public class ShopManager : MonoBehaviour
     private void OnSellSelectedButtonClicked()
     {
         List<PendingSaleEntry> pending = GatherPendingSales(out int totalItems, out int totalGold);
-        if (pending.Count == 0 || totalItems <= 0 || totalGold <= 0) return;
+        if (pending.Count == 0 || totalItems <= 0 || totalGold <= 0) { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny(); return; }
 
         if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
 
@@ -1093,12 +1095,13 @@ public class ShopManager : MonoBehaviour
 
         if (soldItemsTotal > 0)
         {
-            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayCoinTransaction();
             lastSaleMessage = "Sold " + soldItemsTotal + " item(s) for +" + earnedGoldTotal + " Gold!";
             GameToastUI.Show("SALE COMPLETE", lastSaleMessage);
         }
         else
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
             lastSaleMessage = "Nothing could be sold (check bag count or daily limit).";
         }
 

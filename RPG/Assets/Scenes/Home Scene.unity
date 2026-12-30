@@ -1951,15 +1951,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1eabb88d267cff044b7ea3547a7edfae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SFXManager
-  sfxSource: {fileID: 0}
-  uiClickClip: {fileID: 0}
-  menuOpenClip: {fileID: 0}
-  itemPickupClip: {fileID: 0}
-  healClip: {fileID: 0}
-  questFanfareClip: {fileID: 0}
-  levelUpClip: {fileID: 0}
-  magicCastClip: {fileID: 0}
-  hitImpactClip: {fileID: 0}
+  sfxSource: {fileID: 407577884}
+  pitchedSfxSource: {fileID: 0}
+  uiCategoryVolume: 1
+  progressionCategoryVolume: 1
+  worldCategoryVolume: 1
+  combatCategoryVolume: 1
+  footstepCategoryVolume: 1
+  uiClickClip: {fileID: 8300000, guid: b7ed637f58f831e4990f57df021eec19, type: 3}
+  uiClickVolume: 0.3
+  uiDenyClip: {fileID: 8300000, guid: b15f9777248d04b49b30b0e4da8b90eb, type: 3}
+  uiDenyVolume: 0.15
+  menuOpenClip: {fileID: 8300000, guid: e060b07a020f06f4f969671cf8dedd62, type: 3}
+  menuOpenVolume: 0.15
+  menuCloseClip: {fileID: 8300000, guid: 57619b57c8403a6409d111ad62dcccbf, type: 3}
+  menuCloseVolume: 0.15
+  itemPickupClip: {fileID: 8300000, guid: c8a06ee824272e545b580dbbadce7048, type: 3}
+  itemPickupVolume: 0.13
+  healClip: {fileID: 8300000, guid: 3ec39a3ff7307b342b8a9e858d00ef54, type: 3}
+  healVolume: 0.18
+  equipGearClip: {fileID: 8300000, guid: 89b6f50c691a9e64b80851b850814f8b, type: 3}
+  equipGearVolume: 0.19
+  coinTransactionClip: {fileID: 8300000, guid: 5c64119648a1836478aaead817e87236, type: 3}
+  coinTransactionVolume: 0.19
+  mergeEnhanceClip: {fileID: 8300000, guid: 6bd6d070525c0404181a01b7b539bf3e, type: 3}
+  mergeEnhanceVolume: 0.2
+  rarityAscendClip: {fileID: 8300000, guid: f557f6b9106484548ad51cbb47a00cea, type: 3}
+  rarityAscendVolume: 0.2
+  skillConfirmClip: {fileID: 8300000, guid: b10fe2a36bd617c49bd1d92ec735a261, type: 3}
+  skillConfirmVolume: 0.19
+  questFanfareClip: {fileID: 8300000, guid: 09296017d1075f34cac00d9926522458, type: 3}
+  questFanfareVolume: 0.2
+  levelUpClip: {fileID: 8300000, guid: 0fd8467ac40b7d64d9bc91a05cd338aa, type: 3}
+  levelUpVolume: 0.2
+  waypointUnlockClip: {fileID: 8300000, guid: fdcb422e7f47e1441839ba7d1c5e55a5, type: 3}
+  waypointUnlockVolume: 0.2
+  waypointTeleportClip: {fileID: 8300000, guid: db8898f725dd07449a9c067896d9a7e2, type: 3}
+  waypointTeleportVolume: 0.2
+  ambushAlertClip: {fileID: 8300000, guid: 751fe1af952cbe64fa96173b27488a0d, type: 3}
+  ambushAlertVolume: 0.25
+  swordHitClip: {fileID: 8300000, guid: 26fa082bbc503784eb75f5b5fb2d1e25, type: 3}
+  swordHitVolume: 0.2
+  weaponSwingClip: {fileID: 8300000, guid: 9b2a95f9ab7b3a14c8ee89af27937e2f, type: 3}
+  weaponSwingVolume: 0.18
+  arrowHitClip: {fileID: 8300000, guid: 5bcbbced9a2811e4c91615064d43a3fa, type: 3}
+  arrowHitVolume: 0.2
+  fireMagicClip: {fileID: 8300000, guid: 1a7200e9823cf304c9b1567ece81a875, type: 3}
+  fireMagicVolume: 0.22
+  iceShotClip: {fileID: 8300000, guid: a8f83c406d064f64598ea83b58681752, type: 3}
+  iceShotVolume: 0.2
+  iceFreezeClip: {fileID: 8300000, guid: 6aeeb134bfb8f884eb2e0764b71d46ce, type: 3}
+  iceFreezeVolume: 0.18
+  thunderMagicClip: {fileID: 8300000, guid: ea00ab47890866144b29bd020826d7a5, type: 3}
+  thunderMagicVolume: 0.22
+  magicCastClip: {fileID: 8300000, guid: 1a7200e9823cf304c9b1567ece81a875, type: 3}
+  magicCastVolume: 0.15
+  hitImpactClip: {fileID: 8300000, guid: 26fa082bbc503784eb75f5b5fb2d1e25, type: 3}
+  hitImpactVolume: 0.15
+  playerDeathClip: {fileID: 8300000, guid: 3bd94da70c6e5e840846d6fc5fd6b6cd, type: 3}
+  playerDeathVolume: 0.15
+  enemyHitPlayerClip: {fileID: 8300000, guid: fca404ce3a69eec48a47b4e4794cb671, type: 3}
+  enemyHitPlayerVolume: 0.15
+  enemyDeathClip: {fileID: 8300000, guid: 074304ca46f2bc84d8765a71a681a33a, type: 3}
+  enemyDeathVolume: 0.15
+  arrowThunkClip: {fileID: 8300000, guid: ca12066df07fb984598a42eb2c589a96, type: 3}
+  arrowThunkVolume: 0.15
+  poisonProcClip: {fileID: 8300000, guid: 52d52ffe6f217b246b82ab3b206c28b8, type: 3}
+  poisonProcVolume: 0.15
+  iceShatterClip: {fileID: 8300000, guid: 9df6da154b8595e4e83cecc3cb812ee5, type: 3}
+  iceShatterVolume: 0.15
+  footstepGrassClip: {fileID: 8300000, guid: 68a2857be138ad24fa9d1665c8b78a5e, type: 3}
+  footstepGrassVolume: 0.1
+  footstepSandClip: {fileID: 8300000, guid: df5aec14f72158c479151ff90f9c99a8, type: 3}
+  footstepSandVolume: 0.1
+  footstepWoodClip: {fileID: 8300000, guid: 3e60d85c16dbdc84eb981c56970599d7, type: 3}
+  footstepWoodVolume: 0.1
+  footstepStoneClip: {fileID: 8300000, guid: 047a62f3aa420f34287f9737cabeb754, type: 3}
+  footstepStoneVolume: 0.1
 --- !u!82 &407577884
 AudioSource:
   m_ObjectHideFlags: 0
@@ -8201,6 +8269,7 @@ MonoBehaviour:
   fadeInDuration: 0.22
   holdDuration: 2.15
   fadeOutDuration: 0.45
+  duplicateSuppressSeconds: 3
 --- !u!225 &1393343622
 CanvasGroup:
   m_ObjectHideFlags: 0

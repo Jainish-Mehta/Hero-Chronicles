@@ -15,7 +15,7 @@ MonoBehaviour:
   itemName: Oakwood Longbow
   itemDescription: Seasoned village oak longbow prized for crisp aim. Active with
     Bow [2].
-  icon: {fileID: 7828563063431969717, guid: be424f0a16f09874983a8c0bf7e9d7d7, type: 3}
+  icon: {fileID: -4635049051864391041, guid: be424f0a16f09874983a8c0bf7e9d7d7, type: 3}
   isUsable: 0
   isGold: 0
   stackLimit: 1

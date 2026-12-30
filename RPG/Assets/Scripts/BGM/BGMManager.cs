@@ -57,9 +57,14 @@ public class BGMManager : MonoBehaviour
     public void SetVolume(float newVolume)
     {
         volume = Mathf.Clamp01(newVolume);
-        if (volume > 0.01f)
+        if (volume <= 0.005f)
         {
-            lastVolume = volume;
+            volume = 0f;
+            isMuted = true;
+        }
+        else
+        {
+            if (volume >= 0.05f) lastVolume = volume;
             isMuted = false;
         }
         ApplyVolume();
@@ -69,8 +74,13 @@ public class BGMManager : MonoBehaviour
     public void SetMuted(bool muted)
     {
         isMuted = muted;
-        if (!isMuted && volume <= 0.01f)
-            volume = Mathf.Max(0.25f, lastVolume);
+        if (!isMuted)
+        {
+            if (volume <= 0.005f)
+                volume = Mathf.Clamp01(lastVolume >= 0.05f ? lastVolume : 0.25f);
+            if (bgmSource != null && bgmSource.clip != null && !bgmSource.isPlaying)
+                bgmSource.Play();
+        }
         ApplyVolume();
         SavePrefs();
     }

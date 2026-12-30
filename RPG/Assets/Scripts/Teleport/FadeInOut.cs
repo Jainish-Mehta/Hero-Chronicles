@@ -60,7 +60,8 @@ public class FadeInOut : MonoBehaviour
 
         onScreenFullyWhite?.Invoke();
 
-        yield return new WaitForFixedUpdate();
+        if (Time.timeScale > 0.001f)
+            yield return new WaitForFixedUpdate();
         yield return null;
 
         float holdSec = holdDurationOverride >= 0f ? holdDurationOverride : whiteHoldDuration;
@@ -87,6 +88,26 @@ public class FadeInOut : MonoBehaviour
     {
         EnsureOverlayBuilt();
         yield return FadeCanvasAlpha(overlayGroup.alpha, 0f, fadeOutDuration);
+    }
+
+    public void ShowInstantPreviewForCapture(string title)
+    {
+        EnsureOverlayBuilt();
+        ApplyRandomTip(title);
+        if (overlayGroup != null)
+        {
+            overlayGroup.alpha = 1f;
+            overlayGroup.blocksRaycasts = true;
+        }
+    }
+
+    public void HideInstantPreviewForCapture()
+    {
+        if (overlayGroup != null)
+        {
+            overlayGroup.alpha = 0f;
+            overlayGroup.blocksRaycasts = false;
+        }
     }
 
     private void ApplyRandomTip(string destinationTitle)
@@ -188,10 +209,13 @@ public class FadeInOut : MonoBehaviour
         thRect.anchoredPosition = new Vector2(0f, 152f);
         thRect.sizeDelta = new Vector2(640f, 42f);
 
-        tipBodyText = CreateLabel(bgGo.transform, "TipBody", "", 32f, inkDark);
+        tipBodyText = CreateLabel(bgGo.transform, "TipBody", "", 30f, inkDark);
+        TMP_FontAsset cleanBodyFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+        if (cleanBodyFont != null) tipBodyText.font = cleanBodyFont;
+        tipBodyText.fontStyle = FontStyles.Bold;
         tipBodyText.enableAutoSizing = true;
-        tipBodyText.fontSizeMin = 22f;
-        tipBodyText.fontSizeMax = 32f;
+        tipBodyText.fontSizeMin = 20f;
+        tipBodyText.fontSizeMax = 30f;
         tipBodyText.textWrappingMode = TextWrappingModes.Normal;
         RectTransform tbRect = tipBodyText.rectTransform;
         tbRect.anchorMin = new Vector2(0.5f, 0f);

@@ -53,7 +53,7 @@ public class NPC : MonoBehaviour
         defaultState = currentState;
         if (npcTalk != null) npcTalk.SetPlayerInRange(false);
         NewElevationEntry.IgnoreGroundBoundariesFor(gameObject);
-        IgnoreSolidCollisionWithPlayer();
+        SetPlayerSolidCollisionIgnored(currentState == NPCState.Escorting);
         SwitchState(currentState);
     }
 
@@ -105,6 +105,9 @@ public class NPC : MonoBehaviour
                                  newState == NPCState.Talker ||
                                  newState == NPCState.Default;
 
+        // Solid collision with Player for all normal NPCs; ignore only while actively Escorting so bridges never deadlock
+        SetPlayerSolidCollisionIgnored(newState == NPCState.Escorting);
+
         if (rb != null)
         {
             if (shouldBeKinematic)
@@ -114,6 +117,7 @@ public class NPC : MonoBehaviour
             else
             {
                 rb.bodyType = RigidbodyType2D.Dynamic;
+                rb.mass = Mathf.Max(rb.mass, 500f);
                 rb.constraints = RigidbodyConstraints2D.FreezeRotation;
                 rb.linearVelocity = Vector2.zero;
             }
@@ -169,7 +173,7 @@ public class NPC : MonoBehaviour
         if (npcMovement != null) npcMovement.isPaused = false;
     }
 
-    private void IgnoreSolidCollisionWithPlayer()
+    private void SetPlayerSolidCollisionIgnored(bool ignore)
     {
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj == null) return;
@@ -182,7 +186,7 @@ public class NPC : MonoBehaviour
             for (int j = 0; j < playerCols.Length; j++)
             {
                 if (playerCols[j] == null || playerCols[j].isTrigger) continue;
-                Physics2D.IgnoreCollision(npcCols[i], playerCols[j], true);
+                Physics2D.IgnoreCollision(npcCols[i], playerCols[j], ignore);
             }
         }
     }

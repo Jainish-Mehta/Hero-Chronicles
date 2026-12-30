@@ -113,7 +113,7 @@ public class InventoryManager : MonoBehaviour
             if (btn == null) continue;
             ItemCategory cat = (ItemCategory)i;
             btn.onClick.RemoveAllListeners();
-            btn.onClick.AddListener(() => SelectTab(cat));
+            btn.onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); SelectTab(cat); });
         }
     }
 

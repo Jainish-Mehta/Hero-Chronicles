@@ -102,6 +102,7 @@ public class TeleportPoint : MonoBehaviour
         RefreshWorldVisual();
 
         Debug.Log($"[TeleportPoint] Discovered waypoint: {waypointName}");
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayWaypointUnlock();
         OnWaypointUnlocked?.Invoke(this);
     }
 
@@ -175,6 +176,7 @@ public class TeleportPoint : MonoBehaviour
     private IEnumerator FadeAndTeleportToThis(Transform player)
     {
         isGlobalTeleporting = true;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayWaypointTeleport();
 
         Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
         ZeroVelocity(rb);

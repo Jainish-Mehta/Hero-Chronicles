@@ -162,7 +162,7 @@ public class AdventurerHandbookUI : MonoBehaviour
                     "  - <color=#FFFFFF>Stormridge</color> (Shop & Merchant Corin)  |  <color=#FFFFFF>Shattered Skyreach</color> (SE Isle)\n" +
                     "  - <color=#FFFFFF>Tidewatch Port</color> (SW Harbour & Elite Grounds)\n\n" +
                     "<color=#FFD966>LEVEL TRIALS, TREE QUESTS & SMART A* GUIDE</color>\n" +
-                    "  - Reaching <color=#FFD966>Lv. 5, 10, 15, 20, 25, 30</color> unlocks a real <color=#6CEEFF>Level Challenge Trial</color> in <color=#8CE8FF>Quest Log [J]</color> â€” complete its objectives and press <color=#6EFF9A>COMPLETE</color> in [J] to claim Gold, EXP, SP & supplies.\n" +
+                    "  - Reaching <color=#FFD966>Lv. 5, 10, 15, 20, 25, 30</color> unlocks a real <color=#6CEEFF>Level Challenge Trial</color> in <color=#8CE8FF>Quest Log [J]</color> - complete its objectives and press <color=#6EFF9A>COMPLETE</color> in [J] to claim Gold, EXP, SP & supplies.\n" +
                     "  - Track any quest in <color=#8CE8FF>[J]</color> to draw a live golden <color=#FFD966>Smart A* Bridge Trail</color> on both your Minimap and World Map [M].\n" +
                     "  - Guided Escorts pause invulnerably (<color=#6CEEFF>SAFE</color>) if you step away and save progress at route Checkpoints.";
 

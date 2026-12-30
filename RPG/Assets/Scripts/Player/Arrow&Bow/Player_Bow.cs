@@ -142,6 +142,7 @@ public class Player_Bow : MonoBehaviour
             arrow.Initialize(dir, gameObject);
         }
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayWeaponSwing();
         hasShot = true;
     }
 

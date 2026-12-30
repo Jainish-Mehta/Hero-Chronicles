@@ -86,6 +86,7 @@ public class DialogueManager : MonoBehaviour
             PauseManager.RequestPause();
         }
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         ShowDialogue();
     }
 
@@ -94,6 +95,7 @@ public class DialogueManager : MonoBehaviour
         if (!isDialogueActive || AreChoicesVisible || currentDialogue == null || currentDialogue.dialogueLines == null)
             return;
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         if (dialogueIndex < currentDialogue.dialogueLines.Length)
             ShowDialogue();
         else
@@ -198,7 +200,7 @@ public class DialogueManager : MonoBehaviour
         else if (choiceButtons != null && choiceButtons.Length > 0 && choiceButtons[0] != null)
         {
             choiceButtons[0].GetComponentInChildren<TMP_Text>().text = "End";
-            choiceButtons[0].onClick.AddListener(() => EndDialogue(triggerQuestSO: true));
+            choiceButtons[0].onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); EndDialogue(triggerQuestSO: true); });
             choiceButtons[0].gameObject.SetActive(true);
             AreChoicesVisible = true;
 
@@ -213,6 +215,7 @@ public class DialogueManager : MonoBehaviour
 
     private void ChooseOption(DialogueSO nextDialogue)
     {
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         if (currentDialogue != null && !string.IsNullOrEmpty(currentDialogue.questIdToTrigger))
         {
             bool nextResetsSameFlag = nextDialogue != null &&

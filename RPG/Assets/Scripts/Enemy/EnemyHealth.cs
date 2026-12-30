@@ -189,6 +189,8 @@ public class EnemyHealth : MonoBehaviour
         if (isDead) return;
         isDead = true;
 
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayEnemyDeath();
+
         OnDied?.Invoke(this);
         OnMonsterDead?.Invoke(monsterId, expWorth);
 

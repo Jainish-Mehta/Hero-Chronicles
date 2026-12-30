@@ -118,11 +118,11 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
                 worldMapCamera.cullingMask &= ~(1 << mapHiddenLayer);
         }
 
-        if (zoomInButton != null) zoomInButton.onClick.AddListener(() => SetZoom(currentZoom + buttonZoomStep));
-        if (zoomOutButton != null) zoomOutButton.onClick.AddListener(() => SetZoom(currentZoom - buttonZoomStep));
-        if (centerOnPlayerButton != null) centerOnPlayerButton.onClick.AddListener(CenterOnPlayer);
+        if (zoomInButton != null) zoomInButton.onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); SetZoom(currentZoom + buttonZoomStep); });
+        if (zoomOutButton != null) zoomOutButton.onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); SetZoom(currentZoom - buttonZoomStep); });
+        if (centerOnPlayerButton != null) centerOnPlayerButton.onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); CenterOnPlayer(); });
         if (closeMapButton != null) closeMapButton.onClick.AddListener(CloseMap);
-        if (waypointInfoCloseButton != null) waypointInfoCloseButton.onClick.AddListener(HideWaypointInfo);
+        if (waypointInfoCloseButton != null) waypointInfoCloseButton.onClick.AddListener(() => { if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick(); HideWaypointInfo(); });
         if (teleportActionButton != null) teleportActionButton.onClick.AddListener(ExecuteSelectedTeleport);
         if (onSiteTeleportButton != null) onSiteTeleportButton.onClick.AddListener(OpenWorldMapFromWaypoint);
 
@@ -184,6 +184,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
             InteractPromptUI.IsCurrentTarget(standingWaypoint) &&
             Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
             OpenWorldMapFromWaypoint();
         }
 
@@ -498,6 +499,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
     {
         if (wp == null) return;
         selectedWaypoint = wp;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
 
         if (waypointInfoPanel != null) waypointInfoPanel.SetActive(true);
         if (waypointTitleText != null) waypointTitleText.text = wp.waypointName;
@@ -513,7 +515,7 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
         }
 
         if (teleportActionButton != null)
-            teleportActionButton.interactable = unlocked;
+            teleportActionButton.interactable = true;
 
         if (teleportActionLabel != null)
             teleportActionLabel.text = unlocked ? "TELEPORT" : "LOCKED";
@@ -527,7 +529,13 @@ public class WorldMapController : MonoBehaviour, IBeginDragHandler, IDragHandler
 
     private void ExecuteSelectedTeleport()
     {
-        if (selectedWaypoint == null || !selectedWaypoint.IsUnlocked) return;
+        if (selectedWaypoint == null) return;
+        if (!selectedWaypoint.IsUnlocked)
+        {
+            if (SFXManager.Instance != null) SFXManager.Instance.PlayUiDeny();
+            GameToastUI.Show("WAYPOINT LOCKED", "Visit " + selectedWaypoint.waypointName + " on foot first to unlock fast travel.");
+            return;
+        }
 
         ResolvePlayer();
         if (player == null) return;

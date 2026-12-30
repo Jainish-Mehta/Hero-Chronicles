@@ -71,7 +71,10 @@ public class ShopInteraction : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
             if (InteractPromptUI.IsCurrentTarget(this))
+            {
+                if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
                 TriggerShopOpen();
+            }
         }
     }
 
@@ -83,7 +86,7 @@ public class ShopInteraction : MonoBehaviour
         {
             shopManager.SetShopMode(shopMode, merchantDisplayName, EffectiveMerchantId);
             if (shopMode != ShopMode.MaterialMerchant)
-                OpenItemShop();
+                OpenItemShopInternal(false);
             shopManager.ToggleShop(true);
             if (shopManager.canvasGroup != null)
             {
@@ -148,9 +151,12 @@ public class ShopInteraction : MonoBehaviour
         }
     }
 
-    public void OpenItemShop()
+    public void OpenItemShop() => OpenItemShopInternal(true);
+
+    private void OpenItemShopInternal(bool playClick)
     {
         if (shopManager == null) return;
+        if (playClick && SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         shopManager.SetActiveTabVisual(0);
         shopManager.PopulateShopItems(shopItems);
     }
@@ -158,6 +164,7 @@ public class ShopInteraction : MonoBehaviour
     public void OpenWeaponShop()
     {
         if (shopManager == null) return;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         shopManager.SetActiveTabVisual(1);
         shopManager.PopulateShopItems(shopWeapons);
     }
@@ -165,6 +172,7 @@ public class ShopInteraction : MonoBehaviour
     public void OpenArmorShop()
     {
         if (shopManager == null) return;
+        if (SFXManager.Instance != null) SFXManager.Instance.PlayUiClick();
         shopManager.SetActiveTabVisual(2);
         shopManager.PopulateShopItems(shopArmours);
     }
