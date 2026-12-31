@@ -73,3 +73,6 @@ Assets/AddressableAssetsData/*/*.bin*
 Assets/StreamingAssets/aa.meta
 Assets/StreamingAssets/aa/*
 Assets/Plugins/Editor/JetBrains*
+# Release & Local Hygiene (Added by Prepare_Game_Releases.ps1)
+Installer/
+Builds/
