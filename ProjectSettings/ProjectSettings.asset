@@ -169,6 +169,7 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
+    Android: com.JainishMehta.HeroChronicles
     Standalone: com.JainishMehta.HeroChronicles
   buildNumber:
     Standalone: 0
@@ -301,99 +302,165 @@ PlayerSettings:
   - m_BuildTarget: 
     m_Icons:
     - serializedVersion: 2
-      m_Icon: {fileID: 2800000, guid: 956383dc8864d3744943bbf98ea25601, type: 3}
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 128
       m_Height: 128
+      m_Kind: 0
+  - m_BuildTarget: Standalone
+    m_Icons:
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
+      m_Width: 1024
+      m_Height: 1024
+      m_Kind: 0
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
+      m_Width: 512
+      m_Height: 512
+      m_Kind: 0
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
+      m_Width: 256
+      m_Height: 256
+      m_Kind: 0
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
+      m_Width: 128
+      m_Height: 128
+      m_Kind: 0
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
+      m_Width: 64
+      m_Height: 64
+      m_Kind: 0
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
+      m_Width: 48
+      m_Height: 48
+      m_Kind: 0
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
+      m_Width: 32
+      m_Height: 32
+      m_Kind: 0
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
+      m_Width: 16
+      m_Height: 16
       m_Kind: 0
   m_BuildTargetPlatformIcons:
   - m_BuildTarget: Android
     m_Icons:
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: a0d565715ebd9ea4aa880389211d1c39, type: 3}
+      - {fileID: 2800000, guid: 8b3afac1e1d4b2843a19cb555d078354, type: 3}
       m_Width: 432
       m_Height: 432
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: a0d565715ebd9ea4aa880389211d1c39, type: 3}
+      - {fileID: 2800000, guid: 8b3afac1e1d4b2843a19cb555d078354, type: 3}
       m_Width: 324
       m_Height: 324
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: a0d565715ebd9ea4aa880389211d1c39, type: 3}
+      - {fileID: 2800000, guid: 8b3afac1e1d4b2843a19cb555d078354, type: 3}
       m_Width: 216
       m_Height: 216
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: a0d565715ebd9ea4aa880389211d1c39, type: 3}
+      - {fileID: 2800000, guid: 8b3afac1e1d4b2843a19cb555d078354, type: 3}
       m_Width: 162
       m_Height: 162
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: a0d565715ebd9ea4aa880389211d1c39, type: 3}
+      - {fileID: 2800000, guid: 8b3afac1e1d4b2843a19cb555d078354, type: 3}
       m_Width: 108
       m_Height: 108
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: a0d565715ebd9ea4aa880389211d1c39, type: 3}
+      - {fileID: 2800000, guid: 8b3afac1e1d4b2843a19cb555d078354, type: 3}
       m_Width: 81
       m_Height: 81
       m_Kind: 2
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 192
       m_Height: 192
       m_Kind: 1
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 144
       m_Height: 144
       m_Kind: 1
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 96
       m_Height: 96
       m_Kind: 1
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 72
       m_Height: 72
       m_Kind: 1
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 48
       m_Height: 48
       m_Kind: 1
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 36
       m_Height: 36
       m_Kind: 1
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 192
       m_Height: 192
       m_Kind: 0
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 144
       m_Height: 144
       m_Kind: 0
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 96
       m_Height: 96
       m_Kind: 0
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 72
       m_Height: 72
       m_Kind: 0
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 48
       m_Height: 48
       m_Kind: 0
       m_SubKind: 
-    - m_Textures: []
+    - m_Textures:
+      - {fileID: 2800000, guid: 5968d37b732ca7d46ab89ea00226c497, type: 3}
       m_Width: 36
       m_Height: 36
       m_Kind: 0
@@ -825,7 +892,7 @@ PlayerSettings:
   cloudProjectId: 0d8387f1-3e7b-483e-a7c0-60ad9da345a3
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: Hero Chronicles
+  projectName: RPG
   organizationId: mehtajainish81
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

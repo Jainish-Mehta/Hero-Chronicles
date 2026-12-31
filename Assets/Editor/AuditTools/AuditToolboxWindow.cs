@@ -111,6 +111,10 @@ public class AuditToolboxWindow : EditorWindow
         DrawToolRow("Wire All 33 SFX Clips & Sync", "Wires all 33 SFX clips (26 WAV + 7 Combat/Magic) & syncs tuned volumes to both scenes.", SFXSceneAutoWirer.WireAllSfxIntoScenes);
         DrawToolRow("SFX Soundboard & Bug Scanner", "Tests all 33 clips, scans for silent UI/scripts & monitors Play-Mode SFX live.", SFXAuditTesterWindow.OpenWindow);
         DrawToolRow("Run Audio Test Bot (Play Mode)", "Autonomously plays through UI, Shop, Footsteps, Weapons, Magic & Waypoints to verify all 33 SFX.", LaunchAudioBotSafe);
+
+        DrawSectionHeader("Build Profiles & Pre-Build Hygiene");
+        DrawToolRow("Build Profiles & Active Platform Sync", "Fetches active-platform Build Profiles, clears stale RPG/Dungeon overrides & syncs scenes + icons.", BuildProfileSyncTool.OpenWindow);
+        DrawToolRow("Quick Fix Active Platform Profiles", "1-click sync of active platform Build Profiles, Global Scene List, Hero Chronicles naming & Blue Warrior icons.", BuildProfileSyncTool.SyncActivePlatformInteractive);
         DrawToolRow("Fix NPC Rotations & Player Sort", "Freezes NPC Z-rotation and ensures Player_SortingSync exists.", FixNpcRotationsAndPlayerSortingSync);
         DrawToolRow("Sync Prefab Overrides", "Reviews and applies scene overrides back to prefabs.", PrefabOverrideSyncWindow.OpenWindow);
         DrawToolRow("Clean Duplicate Scene Names", "Safely numbers duplicate enemies, slots, shops & pickups.", SceneAutoWirerAndRenamer.AutoRenameSafeDuplicates);
