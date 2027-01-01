@@ -12,13 +12,13 @@
 
 # Hero Chronicles - Islands of the Fallen Keep
 
-**Hero Chronicles** is a full-scale 2D top-down Action RPG built in **Unity 6 (2D URP)** and **C#** for **Windows** and **Android**. Explore a handcrafted archipelago of seven interconnected islands, master three weapon styles and elemental magic, forge endgame loadouts through a 144-slot Copy Merge bag and regional economy, complete branching multi-chapter quests and guided escorts, and track every discovery inside a 3-pane Visual Adventurer Codex - all backed by atomic JSON persistence and an autonomous Play-Mode QA suite.
+**Hero Chronicles** is a 2D top-down Action RPG built in **Unity 6 (2D URP)** and **C#** for **Windows** and **Android**. Explore map of seven interconnected islands, obtain all three weapon styles and different elemental magic, upgrade gear through a 144-slot Copy Merge bag and regional economy, complete multi-chapter quests and guided escorts, and track every discovery inside a 3-pane Visual Adventurer Codex (Adventure Handbook).
 
 ---
 
 ## Gameplay Videos
 
-> **Video Showcase** *(Add YouTube links or drag-and-drop MP4 clips directly into GitHub's README editor below)*
+> **Video Showcase** *(Comming Soon)*
 
 | Full Gameplay Trailer | Combat, Magic & Boss Arena | Quests, Escorts & Visual Codex |
 | :---: | :---: | :---: |
@@ -49,7 +49,7 @@
 
 ---
 
-## Visual Feature Showcase (5 Curated Sheets)
+## Visual Feature Showcase (Feature Gallery)
 
 ### 1. Seven-Island World, Quests & Branching Dialogue
 Full archipelago overview (`Hearthvale Crossing`, `Sunwashed Sands`, `Windspire Isle`, `Redfang Camp`, `Stormridge`, `Shattered Skyreach`, and `Tidewatch Port`), quest offers, NPC story dialogue, and multi-option branching dialogue choices.
@@ -92,7 +92,7 @@ Interactive 3-pane visual handbook displaying live spell ranks, full Armory & It
 
 ### World Architecture & Navigation
 * **Seven Interconnected Islands:** `Hearthvale Crossing`, `Sunwashed Sands`, `Windspire Isle`, `Redfang Camp`, `Stormridge`, `Shattered Skyreach`, and `Tidewatch Port` linked by **12 bridges** (6 horizontal + 6 vertical) and **5 Teleport Waypoint Towers** with fast travel and tip loading screens (`FadeInOut.cs`, `TeleportPoint.cs`).
-* **Airtight Tilemap Colliders & Walkable Beaches:** Flood-filled coastal yellow beaches sealed with `1x1` `ColliderType.Grid` `WaterBoundary` tiles, straight bridge guardrails, sealed unstaired stone mountains, and elevation stair triggers (`NewElevationEntry.cs`, `NewElevationExit.cs`).
+* **Tilemap Colliders & Walkable Beaches:** Flood-filled coastal yellow beaches sealed with `1x1` `ColliderType.Grid` `WaterBoundary` tiles, straight bridge guardrails, sealed unstaired stone mountains, and elevation stair triggers (`NewElevationEntry.cs`, `NewElevationExit.cs`).
 * **Smart A* Bridge Pathfinding (`Grid2DPathfinder.cs`, `WorldMapController.cs`, `MinimapController.cs`):** Tracking any quest in `[J]` computes a bridge-aware path across islands and draws a live golden guide trail and rim directional arrow on both the Minimap and Interactive World Map `[M]`.
 
 ### Combat, Weapons, Magic & Skill Tree
@@ -119,7 +119,7 @@ Enemies scale dynamically across player progression brackets and regenerate heal
 | **Goblin Warlord** *(Boss)* | `Lv.20` (334 HP / 18 DMG / 80 EXP / 15G) / `Lv.40` (646 HP / 36 DMG / 160 EXP) / `Lv.60` (1207 HP / 59 DMG / 280 EXP) | **Full CC Immune**; Dedicated Boss HUD Bar (`BossHudBarUI.cs`); `3% HP/s` regen |
 
 ### Inventory, Copy Merge & Economy
-* **144-Slot 4-Tab Bag (`InventoryManager.cs`, `BagInspectorUI.cs`, `EquipmentManager.cs`):** 36 scrollable slots per category (`ITEMS`, `WEAPONS`, `GEAR`, `MATS`) with auto-compacting, 8 Equipped slots (3 weapons + 5 gear), 5 rarity tiers (`Common` -> `Uncommon` -> `Rare` -> `Epic` -> `Legendary`), and Quick-Use NRE `[V]` (`QuickUseSlotUI.cs`).
+* **144-Slot 4-Tab Bag (`InventoryManager.cs`, `BagInspectorUI.cs`, `EquipmentManager.cs`):** 36 scrollable slots per category (`ITEMS`, `WEAPONS`, `GEAR`, `MATS`) with auto-compacting, 8 Equipped slots (3 weapons + 5 gear), 5 rarity tiers (`Common` -> `Uncommon` -> `Rare` -> `Epic` -> `Legendary`), and Quick-Use Slot`[V]` (`QuickUseSlotUI.cs`).
 * **Copy Merge Enhancement & Rarity Ascension:** Merge duplicate Weapons or Gear directly from Bag or Equipped slots for **`+5%` to all stats per copy** up to **`+19` (`+100% MAX`)**, with **Rarity Ascension** at `+15`.
 * **128x128 Drop Spawn Animations (`Loot.cs`):** 7-frame `128x128` drop bounce animations for Gold, Meat, and Wood (`G_Spawn`, `M_Spawn`, `W_Spawn`) with clean mid-air pickup interruption.
 * **Buy-Only Shops & Material Merchants (`ShopManager.cs`, `GameCycleManager.cs`):** `Hearthvale Shop` and `Stormridge Shop` stock regional gear and 5-minute UTC-tracked buff consumables, while `Merchant Tolan` and `Merchant Corin` buy surplus materials up to a shared `20 G/day` global cap (Weapons & Gear sell with **no daily cap**).
@@ -132,10 +132,10 @@ Enemies scale dynamically across player progression brackets and regenerate heal
 ### Audio, Responsive UI & Persistence
 * **33-Clip SFX Architecture & 38-Channel In-Game Mixer (`SFXManager.cs`, `BGMManager.cs`):** 33 wired clips across UI, progression, 4-surface footsteps (`Grass`, `Sand`, `Wood`, `Stone`), weapons, and precision-trimmed magic SFX; monophonic `uiClickSource` (zero rapid-click trailing); spatial/temporal pickup throttling (no stacked audio blasts); and a live 2-column 38-channel mixer persisted via `PlayerPrefs`.
 * **Landscape Responsiveness & Mobile Sharp Text (`LandscapeResponsivenessGuard.cs`):** Enforces `CanvasScaler.ScreenMatchMode.Expand` (`1920x1080`) across `4:3`, `16:10`, `16:9`, `19.5:9`, `20:9`, and `21:9` with center-anchored Merchant + Docked Bag layout and crisp bold SDF text sizing.
-* **Atomic Save System v2 (`SaveSystem.cs`, `SaveAssetRegistry.cs`):** Debounced atomic JSON persistence (`hero_chronicles_save.json`) saving exact position, elevation, HP, level, EXP, SP, 144-slot Bag, 8 equipped slots, Copy Merge levels, active/completed/tracked quests, Level Trials, World Feats, UTC buff timers, collected pickups, and waypoints.
+* **Atomic Save System (`SaveSystem.cs`, `SaveAssetRegistry.cs`):** Debounced atomic JSON persistence (`hero_chronicles_save.json`) saving exact position, elevation, HP, level, EXP, SP, 144-slot Bag, 8 equipped slots, Copy Merge levels, active/completed/tracked quests, Level Trials, World Feats, UTC buff timers, collected pickups, and waypoints.
 
 ### Custom Unity Editor Tools & Automated QA Suite
-Built-in tooling under the **`Hero Chronicles`** Unity menu bar accelerates content creation and end-to-end verification:
+Built-in tooling under the **`Hero Chronicles`** Unity menu bar handles map exports, quest checks, and Play-Mode tests:
 * **Control Hub (`Assets/Editor/AuditTools/AuditToolboxWindow.cs`):** Unified 4-tab editor hub (`Audits & Exports`, `Quests & NPCs`, `Scene & UI`, `Balance`).
 * **Autonomous Play-Mode QA Suite (`Assets/Editor/AutoTest/` & `Assets/Scripts/AutoTest/`):**
   * **Gameplay Auto-Test Bot (`DungeonAutoTestBot.cs`):** 3-part save-isolated end-to-end run testing Home Scene, combat, skills, bag, shops, merchants, quests, escorts, elites, boss arena, death, and save/reload.
@@ -168,12 +168,12 @@ Hero-Chronicles/
 |   |-- Editor/
 |   |   |-- AuditTools/          # Control Hub, WorldMapSnapshot, UsedImagesSheets, BalanceSheets, SFX Tools
 |   |   |-- AutoTest/            # Save-safe Play-Mode launchers (Gameplay, Audio, Collider, UI Gallery)
-|   |   |-- QuestGenerator/      # AI Quest & NPC JSON generator
+|   |   |-- QuestGenerator/      # Quest & NPC JSON generator
 |   |   |-- QuestTools/          # Quest auditor, auto-fixer, NPC name sync, cascade delete, prefab sync
 |   |   +-- FixBangersFontAndEncoding.cs
 |   |-- Audio/SFX/               # 33 tuned WAV sound effects
 |   |-- BGM/                     # Background music track
-|   |-- GameQuests/              # Story, Phase 4, Escort & Lv.5-30 Level Challenge QuestSOs
+|   |-- GameQuests/              # Story, Escort & Lv.5-30 Level Challenge QuestSOs
 |   |-- Prefabs/                 # Enemies (Torch/Elite/Warlord), 9 Magic VFX, UI & World prefabs
 |   |-- Resources/               # SaveAssetRegistry.asset, SceneLoaderConfig.asset, Fonts & Shaders
 |   |-- Scenes/
@@ -188,7 +188,7 @@ Hero-Chronicles/
 |   |   |-- Navigation/          # Grid2DPathfinder (Smart A* bridge-aware quest routing)
 |   |   |-- NPC/                 # QuestManager, DialogueManager, EscortCompanion, LocationHistoryTracker
 |   |   |-- Player/              # Movement, Combat, Bow/Spear, PlayerHealth (Full-Screen Death UI), Footsteps
-|   |   |-- Save/                # SaveSystem v2 (atomic JSON), SaveAssetRegistry, PersistentPickup
+|   |   |-- Save/                # SaveSystem (atomic JSON), SaveAssetRegistry, PersistentPickup
 |   |   |-- Scene/               # HomeScreenController, SceneLoaderOverlay, SceneLoaderConfig
 |   |   |-- SkillTree/           # SkillTreeManager, SkillManager, SkillSlot, SkillSOs
 |   |   |-- Stats/               # StatsManager (Hybrid Defence, scaling), ExpManager, StatsUI
@@ -245,7 +245,7 @@ Switch to your target profile via **File -> Build Profiles** (`Windows` or `Andr
 - [x] Branching multi-chapter quests, Smart A* bridge routing, Guided Escorts & `Lv.5-30` Level Challenge Trials
 - [x] 7-category 3-pane Visual Adventurer Codex `[H]` & multi-ratio landscape responsiveness (`4:3` to `21:9`)
 - [x] 33 wired SFX clips, 38-channel in-game SFX mixer, monophonic UI clicks & spatial pickup throttling
-- [x] Atomic Save System v2 (`hero_chronicles_save.json`) & autonomous Play-Mode QA bots
+- [x] Atomic Save System (`hero_chronicles_save.json`) & autonomous Play-Mode QA bots
 - [ ] Windows Standalone `.exe` & Android `.apk` release packages (GitHub Releases)
 - [ ] Gameplay trailer & combat showcase videos embedded in README
 - [ ] Post-v0.0.2 asset polish (HD gathered-material icons, texture size pass & windowed desktop resize toggle)
